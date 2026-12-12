@@ -5,6 +5,19 @@
 #include "../include/Config.h"
 
 bool PlaybackLoggerImpl::initialize() {
+  // Kill switch: presence of this marker file disables all logging, so the
+  // log system can never be the thing that breaks base playback in the field.
+  char disableMarkerPath[64];
+  snprintf(disableMarkerPath, sizeof(disableMarkerPath), "%s/disable-logs.txt", PATH_LOGS_ROOT);
+  // Re-runs on SD recovery (SystemManagerImpl::processRecovery ->
+  // initializeSubsystems), which also clears a flush-failure auto-disable.
+  loggingDisabled = SD.exists(disableMarkerPath);
+  consecutiveFlushFailures = 0;
+  if (loggingDisabled) {
+    Serial.println("[LOG] disable-logs.txt present: logging disabled");
+    return true;
+  }
+
   // Ensure /logs directory exists
   if (!SD.exists(PATH_LOGS_ROOT)) {
     if (!SD.mkdir(PATH_LOGS_ROOT)) {
@@ -23,6 +36,10 @@ bool PlaybackLoggerImpl::initialize() {
 }
 
 void PlaybackLoggerImpl::logEvent(const LogEntry& entry) {
+  if (loggingDisabled) {
+    return;
+  }
+
   if (eventQueue.size() >= MAX_LOG_QUEUE_SIZE) {
     eventQueue.pop();
   }
@@ -71,6 +88,15 @@ void PlaybackLoggerImpl::logEvent(const LogEntry& entry) {
 }
 
 uint32_t PlaybackLoggerImpl::startSession(uint32_t timeSinceLastMs) {
+  // Backstop: the controller holds at most one session at a time, so any
+  // session still open here was orphaned by a path that never called
+  // endSession() (e.g. playFile() failure, STOP_CLIP). Close it with a summary
+  // instead of leaving it in activeSessions, where each entry leaks ~400 B of
+  // heap for the rest of the run.
+  while (!activeSessions.empty()) {
+    closeSession(activeSessions.begin(), nullptr, nullptr, 0, 0, false, true);
+  }
+
   uint32_t sessionId = nextSessionId++;
   SessionState state;
   state.sessionId = sessionId;
@@ -93,24 +119,36 @@ void PlaybackLoggerImpl::endSession(uint32_t sessionId, const char* typeName, co
   if (it == activeSessions.end()) {
     return;
   }
+  closeSession(it, typeName, variantName, expectedDurationMs, actualDurationMs, completedFully);
+}
 
+void PlaybackLoggerImpl::closeSession(std::map<uint32_t, SessionState>::iterator it, const char* typeName,
+                                      const char* variantName, uint32_t expectedDurationMs,
+                                      uint32_t actualDurationMs, bool completedFully, bool orphaned) {
   SessionState& session = it->second;
   strncpy(session.typeName, typeName ? typeName : "", sizeof(session.typeName) - 1);
   strncpy(session.variantName, variantName ? variantName : "", sizeof(session.variantName) - 1);
   session.expectedDurationMs = expectedDurationMs;
-  session.intent = detectIntent(session, actualDurationMs, completedFully);
+  // Orphaned sessions have no known duration or outcome: don't let
+  // detectIntent() misread actualDurationMs=0 as REJECTED.
+  session.intent = orphaned ? PlaybackIntent::UNKNOWN
+                            : detectIntent(session, actualDurationMs, completedFully);
 
-  LogEntry entry = {time(nullptr), EventType::PLAYBACK_SESSION, sessionId, session.intent,
-                    typeName, variantName, nullptr, expectedDurationMs, actualDurationMs, completedFully, session.context, nullptr};
+  uint32_t sessionId = session.sessionId;
+  PlaybackIntent intent = session.intent;
+
+  LogEntry entry = {time(nullptr), EventType::PLAYBACK_SESSION, sessionId, intent,
+                    typeName, variantName, nullptr, expectedDurationMs, actualDurationMs, completedFully, session.context,
+                    orphaned ? "orphaned" : nullptr};
   logEvent(entry);
 
-  activeSessions.erase(it);
+  activeSessions.erase(it);  // `session` is dangling after this line
 
   if (debugLoggingEnabled) {
     Serial.print("[LOG] Session ended: ");
     Serial.print(sessionId);
     Serial.print(" intent=");
-    Serial.println((uint8_t)session.intent);
+    Serial.println((uint8_t)intent);
   }
 }
 
@@ -122,7 +160,9 @@ void PlaybackLoggerImpl::updateSessionContext(uint32_t sessionId, const Playback
 }
 
 PlaybackIntent PlaybackLoggerImpl::detectIntent(const SessionState& session, uint32_t actualDurationMs, bool completedFully) {
-  if (completedFully && actualDurationMs > 5000) {
+  // Completion is the engagement signal, not duration — most clips are short by
+  // design and finish in well under 5s. A completed play is never REJECTED/EXPLORING.
+  if (completedFully) {
     return PlaybackIntent::ENGAGED;
   }
   if (actualDurationMs < 2000 && session.context.variantCycleCount > 2) {
@@ -234,6 +274,16 @@ void PlaybackLoggerImpl::formatEventJSON(const LogEntry& entry, char* outJSON, s
   if (entry.modeName) {
     snprintf(base + strlen(base), sizeof(base) - strlen(base), ",\"mode\":\"%s\"", entry.modeName);
   }
+  if (entry.eventType == EventType::BUTTON_RELEASED) {
+    // actualDurationMs reused as holdMs, completedFully reused as wasHoldGesture (see logButtonReleased()).
+    snprintf(base + strlen(base), sizeof(base) - strlen(base), ",\"hold\":%u,\"holdGesture\":%s",
+             entry.actualDurationMs, entry.completedFully ? "true" : "false");
+    snprintf(base + strlen(base), sizeof(base) - strlen(base), "}\n");
+    strncpy(outJSON, base, maxLen - 1);
+    outJSON[maxLen - 1] = '\0';
+    return;
+  }
+
   if (entry.expectedDurationMs > 0) {
     snprintf(base + strlen(base), sizeof(base) - strlen(base), ",\"expDur\":%u", entry.expectedDurationMs);
   }
@@ -258,7 +308,24 @@ void PlaybackLoggerImpl::formatEventJSON(const LogEntry& entry, char* outJSON, s
   outJSON[maxLen - 1] = '\0';
 }
 
+void PlaybackLoggerImpl::recordFlushFailure() {
+  // Caller (SystemManagerImpl::processAudioAndMaintenance) spaces retries by
+  // FLUSH_FAILURE_RETRY_MS, so this limit means "SD writes failing for a
+  // sustained stretch", not "one hiccup retried in a tight loop".
+  Serial.print("[LOG] Flush failed: ");
+  Serial.println(lastError);
+  if (++consecutiveFlushFailures >= MAX_CONSECUTIVE_FLUSH_FAILURES && !loggingDisabled) {
+    loggingDisabled = true;  // Stop touching a bad SD; re-enabled by SD recovery (initialize())
+    eventQueue = std::queue<QueuedEvent>();  // Free the ~50 KB queue; nothing will drain it
+    Serial.println("[LOG] WARNING: logging disabled after repeated SD write failures");
+  }
+}
+
 bool PlaybackLoggerImpl::flushQueue() {
+  if (loggingDisabled) {
+    return true;  // Kill switch active: don't touch SD at all
+  }
+
   if (eventQueue.empty()) {
     return true;
   }
@@ -271,6 +338,7 @@ bool PlaybackLoggerImpl::flushQueue() {
   File logFile = SD.open(logPath, FILE_APPEND);
   if (!logFile) {
     snprintf(lastError, sizeof(lastError), "Cannot open log file: %s", logPath);
+    recordFlushFailure();
     return false;
   }
 
@@ -318,6 +386,12 @@ bool PlaybackLoggerImpl::flushQueue() {
   }
 
   logFile.close();
+
+  if (success) {
+    consecutiveFlushFailures = 0;
+  } else {
+    recordFlushFailure();
+  }
 
   if (success && debugLoggingEnabled) {
     Serial.print("[LOG] Flushed ");
@@ -387,7 +461,9 @@ void PlaybackLoggerImpl::writeKeymap() {
   kmFile.println("    \"9\": \"STANDBY_EXITED\",");
   kmFile.println("    \"10\": \"PLAYBACK_SESSION\",");
   kmFile.println("    \"11\": \"EASTER_EGG_TRIGGERED\",");
-  kmFile.println("    \"12\": \"EASTER_EGG_ENDED\"");
+  kmFile.println("    \"12\": \"EASTER_EGG_ENDED\",");
+  kmFile.println("    \"13\": \"BUTTON_RELEASED\",");
+  kmFile.println("    \"14\": \"FALLBACK_USED\"");
   kmFile.println("  },");
   kmFile.println("  \"intents\": {");
   kmFile.println("    \"0\": \"UNKNOWN\",");
@@ -402,34 +478,20 @@ void PlaybackLoggerImpl::writeKeymap() {
   kmFile.println("    \"3\": \"SOS_MORSE\",");
   kmFile.println("    \"4\": \"HAMMER_SINGLE\",");
   kmFile.println("    \"5\": \"TEAM_EFFORT\",");
-  kmFile.println("    \"6\": \"LONG_HOLD_SUSTAINED\",");
-  kmFile.println("    \"7\": \"MULTI_HOLD\",");
-  kmFile.println("    \"8\": \"ALL_BUTTONS_HELD\",");
-  kmFile.println("    \"9\": \"CHAOS_BURST\",");
-  kmFile.println("    \"10\": \"MULTI_CLICK\"");
+  kmFile.println("    \"6\": \"FAST_CLICK_PAIR\",");
+  kmFile.println("    \"7\": \"LONG_HOLD_SUSTAINED\",");
+  kmFile.println("    \"8\": \"MULTI_HOLD\",");
+  kmFile.println("    \"9\": \"ALL_BUTTONS_HELD\",");
+  kmFile.println("    \"10\": \"CHAOS_BURST\",");
+  kmFile.println("    \"11\": \"MULTI_CLICK\"");
   kmFile.println("  },");
-  kmFile.println("  \"schema\": \"ts=unix_epoch, evt=eventType, sid=sessionId, intent=userIntent, type=typeName, var=variantName, mode=modeName, ctx={presses,cycles,timeSinceLast,modeChanged,interruptMs}\"");
+  kmFile.println("  \"schema\": \"ts=unix_epoch, evt=eventType, sid=sessionId, intent=userIntent, type=typeName, var=variantName, mode=modeName, ctx={presses,cycles,timeSinceLast,modeChanged,interruptMs}. For evt=13 (BUTTON_RELEASED): type=typeIndex (as string), hold=holdDurationMs, holdGesture=true if hold exceeded buttonClickMaxHoldMs (long-hold gesture, not a click)\"");
   kmFile.println("}");
 
   kmFile.close();
 
   if (debugLoggingEnabled) {
     Serial.println("[LOG] Keymap written to /logs/keymap.json");
-  }
-}
-
-void PlaybackLoggerImpl::checkSessionBoundaries() {
-  time_t now = time(nullptr);
-  constexpr time_t SESSION_SILENCE_TIMEOUT_S = 300;  // 5 min silence = session end
-
-  auto it = activeSessions.begin();
-  while (it != activeSessions.end()) {
-    if ((now - it->second.lastEventTime) > SESSION_SILENCE_TIMEOUT_S) {
-      // Auto-close silent session
-      activeSessions.erase(it++);
-    } else {
-      ++it;
-    }
   }
 }
 
@@ -442,6 +504,23 @@ void PlaybackLoggerImpl::logEasterEggTriggered(EasterEggPattern pattern, const c
                     patternStr, variantName, "easter-egg", 0, 0, false, ctx, nullptr};
   logEvent(entry);
   lastInteractionTime = entry.timestamp;
+}
+
+void PlaybackLoggerImpl::logButtonReleased(uint8_t typeIndex, uint32_t holdDurationMs, bool wasHoldGesture, uint32_t sessionId) {
+  char typeIndexStr[8];
+  snprintf(typeIndexStr, sizeof(typeIndexStr), "%u", typeIndex);
+  PlaybackSessionContext ctx = {0, 0, 0, false, 0};
+  // actualDurationMs reused as holdMs, completedFully reused as wasHoldGesture flag (see EventType::BUTTON_RELEASED).
+  LogEntry entry = {time(nullptr), EventType::BUTTON_RELEASED, sessionId, PlaybackIntent::UNKNOWN,
+                    typeIndexStr, nullptr, nullptr, 0, holdDurationMs, wasHoldGesture, ctx, nullptr};
+  logEvent(entry);
+}
+
+void PlaybackLoggerImpl::logFallbackUsed(const char* typeName, const char* attemptedModeName, uint32_t sessionId) {
+  PlaybackSessionContext ctx = {0, 0, 0, false, 0};
+  LogEntry entry = {time(nullptr), EventType::FALLBACK_USED, sessionId, PlaybackIntent::UNKNOWN,
+                    typeName, nullptr, attemptedModeName, 0, 0, false, ctx, nullptr};
+  logEvent(entry);
 }
 
 void PlaybackLoggerImpl::logEasterEggEnded(EasterEggPattern pattern, const char* variantName, uint32_t actualDurationMs, bool completedFully, uint32_t sessionId) {

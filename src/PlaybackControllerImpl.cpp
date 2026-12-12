@@ -91,7 +91,11 @@ PlaybackRequest PlaybackControllerImpl::handleButtonEvent(uint8_t typeIndex, tim
     variantIndices[typeIndex] = getNextVariantIndex(typeIndex, modeName);
     request.action = PlaybackAction::START_CLIP;
   } else if (!wasSameType && wasPlaying) {
-    // Different type during playback: switch type, reset to index 0
+    // Different type during playback: close the outgoing session before
+    // switching, so it isn't left open in the logger.
+    endInterruptedSession();
+
+    // Switch type, reset to index 0
     resetVariantIndex(typeIndex);
     isNewSession = true;
     request.action = PlaybackAction::START_CLIP;
@@ -102,7 +106,8 @@ PlaybackRequest PlaybackControllerImpl::handleButtonEvent(uint8_t typeIndex, tim
   }
 
   // Ensure variant index is within bounds of the active variants for this mode
-  auto activeVars = getActiveVariants(typeIndex, modeName);
+  bool usedDefaultFallback = false;
+  auto activeVars = getActiveVariants(typeIndex, modeName, &usedDefaultFallback);
   if (variantIndices[typeIndex] >= activeVars.size()) {
     variantIndices[typeIndex] = 0;
   }
@@ -117,6 +122,12 @@ PlaybackRequest PlaybackControllerImpl::handleButtonEvent(uint8_t typeIndex, tim
       timeSinceLastMs = (eventTime - lastSessionEndTime) * 1000;
     }
     currentSessionId = logger->startSession(timeSinceLastMs);
+  }
+
+  // Logged here, once per press and after the session id is current, rather
+  // than inside getActiveVariants() (called 2-3 times per press).
+  if (usedDefaultFallback) {
+    logger->logFallbackUsed(typeName, modeName, currentSessionId);
   }
 
   // Update current state
@@ -188,6 +199,29 @@ void PlaybackControllerImpl::notifyClipFinished() {
   }
 }
 
+void PlaybackControllerImpl::endInterruptedSession() {
+  if (!currentState.isPlaying || currentState.currentTypeIndex == 0xFF) {
+    return;
+  }
+
+  const TypeContent* typeContent = contentMgr->getType(currentState.currentTypeIndex);
+  const char* typeName = typeContent ? typeContent->folderName.c_str() : "unknown";
+  const char* variantPath = contentMgr->getVariantPath(currentState.currentTypeIndex, currentState.currentVariantIndex);
+  if (!variantPath) variantPath = "unknown.wav";
+  const char* modeName = (typeContent && currentState.currentModeIndex < typeContent->modes.size())
+    ? typeContent->modes[currentState.currentModeIndex].modeName.c_str()
+    : "default";
+  uint32_t playedMs = millis() - currentState.playStartTimeMs;
+
+  logger->logPlaybackEnded(typeName, variantPath, modeName, playedMs, false, currentSessionId);
+  logger->endSession(currentSessionId, typeName, variantPath, 0, playedMs, false);
+
+  currentState.isPlaying = false;
+  currentState.currentTypeIndex = 0xFF;
+  currentSessionId = 0;
+  lastSessionEndTime = time(nullptr);
+}
+
 const PlaybackState& PlaybackControllerImpl::getCurrentState() const {
   return currentState;
 }
@@ -211,7 +245,8 @@ void PlaybackControllerImpl::setVariantIndex(uint8_t typeIndex, uint8_t index) {
   }
 }
 
-std::vector<std::string> PlaybackControllerImpl::getActiveVariants(uint8_t typeIndex, const char* modeName) {
+std::vector<std::string> PlaybackControllerImpl::getActiveVariants(uint8_t typeIndex, const char* modeName, bool* usedDefaultFallback) {
+  if (usedDefaultFallback) *usedDefaultFallback = false;
   std::vector<std::string> result;
   const TypeContent* type = contentMgr->getType(typeIndex);
   if (!type) return result;
@@ -230,6 +265,9 @@ std::vector<std::string> PlaybackControllerImpl::getActiveVariants(uint8_t typeI
       if (var.rfind(defaultPrefix, 0) == 0) {
         result.push_back(var);
       }
+    }
+    if (!result.empty() && usedDefaultFallback) {
+      *usedDefaultFallback = true;
     }
   }
 
@@ -316,21 +354,9 @@ void PlaybackControllerImpl::handleEasterEggPattern(EasterEggPattern pattern) {
     logger->logEasterEggEnded(currentEasterEggPattern, prevBasename, durationMs, false, currentSessionId);
   }
 
-  // If normal playback was active, log its interruption
-  if (currentState.isPlaying && currentState.currentTypeIndex != 0xFF) {
-    const TypeContent* typeContent = contentMgr->getType(currentState.currentTypeIndex);
-    const char* typeName = typeContent ? typeContent->folderName.c_str() : "unknown";
-    const char* variantPath = contentMgr->getVariantPath(currentState.currentTypeIndex, currentState.currentVariantIndex);
-    if (!variantPath) variantPath = "unknown.wav";
-    const char* modeName = currentState.currentModeIndex < typeContent->modes.size()
-      ? typeContent->modes[currentState.currentModeIndex].modeName.c_str()
-      : "default";
-
-    logger->logPlaybackEnded(typeName, variantPath, modeName, millis() - currentState.playStartTimeMs, false, currentSessionId);
-    
-    currentState.isPlaying = false;
-    currentState.currentTypeIndex = 0xFF;
-  }
+  // If normal playback was active, close its session. SystemManagerImpl has
+  // already stopped that clip; the egg itself is not part of any session.
+  endInterruptedSession();
 
   // Check if easter egg folder has .wav files
   char eggFolderPath[128];

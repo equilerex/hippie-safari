@@ -190,6 +190,16 @@ void ButtonManagerImpl::onPCF8574Interrupt() {
           } else {
             easterEggDetector->recordRelease(i, now);
           }
+          easterEggDetector->updateInteractionTime(now);
+        }
+
+        // Raw hold-duration logging: unconditional on contentAvailable and on the
+        // click/hold-gesture gate below, so long-hold releases (which the
+        // playback-trigger queue deliberately excludes) are never lost from the log.
+        if (currentState == HIGH && logger) {
+          uint32_t holdDurationMs = now - buttons[i].pressStartMs;
+          bool wasHoldGesture = holdDurationMs > g_tuning.buttonClickMaxHoldMs;
+          logger->logButtonReleased(buttons[i].typeIndex, holdDurationMs, wasHoldGesture, 0);
         }
 
         if (currentState == LOW) {
@@ -239,6 +249,10 @@ void ButtonManagerImpl::onPCF8574Interrupt() {
 
 void ButtonManagerImpl::setEasterEggDetector(EasterEggDetector* detector) {
   easterEggDetector = detector;
+}
+
+void ButtonManagerImpl::setLogger(PlaybackLogger* logger) {
+  this->logger = logger;
 }
 
 EasterEggPattern ButtonManagerImpl::checkEasterEggPattern() {

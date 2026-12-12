@@ -2,9 +2,20 @@
 
 Context-only tracking list, not a spec or implementation plan. Captured during telemetry/analytics brainstorm session so these don't get lost.
 
-## 1. Easter-egg index reset bug
+## 1. Easter-egg index reset bug: resolved, follow-up open
 
-The 5-minute analytics session-silence timeout currently also resets the real easter-egg pattern-detector state. These are two different concerns (analytics session boundary vs functional detector state) that got coupled — needs separating so egg detection isn't affected by the analytics timeout window.
+Investigation found the originally assumed coupling didn't exist: `checkSessionBoundaries()` (analytics 5-min silence timeout) and the egg loop-index reset (`updateInteractionTime`/`shouldResetLoopIndices`) were both dead code, never called from anywhere, and used separate timeout constants. No shared reset path to break.
+
+The real bug was elsewhere: sessions were never closed when a clip was cut off. Pressing a different button mid-play, or an easter egg interrupting a clip, left the session open in `PlaybackLoggerImpl::activeSessions`. No `PLAYBACK_SESSION` summary was written, and each open session leaked ~400 B of heap for the rest of the run.
+
+Fixed (December 2026, not yet verified on hardware):
+
+- `PlaybackControllerImpl::endInterruptedSession()` closes the session on both paths (type switch and easter egg).
+- `PlaybackLoggerImpl::startSession()` closes any session still open, as a backstop for paths with no explicit close (`playFile()` failure, `STOP_CLIP`). Those are written with intent `UNKNOWN` and `"msg":"orphaned"`.
+- `checkSessionBoundaries()` and its 5-min timer were removed. It deleted sessions without writing a summary, and `lastEventTime` was never refreshed, so it would have dropped active sessions too.
+- Egg loop-index reset (`updateInteractionTime`/`shouldResetLoopIndices`) is wired into `ButtonManagerImpl` and `SystemManagerImpl::checkAndHandleEasterEgg()`. `patternLoopIndex` is now sized `EASTER_EGG_PATTERN_COUNT` (was 10, but patterns go up to 11).
+
+Still open: session context (`presses`, `cycles`, ...) is never filled. `updateSessionContext()` has no callers, so every `PLAYBACK_SESSION` has zeros in `ctx` and the `EXPLORING` intent based on `variantCycleCount` can never fire.
 
 ## 2. Hardware expansion
 

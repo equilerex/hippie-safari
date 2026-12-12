@@ -8,6 +8,7 @@
 #include "../include/ButtonManager.h"
 #include "../include/ContentManager.h"
 #include "../include/EasterEggDetector.h"
+#include "../include/PlaybackLogger.h"
 
 class ButtonManagerImpl : public ButtonManager {
 private:
@@ -31,6 +32,7 @@ private:
   bool chipReady[NUM_PCF8574_CHIPS] = {false};  // Each chip's hardware responded
   TwoWire* i2cBus = nullptr;  // extI2C bus for raw reads
   EasterEggDetector* easterEggDetector = nullptr;
+  PlaybackLogger* logger = nullptr;
   ButtonState buttons[MAX_BUTTON_TYPES];
   ButtonEvent lastEvent;
   bool eventDetected = false;
@@ -76,6 +78,7 @@ public:
   bool getButtonPressed(uint8_t typeIndex) const override;
   void setEasterEggDetector(EasterEggDetector* detector) override;
   EasterEggPattern checkEasterEggPattern() override;
+  void setLogger(PlaybackLogger* logger) override;
   void lockoutButtonsForEasterEgg() override;
   const char* getLastError() const override;
 

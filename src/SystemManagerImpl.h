@@ -43,6 +43,8 @@ private:
   uint32_t lastInteractionMs = 0;  // Track last button press for quiet-window flush
   uint32_t audioStoppedMs = 0;  // Track when audio stopped
   uint32_t lastPeriodicFlushMs = 0;  // Safety-net log flush cadence, independent of quiet-window detection
+  uint32_t lastFlushFailureMs = 0;   // When the last log flush failed (retry wait start)
+  bool lastFlushFailed = false;      // Gates all flush triggers for FLUSH_FAILURE_RETRY_MS after a failure
   char lastError[256] = {0};
   bool wasPlayingLastFrame = false;  // Track playback state for OLED updates on finish
   SemaphoreHandle_t i2cMutex = nullptr;  // Serialize I2C access (extI2C + codec I2C)

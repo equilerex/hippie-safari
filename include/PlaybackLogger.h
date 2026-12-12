@@ -41,6 +41,12 @@ public:
   virtual void logEasterEggTriggered(EasterEggPattern pattern, const char* variantName, uint32_t sessionId = 0) = 0;
   virtual void logEasterEggEnded(EasterEggPattern pattern, const char* variantName, uint32_t actualDurationMs, bool completedFully, uint32_t sessionId = 0) = 0;
 
+  // Raw button hold-duration (release event), independent of playback-trigger queue
+  virtual void logButtonReleased(uint8_t typeIndex, uint32_t holdDurationMs, bool wasHoldGesture, uint32_t sessionId = 0) = 0;
+
+  // Mode had no matching variants; fell back to "default/" variants
+  virtual void logFallbackUsed(const char* typeName, const char* attemptedModeName, uint32_t sessionId = 0) = 0;
+
   // Flush queued events to SD (call when playback inactive)
   virtual bool flushQueue() = 0;
 

@@ -131,6 +131,7 @@ bool SystemManagerImpl::initializeSubsystems() {
     chipPtrs[c] = pcf8574[c].get();
   }
   buttonMgr.reset(new ButtonManagerImpl(contentMgr.get(), chipPtrs, &extI2C));
+  buttonMgr->setLogger(logger.get());
 
   // Attach interrupt handler to PCF8574 INT pin (GPIO 19)
   Serial.println("[DEBUG] Attaching PCF8574 INT handler to GPIO 19...");
@@ -333,6 +334,14 @@ void SystemManagerImpl::update() {
 }
 
 void SystemManagerImpl::checkAndHandleEasterEgg() {
+  // After loopResetMs of no button activity, restart every pattern at variant 0
+  // so the next visitor group hears each egg from the beginning.
+  if (easterEggDetector && easterEggDetector->shouldResetLoopIndices(millis())) {
+    for (uint8_t p = 0; p < EASTER_EGG_PATTERN_COUNT; p++) {
+      easterEggState.patternLoopIndex[p] = 0;
+    }
+  }
+
   if (buttonMgr) {
     EasterEggPattern pattern = buttonMgr->checkEasterEggPattern();
     if (pattern != EasterEggPattern::NONE) {
@@ -423,9 +432,21 @@ void SystemManagerImpl::processAudioAndMaintenance() {
                        (now - lastPeriodicFlushMs) >= PERIODIC_FLUSH_INTERVAL_MS;
   bool emergencyFlush = logger->getQueueSize() >= LOG_QUEUE_EMERGENCY_THRESHOLD;
 
-  if (quietWindowFlush || periodicFlush || emergencyFlush) {
+  // After a failed flush, wait FLUSH_FAILURE_RETRY_MS before any trigger may
+  // retry. Without this, all three triggers stay true and SD.open() on a bad
+  // card is retried every loop tick (emergencyFlush even mid-playback), and
+  // PlaybackLoggerImpl's failure limit would trip within milliseconds of a
+  // single hiccup instead of after a sustained failure.
+  constexpr uint32_t FLUSH_FAILURE_RETRY_MS = 5000;
+  bool inFlushFailureBackoff = lastFlushFailed && (now - lastFlushFailureMs) < FLUSH_FAILURE_RETRY_MS;
+
+  if (!inFlushFailureBackoff && (quietWindowFlush || periodicFlush || emergencyFlush)) {
     if (logger->flushQueue()) {
       lastPeriodicFlushMs = now;
+      lastFlushFailed = false;
+    } else {
+      lastFlushFailed = true;
+      lastFlushFailureMs = now;
     }
   }
 }

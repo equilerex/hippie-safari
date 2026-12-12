@@ -8,6 +8,8 @@
 #include "ContentTypes.h"
 #include "EasterEggDetector.h"
 
+class PlaybackLogger;
+
 class ButtonManager {
 public:
   virtual ~ButtonManager() = default;
@@ -34,6 +36,9 @@ public:
   // Easter egg detection
   virtual void setEasterEggDetector(EasterEggDetector* detector) = 0;
   virtual EasterEggPattern checkEasterEggPattern() = 0;
+
+  // Raw button hold-duration logging (independent of playback-trigger queue)
+  virtual void setLogger(PlaybackLogger* logger) = 0;
 
   // Lockout button presses for 3 sec after easter egg triggered
   virtual void lockoutButtonsForEasterEgg() = 0;
