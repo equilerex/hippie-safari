@@ -145,20 +145,24 @@ bool SystemManagerImpl::initializeSubsystems() {
     return false;
   }
 
-  // Optional /safari-conf.json override for button/easter-egg timings (SD already mounted above)
-  g_tuning.loadFromSD();
-
-  if (!logger->initialize()) {
-    snprintf(lastError, sizeof(lastError), "PlaybackLogger init failed: %s", logger->getLastError());
-    // Logger failure is not fatal
-  }
-
-  // Initialize RTC (non-fatal; system works without it)
+  // Initialize RTC and sync the ESP32 system clock BEFORE anything that
+  // timestamps files (logger, keymap) runs — logger->initialize() writes
+  // /logs/keymap.json immediately, and PlaybackLoggerImpl timestamps every
+  // event via time(nullptr). Doing this after logger init meant the system
+  // clock was still at its power-on default (epoch 0) for keymap.json and
+  // any log entries created before RTC sync — surfaced as FAT-epoch
+  // timestamps (e.g. keymap.json dated Dec 31 1979) and /logs/1970-01-01.json.
   Serial.println("[DEBUG] Initializing RTC...");
   if (!rtcMgr->initialize(&extI2C)) {
     Serial.print("[DEBUG] RTC init warning: ");
     Serial.println(rtcMgr->getLastError());
     // Non-fatal; mode selection will fall back to "default" mode
+  } else if (!rtcMgr->isAvailable()) {
+    // initialize() returns true even when the chip responded but reported
+    // lostPower() — that case was previously swallowed here, so the actual
+    // warning (rtcMgr->getLastError()) never made it to the console.
+    Serial.print("[DEBUG] RTC init warning: ");
+    Serial.println(rtcMgr->getLastError());
   } else {
     Serial.println("[DEBUG] RTC initialized successfully");
   }
@@ -174,9 +178,19 @@ bool SystemManagerImpl::initializeSubsystems() {
 
   // Sync ESP32 system time from RTC if available, else use compile timestamp
   time_t currentTime = rtcMgr->now();
+  Serial.print("[DEBUG] RTC raw now(): ");
+  Serial.println((long)currentTime);
   struct tm buildTime = {};
-  if (strptime(__DATE__ " " __TIME__, "%b %d %Y %H:%M:%S", &buildTime) != nullptr) {
+  char* strptimeResult = strptime(__DATE__ " " __TIME__, "%b %d %Y %H:%M:%S", &buildTime);
+  Serial.print("[DEBUG] strptime(\"" __DATE__ " " __TIME__ "\") returned: ");
+  Serial.println(strptimeResult ? "success" : "FAILED (nullptr)");
+  if (strptimeResult != nullptr) {
     time_t compileTime = mktime(&buildTime);
+    Serial.print("[DEBUG] Parsed compile time: ");
+    Serial.print((long)compileTime);
+    Serial.print(" (");
+    Serial.print(ctime(&compileTime));
+    Serial.println(")");
 
     // If RTC unset OR older than 2025, use compile timestamp
     if (currentTime < 86400 || currentTime < 1735689600) {  // 2025-01-01
@@ -190,6 +204,16 @@ bool SystemManagerImpl::initializeSubsystems() {
       Serial.print("[BOOT] RTC time: ");
       Serial.println(ctime(&currentTime));
     }
+  }
+
+  // Optional /safari-conf.json override for button/easter-egg timings (SD already mounted above)
+  g_tuning.loadFromSD();
+
+  // Logger initializes after the clock is synced so keymap.json and every
+  // subsequent log entry get a real timestamp instead of the epoch default.
+  if (!logger->initialize()) {
+    snprintf(lastError, sizeof(lastError), "PlaybackLogger init failed: %s", logger->getLastError());
+    // Logger failure is not fatal
   }
 
   // Log content discovery results
@@ -337,49 +361,72 @@ void SystemManagerImpl::checkAndHandleEasterEgg() {
 }
 
 void SystemManagerImpl::processAudioAndMaintenance() {
+  // Snapshot the playing state as of the end of the *previous* tick before
+  // anything below can change it — this is the "before" side of the
+  // transition check a few lines down. (Previously this compared two reads
+  // of audioPlayer->isPlaying() taken moments apart within the same tick,
+  // which are never different, so the transition could never be detected
+  // and audioStoppedMs stayed stuck at 0 forever — silently disabling the
+  // quiet-window log flush entirely, regardless of how much idle time
+  // actually passed.)
+  bool wasPlayingBeforeThisTick = wasPlayingLastFrame;
+
   // Process audio playback
   bool isPlaying = audioPlayer->isPlaying();
   if (isPlaying) {
     if (!audioPlayer->process()) {
-      // Playback finished
+      // Playback finished during this tick's process() call
       playbackCtrl->notifyClipFinished();
-      wasPlayingLastFrame = false;
       Serial.println("[AUDIO] Playback finished");
       displayMgr->showStandby();
+      isPlaying = false;  // Reflect the real post-process() state below
     }
-  } else if (wasPlayingLastFrame) {
-    // Transitioned from playing to not playing
-    wasPlayingLastFrame = false;
+  } else if (wasPlayingBeforeThisTick) {
+    // Transitioned from playing to not playing since the last tick (e.g. stopped elsewhere)
     Serial.println("[AUDIO] Stopped");
     displayMgr->showStandby();
   }
-  // Re-query rather than reuse the pre-process() `isPlaying` local: process()
-  // can call stop() internally when a clip finishes, so that local is stale
-  // and would otherwise re-arm wasPlayingLastFrame, firing a spurious
-  // "[AUDIO] Stopped" + showStandby() on the very next tick.
-  wasPlayingLastFrame = audioPlayer->isPlaying();
+
+  if (wasPlayingBeforeThisTick && !isPlaying) {
+    audioStoppedMs = millis();
+  }
+
+  wasPlayingLastFrame = isPlaying;
 
   // Check if recovery is needed
   if (systemState == SystemState::STANDBY || systemState == SystemState::RECOVERING) {
     processRecovery();
   }
 
-  // Track when audio stopped
-  bool isNowPlaying = audioPlayer->isPlaying();
-  if (wasPlayingLastFrame && !isNowPlaying) {
-    audioStoppedMs = millis();
-  }
+  // Flush logs during a quiet window (audio stopped 5+ seconds ago + no
+  // interaction in last 5 seconds) to avoid SD blocking during active
+  // playback or button interaction. But a continuously-busy event (constant
+  // button presses) may never produce a 5+5s quiet window at all, and this
+  // is a RAM-only queue (PlaybackLoggerImpl::eventQueue) — if it never
+  // flushes before power-down, that entire session's log data is gone with
+  // nothing on the SD card to recover. Two safety nets below cover that:
+  // a periodic flush that fires during brief gaps regardless of how recent
+  // the last interaction was, and an emergency flush if the queue is close
+  // to MAX_LOG_QUEUE_SIZE (oldest entries would otherwise be silently
+  // dropped, and it fires even mid-playback since losing data is worse than
+  // one brief stutter).
+  constexpr uint32_t PERIODIC_FLUSH_INTERVAL_MS = 20000;
+  constexpr size_t LOG_QUEUE_EMERGENCY_THRESHOLD = 80;  // out of MAX_LOG_QUEUE_SIZE (100)
 
-  // Flush logs only during quiet window: audio stopped 5+ seconds ago + no interaction in last 5 seconds
-  // This prevents SD blocking during active playback or button interaction
   uint32_t now = millis();
   uint32_t timeSinceAudioStopped = (audioStoppedMs > 0) ? (now - audioStoppedMs) : 0;
   uint32_t timeSinceInteraction = (lastInteractionMs > 0) ? (now - lastInteractionMs) : now;
 
-  // Flush SD queue during quiet window (OLED is on separate bus - no blocking)
-  if (!isNowPlaying && logger->queueNeedsFlushing() &&
-      timeSinceAudioStopped >= 5000 && timeSinceInteraction >= 5000) {
-    logger->flushQueue();
+  bool quietWindowFlush = !isPlaying && logger->queueNeedsFlushing() &&
+                          timeSinceAudioStopped >= 5000 && timeSinceInteraction >= 5000;
+  bool periodicFlush = !isPlaying && logger->queueNeedsFlushing() &&
+                       (now - lastPeriodicFlushMs) >= PERIODIC_FLUSH_INTERVAL_MS;
+  bool emergencyFlush = logger->getQueueSize() >= LOG_QUEUE_EMERGENCY_THRESHOLD;
+
+  if (quietWindowFlush || periodicFlush || emergencyFlush) {
+    if (logger->flushQueue()) {
+      lastPeriodicFlushMs = now;
+    }
   }
 }
 
