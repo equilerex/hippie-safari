@@ -38,6 +38,9 @@ private:
   time_t lastLogDate = 0;
   time_t lastInteractionTime = 0;
   bool debugLoggingEnabled = false;
+  bool loggingDisabled = false;
+  uint8_t consecutiveFlushFailures = 0;
+  static constexpr uint8_t MAX_CONSECUTIVE_FLUSH_FAILURES = 5;
   char lastError[256] = {0};
   uint32_t nextSessionId = 1;
 
@@ -56,8 +59,14 @@ private:
   // Helper: detect intent from session timing and interaction patterns
   PlaybackIntent detectIntent(const SessionState& session, uint32_t actualDurationMs, bool completedFully);
 
-  // Helper: check for session boundaries (standby, silence timeout)
-  void checkSessionBoundaries();
+  // Helper: emit PLAYBACK_SESSION summary and erase the session. orphaned=true
+  // marks a session closed by the startSession() backstop (intent UNKNOWN).
+  void closeSession(std::map<uint32_t, SessionState>::iterator it, const char* typeName,
+                    const char* variantName, uint32_t expectedDurationMs,
+                    uint32_t actualDurationMs, bool completedFully, bool orphaned = false);
+
+  // Helper: count a failed flush; disables logging after MAX_CONSECUTIVE_FLUSH_FAILURES
+  void recordFlushFailure();
 
 public:
   PlaybackLoggerImpl() = default;
@@ -86,6 +95,9 @@ public:
   void logContentDiscovered(int typeCount, int totalVariants) override;
   void logEasterEggTriggered(EasterEggPattern pattern, const char* variantName, uint32_t sessionId = 0) override;
   void logEasterEggEnded(EasterEggPattern pattern, const char* variantName, uint32_t actualDurationMs, bool completedFully, uint32_t sessionId = 0) override;
+
+  void logButtonReleased(uint8_t typeIndex, uint32_t holdDurationMs, bool wasHoldGesture, uint32_t sessionId = 0) override;
+  void logFallbackUsed(const char* typeName, const char* attemptedModeName, uint32_t sessionId = 0) override;
 
   bool flushQueue() override;
   bool queueNeedsFlushing() const override;

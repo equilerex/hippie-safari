@@ -230,6 +230,19 @@
     .intent-REJECTED { background: rgba(242, 132, 130, 0.2); color: var(--error); }
     .intent-UNKNOWN { background: rgba(154, 160, 166, 0.2); color: var(--text-muted); }
 
+    .archetype-badge {
+      display: inline-block;
+      padding: 0.15rem 0.5rem;
+      margin: 0.1rem;
+      border-radius: 3px;
+      font-size: 0.7rem;
+      font-weight: 500;
+      background: rgba(138, 180, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      white-space: nowrap;
+    }
+
     footer {
       text-align: center;
       padding: 2rem;
@@ -337,14 +350,35 @@
         <div class="stat-value" id="stat-easter-eggs">0</div>
         <div class="stat-label">Easter Eggs</div>
       </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-second-chance-rate">0%</div>
+        <div class="stat-label">Second-Chance Rate</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-settle-latency">—</div>
+        <div class="stat-label">Avg Settle-In Latency</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-fallbacks">0</div>
+        <div class="stat-label">Fallbacks Used</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-sd-errors">0</div>
+        <div class="stat-label">SD Errors</div>
+      </div>
     </div>
 
     <!-- CHARTS SECTION -->
     <div class="section-title">📊 Visualizations</div>
 
     <div class="chart-container">
-      <div class="chart-title">🌊 User Journey Flows (Sankey)</div>
+      <div class="chart-title">🔀 Type Switch Matrix (From → To)</div>
       <div id="chart-sankey"></div>
+      <div style="margin-top: 1rem; padding: 1rem; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border); border-radius: 6px; font-size: 0.8rem;">
+        <p style="color: var(--text-muted); line-height: 1.4;">
+          State transition heatmap, not a funnel — button switches are cyclic and bidirectional (any type can follow any type), which broke the old Sankey layout into fabricated left-to-right stages and tangled cross-links. Row = switched from, column = switched to; cell = how often that switch happened within a session.
+        </p>
+      </div>
     </div>
 
     <div class="chart-container">
@@ -365,9 +399,9 @@
         <div style="margin-top: 1rem; padding: 1rem; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border); border-radius: 6px; font-size: 0.8rem;">
           <h4 style="color: var(--accent); margin-bottom: 0.5rem; font-size: 0.85rem;">What do these intents mean?</h4>
           <ul style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.4rem;">
-            <li>🟢 <strong>ENGAGED:</strong> Played a clip to completion, or listened to a substantial portion (5s+).</li>
-            <li>🟡 <strong>EXPLORING:</strong> Rapidly cycled through variant files or modes in short succession.</li>
-            <li>🔴 <strong>REJECTED:</strong> Interrupted the clip early (less than 2s) and switched types.</li>
+            <li>🟢 <strong>ENGAGED:</strong> Played a clip to completion — most clips are short by design, so completion (not duration) is the signal.</li>
+            <li>🟡 <strong>EXPLORING:</strong> Interrupted before completion, but rapidly cycled through variants/types first — browsing behavior, not distress.</li>
+            <li>🔴 <strong>REJECTED:</strong> Cut off almost immediately (&lt;2s) without ever completing a clip.</li>
             <li>⚪ <strong>UNKNOWN / ERROR:</strong> Default state or hardware/config error occurred during the session.</li>
           </ul>
         </div>
@@ -381,6 +415,29 @@
             Displays the play count distribution of each active playback mode (e.g. <em>festival</em>, <em>weekday_morning</em>, <em>default</em>). Mode selection is determined dynamically by the system's RTC relative to scheduling configs.
           </p>
         </div>
+      </div>
+    </div>
+
+    <div class="chart-container">
+      <div class="chart-title">🎭 Archetype Tags by Mode</div>
+      <div id="chart-archetype-mode"></div>
+      <div style="margin-top: 1rem; padding: 1rem; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border); border-radius: 6px; font-size: 0.8rem;">
+        <h4 style="color: var(--accent); margin-bottom: 0.5rem; font-size: 0.85rem;">What do these tags mean?</h4>
+        <p style="color: var(--text-muted); line-height: 1.4; margin-bottom: 0.5rem;">
+          Tags, not buckets: a session can carry zero, one, or several — they're flavor signals off neutral behavior (tempo, hold duration, variance, occupancy length), never off intent/completion labels.
+        </p>
+        <ul style="list-style: none; padding: 0; display: flex; flex-direction: column; gap: 0.3rem; color: var(--text-muted);">
+          <li><strong>Naturalist:</strong> long uninterrupted single listen (60s+), low side-tracking, one type only.</li>
+          <li><strong>Instrument Player:</strong> high click tempo (20+/min), short holds (&lt;500ms avg), under a minute — playing it like an instrument.</li>
+          <li><strong>Sentinel:</strong> long occupancy (120s+) but few clicks — present and listening, not actively driving.</li>
+          <li><strong>Codebreaker:</strong> 3+ holds with high variance between them, no easter egg fired — looks like deliberate probing.</li>
+          <li><strong>Grazer:</strong> catch-all for moderate, non-extreme browsing (some diversity, no long sit, no aggression).</li>
+          <li><strong>Guerilla/Crew:</strong> two different types triggered within the same ~1s poll window — multi-person/rapid-handoff flavor, not proof of literal simultaneity.</li>
+          <li><strong>Loop Rider:</strong> replays a variant already heard in an earlier session — repetition-seeking, distinct from Naturalist/Grazer.</li>
+        </ul>
+        <p style="color: var(--text-muted); line-height: 1.4; margin-top: 0.5rem;">
+          Do behavior archetypes shift by active mode (e.g. more Instrument-Player/Codebreaker at night vs more Naturalist/Grazer in daytime)? Sessions can carry multiple tags, so counts here can exceed session totals — this is a correlation signal, not a classification.
+        </p>
       </div>
     </div>
 
@@ -405,10 +462,26 @@
       </div>
     </div>
 
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+      <div class="chart-container">
+        <div class="chart-title">🗓️ Day-of-Week Activity</div>
+        <div id="chart-day-of-week"></div>
+      </div>
+      <div class="chart-container">
+        <div class="chart-title">⚠️ System Health Events (SD/config/fallback)</div>
+        <div id="chart-system-health"></div>
+        <div style="margin-top: 1rem; padding: 1rem; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border); border-radius: 6px; font-size: 0.8rem;">
+          <p style="color: var(--text-muted); line-height: 1.4;">
+            Counts of <code>SD_ERROR</code>, <code>SD_RECOVERED</code>, <code>CONFIG_ERROR</code>, and <code>FALLBACK_USED</code> across the loaded logs. Empty chart means either a clean run or (more likely on sample data) these events just haven't occurred yet in this log set.
+          </p>
+        </div>
+      </div>
+    </div>
+
     <!-- DATA TABLE SECTION -->
     <div class="section-title">📋 Raw Session Data</div>
     <div id="table-scroll-container" style="max-height: 500px; overflow-y: auto; overflow-x: auto; position: relative; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-alt); margin-bottom: 2rem;">
-      <table id="data-table" style="width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 1100px;">
+      <table id="data-table" style="width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 1300px;">
         <thead>
           <tr style="position: sticky; top: 0; background: var(--bg); z-index: 5; border-bottom: 2px solid var(--border);">
             <th data-field="id" style="width: 10%;">Session ID<span class="sort-indicator"></span></th>
@@ -421,6 +494,7 @@
             <th data-field="intent" style="width: 9%;">Intent<span class="sort-indicator"></span></th>
             <th data-field="completions" style="width: 10%;">Completions<span class="sort-indicator"></span></th>
             <th data-field="modes" style="width: 10%;">Modes<span class="sort-indicator"></span></th>
+            <th data-field="archetypes" style="width: 14%;">Archetypes (tags)<span class="sort-indicator"></span></th>
           </tr>
         </thead>
         <tbody id="table-body">
@@ -451,7 +525,9 @@
       9: "STANDBY_EXITED",
       10: "PLAYBACK_SESSION",
       11: "EASTER_EGG_TRIGGERED",
-      12: "EASTER_EGG_ENDED"
+      12: "EASTER_EGG_ENDED",
+      13: "BUTTON_RELEASED",
+      14: "FALLBACK_USED"
     };
 
     const intentMap = {
@@ -468,11 +544,12 @@
       3: "SOS_MORSE",
       4: "HAMMER_SINGLE",
       5: "TEAM_EFFORT",
-      6: "LONG_HOLD_SUSTAINED",
-      7: "MULTI_HOLD",
-      8: "ALL_BUTTONS_HELD",
-      9: "CHAOS_BURST",
-      10: "MULTI_CLICK"
+      6: "FAST_CLICK_PAIR",
+      7: "LONG_HOLD_SUSTAINED",
+      8: "MULTI_HOLD",
+      9: "ALL_BUTTONS_HELD",
+      10: "CHAOS_BURST",
+      11: "MULTI_CLICK"
     };
 
     async function loadFilesFromPicker(files) {
@@ -590,6 +667,59 @@
       }
     }
 
+    // Archetype tags are flavor only, not a rigorous classifier — a session can
+    // carry multiple tags or none (tags, not buckets). Computed off neutral
+    // signals (tempo, hold duration, variance, occupancy length), never off
+    // intent/completion labels. See docs/telemetryAndAnalytics.md.
+    function computeArchetypeTags(s) {
+      const tags = [];
+      const durationSec = s.duration / 1000;
+      const clickHolds = s.holdDurations.filter(h => !h.gesture).map(h => h.hold);
+      const avgHoldMs = clickHolds.length ? clickHolds.reduce((a, b) => a + b, 0) / clickHolds.length : null;
+      let holdVarianceMs = null;
+      if (clickHolds.length > 1 && avgHoldMs !== null) {
+        holdVarianceMs = Math.sqrt(clickHolds.reduce((a, b) => a + (b - avgHoldMs) ** 2, 0) / clickHolds.length);
+      }
+      const tempoClicksPerMin = durationSec > 0 ? (s.clicks / durationSec) * 60 : 0;
+      const eggFired = s.rawEvents.some(e => e.evt === 11);
+
+      // Naturalist: long uninterrupted single listen, low tempo, settles fast.
+      if (s.completions > 0 && durationSec > 60 && s.sideTracks <= 1 && s.types.length <= 1) {
+        tags.push('Naturalist');
+      }
+      // Instrument Player: high tempo, short holds, no long-duration outlier.
+      if (tempoClicksPerMin > 20 && avgHoldMs !== null && avgHoldMs < 500 && durationSec < 60) {
+        tags.push('Instrument Player');
+      }
+      // Sentinel: long total occupancy, low click density, not one continuous track.
+      if (durationSec > 120 && s.clicks <= 3 && (s.types.length > 1 || s.variants.length > 1)) {
+        tags.push('Sentinel');
+      }
+      // Codebreaker: hold-duration outliers / deliberate-looking rhythm that never trips an egg.
+      // Needs raw hold data (Phase 1) — no tag if that data is absent from this log.
+      if (clickHolds.length >= 3 && holdVarianceMs !== null && holdVarianceMs > 400 && !eggFired) {
+        tags.push('Codebreaker');
+      }
+      // The Grazer: moderate tempo, some diversity, no single long listen, no aggression either —
+      // the catch-all "everyone non-extreme" gap between Naturalist and Instrument Player.
+      if (tags.length === 0 && s.clicks >= 2 && durationSec > 0 && durationSec < 120 &&
+          (s.types.length > 1 || s.variants.length > 1)) {
+        tags.push('Grazer');
+      }
+      // Guerilla/Crew: multi-type activity within one poll window. Flavor tag only —
+      // true simultaneity is bounded by PCF8574 poll cycle time (~seconds of log
+      // timestamp resolution here), not literal same-instant. Treat "concurrent"
+      // as "within one poll window," not proof of a real handoff/group.
+      const pressEvents = s.rawEvents.filter(e => e.evt === 0 || e.evt === 2 || e.evt === 11).sort((a, b) => a.ts - b.ts);
+      for (let i = 1; i < pressEvents.length; i++) {
+        if (pressEvents[i].ts - pressEvents[i - 1].ts <= 1 && pressEvents[i].type !== pressEvents[i - 1].type) {
+          tags.push('Guerilla/Crew');
+          break;
+        }
+      }
+      return tags;
+    }
+
     function groupEventsByInteractionWindow(events) {
       const sessionsMap = new Map();
       
@@ -611,6 +741,7 @@
             completions: e.complete ? 1 : 0,
             modes: e.mode ? [e.mode] : [],
             rawEvents: [e],
+            holdDurations: [],
             fromSummary: true
           });
         }
@@ -635,12 +766,20 @@
             completions: 0,
             modes: [],
             rawEvents: [],
+            holdDurations: [],
             fromSummary: false
           };
           sessionsMap.set(e.sid, s);
         }
 
         s.rawEvents.push(e);
+
+        // Raw hold-duration data (evt 13, BUTTON_RELEASED) — collected regardless
+        // of fromSummary, since PLAYBACK_SESSION summaries never carry it.
+        if (e.evt === 13 && e.hold !== undefined) {
+          s.holdDurations.push({ hold: e.hold, gesture: !!e.holdGesture });
+        }
+
         if (!s.fromSummary) {
           if (e.ts < s.startTime) s.startTime = e.ts;
           if (e.ts > s.endTime) s.endTime = e.ts;
@@ -677,8 +816,8 @@
         if (!s.fromSummary) {
           s.duration = (s.endTime - s.startTime) * 1000;
           
-          if (s.completions > 0 && s.duration > 5000) {
-            s.intent = 1; // ENGAGED
+          if (s.completions > 0) {
+            s.intent = 1; // ENGAGED — completion is the signal, not duration (most clips are short by design)
           } else if (s.sideTracks > 2) {
             s.intent = 2; // EXPLORING
           } else if (s.duration > 0 && s.duration < 2000) {
@@ -689,7 +828,27 @@
         }
         
         if (s.modes.length === 0) s.modes = ['default'];
+
+        // Settle-in latency: time to first substantial (5s+) uninterrupted listen.
+        const firstSettle = s.rawEvents
+          .filter(e => e.evt === 3 && e.complete && (e.actDur || 0) >= 5000)
+          .sort((a, b) => a.ts - b.ts)[0];
+        s.settleInLatencyMs = firstSettle ? (firstSettle.ts - s.startTime) * 1000 : null;
+
+        s.archetypes = computeArchetypeTags(s);
       });
+
+      // Loop Rider: session replays a variant already seen in an earlier session —
+      // repetition-based, distinct from Naturalist (one long sit) or Grazer (diversity).
+      // Needs cross-session ordering, so tagged after all sessions are built.
+      const seenVariants = new Set();
+      Array.from(sessionsMap.values())
+        .sort((a, b) => a.startTime - b.startTime)
+        .forEach(s => {
+          const isRepeat = s.variants.some(v => seenVariants.has(v));
+          if (isRepeat) s.archetypes.push('Loop Rider');
+          s.variants.forEach(v => seenVariants.add(v));
+        });
 
       return Array.from(sessionsMap.values());
     }
@@ -713,7 +872,8 @@
           intent: 0, // UNKNOWN
           completions: 0,
           modes: [],
-          rawEvents: []
+          rawEvents: [],
+          holdDurations: []
         };
       }
 
@@ -721,6 +881,12 @@
       const sortedEvents = [...events].sort((a, b) => a.ts - b.ts);
 
       sortedEvents.forEach(e => {
+        // Raw hold-duration data (evt 13) — collected independent of the journey
+        // state-machine gate below, since it doesn't drive journey boundaries.
+        if (e.evt === 13 && currentJourney && e.hold !== undefined) {
+          currentJourney.holdDurations.push({ hold: e.hold, gesture: !!e.holdGesture });
+        }
+
         if (e.evt === 0 || e.evt === 1 || e.evt === 2 || e.evt === 3 || e.evt === 8 || e.evt === 11) {
           if (e.evt === 0 || e.evt === 1 || e.evt === 2 || e.evt === 11) {
             const hasLongGap = currentJourney && (e.ts - currentJourney.endTime > 300); // 5 min silence
@@ -797,6 +963,21 @@
 
       journeys.forEach(j => {
         if (j.modes.length === 0) j.modes = ['default'];
+
+        const firstSettle = j.rawEvents
+          .filter(e => e.evt === 3 && e.complete && (e.actDur || 0) >= 5000)
+          .sort((a, b) => a.ts - b.ts)[0];
+        j.settleInLatencyMs = firstSettle ? (firstSettle.ts - j.startTime) * 1000 : null;
+
+        j.archetypes = computeArchetypeTags(j);
+      });
+
+      // Loop Rider: journey replays a variant already seen in an earlier journey.
+      const seenVariants = new Set();
+      [...journeys].sort((a, b) => a.startTime - b.startTime).forEach(j => {
+        const isRepeat = j.variants.some(v => seenVariants.has(v));
+        if (isRepeat) j.archetypes.push('Loop Rider');
+        j.variants.forEach(v => seenVariants.add(v));
       });
 
       return journeys;
@@ -863,6 +1044,31 @@
       const avgClicks = sessionsArray.length > 0 ? totalClicksCount / sessionsArray.length : 0;
       const avgSideTracks = sessionsArray.length > 0 ? totalSideTracksCount / sessionsArray.length : 0;
 
+      // Second-chance rate: proportion of clip plays that revisit a type/variant
+      // combo already played earlier in the log (across sessions).
+      let secondChanceRate = 0;
+      {
+        const seen = new Set();
+        let repeats = 0, total = 0;
+        [...allEvents]
+          .filter(e => e.evt === 3 && e.type && e.var)
+          .sort((a, b) => a.ts - b.ts)
+          .forEach(e => {
+            let varName = e.var;
+            if (varName.includes('/')) varName = varName.substring(varName.lastIndexOf('/') + 1);
+            const key = `${e.type}||${varName}`;
+            total++;
+            if (seen.has(key)) repeats++;
+            seen.add(key);
+          });
+        secondChanceRate = total > 0 ? (repeats / total) * 100 : 0;
+      }
+
+      const settleLatencies = sessionsArray.map(s => s.settleInLatencyMs).filter(v => v !== null && v !== undefined);
+      const avgSettleInLatencySec = settleLatencies.length > 0
+        ? settleLatencies.reduce((a, b) => a + b, 0) / settleLatencies.length / 1000
+        : null;
+
       document.getElementById('stat-clicks').textContent = totalClicks;
       
       const sessionLabel = document.querySelector('.stat-card:nth-child(2) .stat-label');
@@ -876,6 +1082,10 @@
       document.getElementById('stat-avg-clicks').textContent = avgClicks.toFixed(1);
       document.getElementById('stat-avg-side-tracks').textContent = avgSideTracks.toFixed(1);
       document.getElementById('stat-easter-eggs').textContent = easterEggs;
+      document.getElementById('stat-second-chance-rate').textContent = secondChanceRate.toFixed(1) + '%';
+      document.getElementById('stat-settle-latency').textContent = avgSettleInLatencySec !== null ? avgSettleInLatencySec.toFixed(1) + 's' : '—';
+      document.getElementById('stat-fallbacks').textContent = allEvents.filter(e => e.evt === 14).length;
+      document.getElementById('stat-sd-errors').textContent = allEvents.filter(e => e.evt === 5 || e.evt === 7).length;
 
       renderCharts(sessionsArray, typeStats, typeVariantPairs, flowMap);
       renderDataTable(sessionsArray);
@@ -952,28 +1162,53 @@
         }
       }
 
-      // 1. Sankey: Type flows
-      const sanKeyLinks = [];
+      // 1. Type switch matrix (heatmap): row = from-type, column = to-type.
+      // Replaces the old Sankey — button switching is cyclic/bidirectional, which
+      // forced a false left-to-right stage layout and tangled the flow lines.
+      const transitionTypes = new Set();
       flowMap.forEach((count, key) => {
         const [from, to] = key.split('||');
-        if (from && to) {
-          sanKeyLinks.push([from, to, count]);
-        }
+        if (from) transitionTypes.add(from);
+        if (to) transitionTypes.add(to);
+      });
+      const transitionCategories = Array.from(transitionTypes).sort();
+
+      const transitionData = [];
+      flowMap.forEach((count, key) => {
+        const [from, to] = key.split('||');
+        if (!from || !to) return;
+        const yIdx = transitionCategories.indexOf(from);
+        const xIdx = transitionCategories.indexOf(to);
+        if (yIdx >= 0 && xIdx >= 0) transitionData.push([xIdx, yIdx, count]);
       });
 
-      if (sanKeyLinks.length > 0) {
+      if (transitionData.length > 0) {
         createChart('chart-sankey', {
+          chart: { type: 'heatmap' },
+          xAxis: { categories: transitionCategories.map(c => c.replace(/^\d+_/, '')), title: { text: 'Switched to' } },
+          yAxis: { categories: transitionCategories.map(c => c.replace(/^\d+_/, '')), title: { text: 'Switched from' }, reversed: true },
+          colorAxis: {
+            min: 0,
+            minColor: isDarkMode ? '#1a1f29' : '#fafbfc',
+            maxColor: accentColor
+          },
+          tooltip: {
+            formatter: function () {
+              return `<b>${transitionCategories[this.point.y]}</b> → <b>${transitionCategories[this.point.x]}</b>: ${this.point.value}`;
+            }
+          },
           series: [{
-            type: 'sankey',
-            name: 'User Flow',
-            keys: ['from', 'to', 'weight'],
-            data: sanKeyLinks
+            name: 'Switches',
+            data: transitionData,
+            borderWidth: 1,
+            borderColor: borderColor,
+            dataLabels: { enabled: true, color: textColor }
           }]
         });
       } else {
         document.getElementById('chart-sankey').innerHTML = `
           <div style="display: flex; align-items: center; justify-content: center; height: 100%; color: var(--text-muted); font-size: 0.875rem;">
-            No multi-step user flows detected. Select logs with multiple visited types.
+            No multi-step type switches detected. Select logs with multiple visited types.
           </div>
         `;
       }
@@ -1144,6 +1379,45 @@
         },
         series: [{ name: 'Plays', data: modeData, colors: chartTheme.colors }]
       });
+
+      // 4b. Archetype tags by mode (Phase 5: mode-behavior correlation).
+      // Counts every (mode, archetype) pair a session carries — sessions with
+      // multiple modes or multiple tags contribute to more than one cell.
+      const archetypeModeCounts = new Map(); // archetype -> Map(mode -> count)
+      sessions.forEach(s => {
+        (s.archetypes || []).forEach(tag => {
+          if (!archetypeModeCounts.has(tag)) archetypeModeCounts.set(tag, new Map());
+          const perMode = archetypeModeCounts.get(tag);
+          s.modes.forEach(m => {
+            const modeName = m || 'default';
+            perMode.set(modeName, (perMode.get(modeName) || 0) + 1);
+          });
+        });
+      });
+
+      const archetypeNames = Array.from(archetypeModeCounts.keys());
+      const allModeNames = Array.from(new Set(sessions.flatMap(s => s.modes.length ? s.modes : ['default'])));
+
+      if (archetypeNames.length > 0) {
+        const archetypeSeries = allModeNames.map(modeName => ({
+          name: modeName,
+          data: archetypeNames.map(tag => archetypeModeCounts.get(tag).get(modeName) || 0)
+        }));
+
+        createChart('chart-archetype-mode', {
+          chart: { type: 'column' },
+          xAxis: { categories: archetypeNames, title: { text: 'Archetype Tag' } },
+          yAxis: { title: { text: 'Tagged Sessions' }, stackLabels: { enabled: true, style: { color: textColor } } },
+          plotOptions: { column: { stacking: 'normal' } },
+          series: archetypeSeries
+        });
+      } else {
+        document.getElementById('chart-archetype-mode').innerHTML = `
+          <div style="display: flex; align-items: center; justify-content: center; height: 250px; color: var(--text-muted); font-size: 0.875rem;">
+            No archetype tags computed yet for the loaded logs.
+          </div>
+        `;
+      }
 
       // 5. Session timeline (xrange) - filtered to not start prior to "today" (latest calendar day in logs)
       let latestSessionTime = 0;
@@ -1319,6 +1593,57 @@
           color: '#81c995'
         }]
       });
+
+      // 8. Day-of-week activity — time-based signal beyond hour-of-day.
+      const dowCounts = Array(7).fill(0);
+      allEvents.forEach(e => {
+        if (e.ts && (e.evt === 0 || e.evt === 1 || e.evt === 2 || e.evt === 11)) {
+          dowCounts[new Date(e.ts * 1000).getDay()]++;
+        }
+      });
+      createChart('chart-day-of-week', {
+        chart: { type: 'column' },
+        xAxis: {
+          categories: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+          title: { text: 'Day of Week' }
+        },
+        yAxis: { title: { text: 'Interactions' } },
+        series: [{
+          name: 'Interactions',
+          data: dowCounts,
+          color: '#c58af9'
+        }]
+      });
+
+      // 9. System health events — SD/config/fallback counts, off to the side from
+      // normal interaction charts since these are error/degradation signals, not usage.
+      const healthEventCodes = { 5: 'SD_ERROR', 6: 'SD_RECOVERED', 7: 'CONFIG_ERROR', 14: 'FALLBACK_USED' };
+      const healthCounts = {};
+      Object.values(healthEventCodes).forEach(name => { healthCounts[name] = 0; });
+      allEvents.forEach(e => {
+        const name = healthEventCodes[e.evt];
+        if (name) healthCounts[name]++;
+      });
+      const healthTotal = Object.values(healthCounts).reduce((a, b) => a + b, 0);
+
+      if (healthTotal > 0) {
+        createChart('chart-system-health', {
+          chart: { type: 'bar' },
+          xAxis: { categories: Object.keys(healthCounts) },
+          yAxis: { title: { text: 'Count' } },
+          series: [{
+            name: 'Events',
+            data: Object.values(healthCounts),
+            color: '#f28482'
+          }]
+        });
+      } else {
+        document.getElementById('chart-system-health').innerHTML = `
+          <div style="display: flex; align-items: center; justify-content: center; height: 100%; color: var(--text-muted); font-size: 0.875rem;">
+            No SD/config/fallback events in the loaded logs.
+          </div>
+        `;
+      }
     }
 
     let currentSessionsData = [];
@@ -1401,6 +1726,10 @@
             valA = a.modes.join(', ');
             valB = b.modes.join(', ');
             break;
+          case 'archetypes':
+            valA = (a.archetypes || []).length;
+            valB = (b.archetypes || []).length;
+            break;
           default:
             valA = a.startTime;
             valB = b.startTime;
@@ -1438,7 +1767,7 @@
       const rowsHtml = [];
       
       if (paddingTop > 0) {
-        rowsHtml.push(`<tr style="height: ${paddingTop}px;"><td colspan="10" style="padding: 0; border: none; height: ${paddingTop}px;"></td></tr>`);
+        rowsHtml.push(`<tr style="height: ${paddingTop}px;"><td colspan="11" style="padding: 0; border: none; height: ${paddingTop}px;"></td></tr>`);
       }
       
       for (let i = startIndex; i < endIndex; i++) {
@@ -1455,12 +1784,13 @@
             <td><span class="intent-badge intent-${intentMap[s.intent]}">${intentMap[s.intent]}</span></td>
             <td>${s.completions}</td>
             <td>${s.modes.join(', ') || 'default'}</td>
+            <td>${(s.archetypes || []).map(a => `<span class="archetype-badge">${a}</span>`).join(' ') || '—'}</td>
           </tr>
         `);
       }
       
       if (paddingBottom > 0) {
-        rowsHtml.push(`<tr style="height: ${paddingBottom}px;"><td colspan="10" style="padding: 0; border: none; height: ${paddingBottom}px;"></td></tr>`);
+        rowsHtml.push(`<tr style="height: ${paddingBottom}px;"><td colspan="11" style="padding: 0; border: none; height: ${paddingBottom}px;"></td></tr>`);
       }
       
       tbody.innerHTML = rowsHtml.join('');
@@ -1497,7 +1827,7 @@
     }
 
     document.getElementById('export-btn').onclick = () => {
-      const csv = 'ID,Duration,StartTime,Clicks,SideTracks,Types,Variants,Intent,Completions,Modes\n' +
+      const csv = 'ID,Duration,StartTime,Clicks,SideTracks,Types,Variants,Intent,Completions,Modes,Archetypes\n' +
         currentSessionsData
           .map(s => {
             return [
@@ -1510,7 +1840,8 @@
               s.variants.length,
               intentMap[s.intent],
               s.completions,
-              s.modes.join(', ') || 'default'
+              s.modes.join(', ') || 'default',
+              (s.archetypes || []).join(', ')
             ].map(val => '"' + String(val).replace(/"/g, '""') + '"').join(',');
           })
           .join('\n');

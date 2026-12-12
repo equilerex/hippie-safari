@@ -85,6 +85,12 @@ enum class EasterEggPattern : uint8_t
   MULTI_CLICK = 11         // 4+ rapid presses of 2+ different buttons in 2 sec
 };
 
+// Size for arrays indexed by (uint8_t)EasterEggPattern, NONE included.
+// Must stay last enum value + 1.
+constexpr uint8_t EASTER_EGG_PATTERN_COUNT = 12;
+static_assert((uint8_t)EasterEggPattern::MULTI_CLICK + 1 == EASTER_EGG_PATTERN_COUNT,
+              "EASTER_EGG_PATTERN_COUNT out of sync with EasterEggPattern");
+
 // ============================================================================
 // RUNTIME TUNING (timings for button + easter egg detection)
 // ============================================================================
@@ -279,7 +285,9 @@ enum class EventType : uint8_t
   STANDBY_EXITED = 9,
   PLAYBACK_SESSION = 10,     // Summary event: one per clip completion with intent
   EASTER_EGG_TRIGGERED = 11, // Easter egg pattern detected, starting playback
-  EASTER_EGG_ENDED = 12      // Easter egg playback ended
+  EASTER_EGG_ENDED = 12,     // Easter egg playback ended
+  BUTTON_RELEASED = 13,      // Raw button release: hold-duration data point (actualDurationMs reused as holdMs)
+  FALLBACK_USED = 14         // Mode had no matching variants; fell back to "default/" variants
 };
 
 enum class PlaybackIntent : uint8_t
@@ -322,7 +330,7 @@ struct LogEntry
 
 struct EasterEggState
 {
-  uint8_t patternLoopIndex[10];     // Per-pattern variant index (indices 0-9 for patterns)
+  uint8_t patternLoopIndex[EASTER_EGG_PATTERN_COUNT] = {0}; // Per-pattern variant index, indexed by (uint8_t)EasterEggPattern
   uint32_t lastInteractionTime = 0; // Last button press (any button) for timeout
 };
 

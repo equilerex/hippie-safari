@@ -49,9 +49,16 @@ public:
 
 private:
   // Helpers: active mode variant filtering and index mapping
-  std::vector<std::string> getActiveVariants(uint8_t typeIndex, const char* modeName);
+  // usedDefaultFallback (optional) is set true when modeName had no variants
+  // and the "default/" variants were returned instead.
+  std::vector<std::string> getActiveVariants(uint8_t typeIndex, const char* modeName, bool* usedDefaultFallback = nullptr);
   uint8_t mapFilteredToUnfilteredIndex(uint8_t typeIndex, const char* modeName, uint8_t filteredIndex);
   uint8_t getNextVariantIndex(uint8_t typeIndex, const char* modeName);
+
+  // Logs PLAYBACK_ENDED + PLAYBACK_SESSION for a clip cut off mid-play (type
+  // switch or easter egg) and clears the playing state and session id.
+  // No-op when nothing is playing.
+  void endInterruptedSession();
 };
 
 
