@@ -58,8 +58,8 @@ Each button corresponds to a numbered folder under `/audio/types/` (ordered alph
 ### File Cycling (Variants)
 Within each type folder, place one or more `.wav` files (e.g., `track1.wav`, `track2.wav`, `track3.wav`).
 * When a visitor presses Button 1, it plays the first file.
-* If they press Button 1 again, it cycles to the next file alphabetically.
-* Once it reaches the last file, it wraps back to the first.
+* The next press of Button 1 plays the next file alphabetically, even if other buttons were pressed or the clip finished in between.
+* Once it reaches the last file, it wraps back to the first. Power loss starts every button at the first file again.
 
 ---
 
@@ -70,21 +70,40 @@ Easter eggs are hidden audio clips triggered by specific interaction patterns on
 ### Creating Easter Eggs
 To enable an easter egg, create a folder under `/audio/easter-egg/` named exactly after the pattern (see table below), and place your `.wav` files inside it.
 
+A gesture is a run of presses. It ends when nothing is held and 300 ms pass. The whole run must match, so pause before trying one.
+
 | Folder Name | Trigger Pattern | Suggested Content |
 | :--- | :--- | :--- |
-| **`SECRET_BUTTON`** | Pressing the hidden developer/secret button (P7). | "You found the hidden frequency..." |
-| **`ASCENDING_SWEEP`** | Pressing buttons in order: Button 1 → Button 2 → Button 3 within 2 seconds. | Ascending narration or rising sound effect. |
-| **`SOS_MORSE`** | Rapidly clicking buttons ~9 times in 5 seconds (simulating SOS). | Distress signals, radio static, or animal alerts. |
-| **`HAMMER_SINGLE`** | Rapidly mashing the *same* button 15+ times in 3 seconds. | Woodpecker sound effects or sarcastic commentary about impatience. |
-| **`TEAM_EFFORT`** | Pressing all buttons simultaneously (within 100ms). | Chorus of animal calls or synchronized narration. |
-| **`LONG_HOLD_SUSTAINED`**| Pressing and holding any button down for 5+ seconds. | Breathing sounds, ambient drones, or commentary on patience. |
-| **`MULTI_HOLD`** | Pressing and holding 2+ buttons together for 3+ seconds. | Harmonic duets, overlapping vocal tracks, or coordination sounds. |
-| **`ALL_BUTTONS_HELD`** | Pressing and holding all buttons together for 5+ seconds. | Orchestral crescendo or climax audio. |
-| **`CHAOS_BURST`** | Rapidly mashing random buttons 12+ times in 4 seconds. | Animal stampede or chaotic sounds. |
-| **`MULTI_CLICK`** | Alternately clicking 2+ buttons 4+ times total in 2 seconds. | Conversational call-and-response between different species. |
+| **`SECRET_BUTTON`** | Press the hidden button (P7). | "You found the hidden frequency..." |
+| **`ASCENDING_SWEEP`** | Click every button once, first to last. | Rising narration or sound effect. |
+| **`DESCENDING_SWEEP`** | Click every button once, last to first. | Falling version of the above. |
+| **`SOS_MORSE`** | One button: 3 quick, 3 long, 3 quick, without stopping. | Distress signals, radio static, animal alerts. |
+| **`HAMMER_SINGLE`** | 10 quick taps on the same button. | Woodpecker sounds, comments about impatience. |
+| **`TEAM_EFFORT`** | Click all buttons at the same moment. | Chorus of animal calls. |
+| **`FAST_CLICK_PAIR`** | Click 2 buttons at the same moment, then stop. | Short duet. |
+| **`MULTI_CLICK`** | 4 to 11 quick clicks on 2 or more buttons, then stop. | Call and response between species. |
+| **`CHAOS_BURST`** | 12 or more presses on 2 or more buttons without stopping. | Stampede, chaotic sounds. |
+| **`LONG_HOLD_SUSTAINED`** | Hold one button for 3 seconds. | Breathing, drones, comments on patience. |
+| **`MULTI_HOLD`** | Hold 2 or more buttons (not all) for 3 seconds. | Duets, overlapping voices. |
+| **`ALL_BUTTONS_HELD`** | Hold all buttons for 5 seconds. | Crescendo or climax. |
+
+After an egg starts, all buttons are ignored for 3 seconds.
+
+### Tuning
+Timing lives in `safari-conf.json` in the SD card root. A missing key keeps the firmware default.
+
+| Key | Default | Meaning |
+| :--- | :--- | :--- |
+| `gestureGapMs` | 300 | Quiet time that ends a gesture |
+| `eggLockoutMs` | 3000 | Input ignored after an egg starts |
+| `sosDotMaxMs` | 250 | Longest quick tap (SOS and hammer) |
+| `sosDashMinMs` / `sosDashMaxMs` | 350 / 1500 | Hold range of a long SOS symbol |
+| `multiClickMaxHoldMs` | 400 | A longer press breaks `MULTI_CLICK` |
+| `hammerTapThreshold` | 10 | Taps for `HAMMER_SINGLE` |
+| `chaosBurstThreshold` | 12 | Presses for `CHAOS_BURST` |
 
 ### Variant Looping
-If an easter egg folder contains multiple files (e.g., `01.wav`, `02.wav`), the system cycles through them on successive triggers. The cycle resets back to the first file after **5 minutes of silence**.
+If an easter egg folder contains multiple files (e.g., `01.wav`, `02.wav`), the system cycles through them on successive triggers. Same as normal buttons: no reset on silence, only power loss starts it at the first file again.
 
 ---
 

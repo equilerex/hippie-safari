@@ -6,8 +6,10 @@
 #include <ctime>
 #include "Config.h"
 #include "ContentTypes.h"
-#include "EasterEggDetector.h"
 
+// Picks clips and tracks what is playing (one clip or one egg), so every stop
+// is logged with how long it played and why it ended. The caller drives the
+// audio player and reports the outcome back.
 class PlaybackController {
 public:
   virtual ~PlaybackController() = default;
@@ -15,26 +17,25 @@ public:
   // Initialize state machine with content and logger references
   virtual bool initialize() = 0;
 
-  // Process button event: determine playback action
-  // Returns PlaybackRequest with what to play
+  // A click: ends what is playing (end=click) and picks the next clip.
+  // Follow with notifyClipStarted() or notifyClipFailed().
   virtual PlaybackRequest handleButtonEvent(uint8_t typeIndex, time_t eventTime) = 0;
+  virtual void notifyClipStarted(uint32_t lengthMs) = 0;
+  virtual void notifyClipFailed() = 0;
 
-  // Report that a clip finished playing
+  // The playing clip or egg reached its end
   virtual void notifyClipFinished() = 0;
 
-  // Get current playback state
+  // Cut off whatever is playing. No-op when nothing is.
+  virtual void endCurrent(EndReason reason) = 0;
+
+  // An egg clip is now playing: logs it and advances that egg's clip index
+  virtual void notifyEasterEggStarted(EasterEggPattern pattern, EggMoment at) = 0;
+
   virtual const PlaybackState& getCurrentState() const = 0;
-
-  // Get current variant index for a type
   virtual uint8_t getVariantIndex(uint8_t typeIndex) const = 0;
-
-  // Reset variant index for a type (called on mode change)
   virtual void resetVariantIndex(uint8_t typeIndex) = 0;
-
-  // Set variant index manually (rarely used, for debugging)
   virtual void setVariantIndex(uint8_t typeIndex, uint8_t index) = 0;
-
-  // Get last playback error
   virtual const char* getLastError() const = 0;
 
   // Standby/recovery helpers
@@ -42,8 +43,6 @@ public:
   virtual void exitStandby() = 0;
   virtual bool isInStandby() const = 0;
 
-  // Easter egg handling
-  virtual void handleEasterEggPattern(EasterEggPattern pattern) = 0;
   virtual void setEasterEggState(EasterEggState* eggState) = 0;
 };
 

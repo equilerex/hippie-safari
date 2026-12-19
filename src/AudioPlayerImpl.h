@@ -19,6 +19,7 @@ private:
   audio_tools::EncodedAudioStream* decoded = nullptr;
   audio_tools::StreamCopy* copier = nullptr;
   bool playing = false;
+  uint32_t durationMs = 0;
   float currentVolume = 0.8f;
   char lastError[256] = {0};
   AudioStreamState streamState;
@@ -30,6 +31,7 @@ public:
   bool initialize() override;
   bool playFile(const char* filePath) override;
   void stop() override;
+  uint32_t getDurationMs() const override;
   bool isPlaying() const override;
   bool process() override;
   void setVolume(float vol) override;

@@ -9,6 +9,7 @@ struct WavHeaderInfo {
   uint32_t sampleRate = 0;
   uint16_t channels = 0;
   uint16_t bitsPerSample = 0;
+  uint32_t dataBytes = 0;
 };
 
 static bool readU32LE(File& f, uint32_t& out) {
@@ -68,6 +69,7 @@ static bool parseWavHeader(File& f, WavHeaderInfo& info) {
       foundFmt = true;
     } else if (strcmp(chunkId, "data") == 0) {
       foundData = true;
+      info.dataBytes = chunkSize;
     }
 
     // Seek to next chunk (word-aligned)
@@ -200,6 +202,8 @@ bool AudioPlayerImpl::playFile(const char* filePath) {
     decoded->begin();
 
     playing = true;
+    durationMs = (uint32_t)((uint64_t)wavInfo.dataBytes * 1000 /
+                            (wavInfo.sampleRate * wavInfo.channels * (wavInfo.bitsPerSample / 8)));
     streamState.isOpen = true;
     streamState.isPlaying = true;
     streamState.currentFilePath = filePath;
@@ -234,6 +238,10 @@ void AudioPlayerImpl::stop() {
   streamState.isOpen = false;
   streamState.isPlaying = false;
   streamState.bytesRead = 0;
+}
+
+uint32_t AudioPlayerImpl::getDurationMs() const {
+  return durationMs;
 }
 
 bool AudioPlayerImpl::isPlaying() const {

@@ -17,6 +17,9 @@
     "ai:sync": "npm run agents:sync && npm run serena:sync && npm run graph:update",
     "--- init ---": "sets up python venv and installs dependencies",
     "init": "node -e \"const { spawnSync } = require('child_process'); spawnSync('python', ['-m', 'venv', '.venv'], { stdio: 'inherit' }); const pip = require('fs').existsSync('.venv/Scripts/pip.exe') ? '.venv/Scripts/pip.exe' : require('fs').existsSync('.venv/bin/pip') ? '.venv/bin/pip' : 'pip'; spawnSync(pip, ['install', '-r', 'requirements.txt'], { stdio: 'inherit' });\"",
+    "--- test ---": "native unit tests for firmware logic (no board needed)",
+    "test": "pio test -e native",
+    "test:watch": "node scripts/test-watch.js",
     "prepare": "husky"
   },
   "devDependencies": {

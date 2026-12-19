@@ -5,7 +5,7 @@
 - Framework: PlatformIO (ESP-IDF)
 - Language: C++
 - Package manager: PlatformIO
-- Test runner: (Unit tests optional)
+- Test runner: Unity on the host, `pio test -e native` (`npm test`, `npm run test:watch`)
 - Build tool: `pio run -e esp32-a1s-audiokit`
 - Main app entry: `src/main.cpp`
 
@@ -15,6 +15,9 @@
 - Audio playback: ES8388 codec via AudioTools StreamCopy
 - Button input: 50ms debounce on GPIO polls, content availability filtering
 - Logging: event queue in RAM → SD daily JSON rotation, flush on playback idle
+- Loop logic: `InteractionCoordinator` (hardware behind module interfaces), `SystemManagerImpl` wires it
+- Native env covers edge processing, egg detector, coordinator, playback controller, logger, config parsing. Not GPIO, I2C, SD, audio, OLED
+- Health: logger `DEGRADED` after a failed write or boot self-test. After 5 failures it stops writing, keeps the queue and retries every 60 s with an SD remount. Shown as OLED "Telemetry disabled", in `GET /health` and in hourly `HEARTBEAT` `fails`
 - Config: JSON per mode (time windows: absolute, day-specific, daily recurring)
 
 ## Hardware
@@ -87,7 +90,7 @@
 - Upload: `pio run -e esp32-a1s-audiokit -t upload`
 - Monitor: `pio device monitor -e esp32-a1s-audiokit`
 - AST Graph Update: `npm run graph:update` (AST-only, run automatically on pre-commit)
-- Serena Memory Sync: `npm run serena:sync` (copies .ai facts to Serena and generates C++ class summaries, run automatically on pre-commit)
+- Serena Memory Sync: `npm run serena:sync` (copies .ai facts to Serena and generates C++ class summaries via Ollama, manual only: too slow to block commits)
 - Documentation Mapping: `npm run graph:link` (updates C++ symbol-to-documentation mapping)
 - Semantic Enrichment (Local LLM): `npm run graph:enrich` (runs deep semantic extraction using qwen2.5-coder:7b via local Ollama on-demand)
 - Semantic Enrichment (32B model): `npm run graph:enrich:32b` (runs deep semantic extraction using qwen2.5-coder:32b via local Ollama on-demand)

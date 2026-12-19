@@ -1,14 +1,30 @@
 
+# GitHub Desktop's sh finds "C:/Program Files/nodejs/npm" and cannot run it
+# (shebang exits 127). command -v npm.cmd is empty in that sh. The .cmd file runs.
+npm() {
+  IFS_SAVE=$IFS
+  IFS=:
+  for dir in $PATH; do
+    if [ -f "$dir/npm.cmd" ]; then
+      IFS=$IFS_SAVE
+      "$dir/npm.cmd" "$@"
+      return
+    fi
+  done
+  IFS=$IFS_SAVE
+  command npm "$@"
+}
+
 # 1. Sync agent instruction files if agents-source.md changes
 if git diff --cached --name-only | grep -E "^agents-source\.md$" > /dev/null; then
   echo "--- Syncing Agent Instructions ---"
   npm run agents:sync
 fi
 
-# 2. Sync C++ structures and Serena memories if code files change
+# 2. Update AST graph if code files change (fast, no LLM).
+# Serena memory sync (Ollama summaries) is manual: npm run serena:sync
 EXTENSIONS=".*\.(cpp|h|ino|hpp|c)$"
 if git diff --cached --name-only | grep -E "$EXTENSIONS" > /dev/null; then
-  echo "--- ESP32 AST Graph & Serena Memory Sync ---"
-  npm run serena:sync
+  echo "--- ESP32 AST Graph Update ---"
   npm run graph:update
 fi

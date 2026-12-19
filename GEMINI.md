@@ -40,7 +40,7 @@ Use Graphify for codebase structure and documentation relationship indexing:
 
 **Hardware timing:** Document timing assumptions (I2C clock, ISR latency windows, delay() calls) near code. Verify on hardware before committing.
 
-**Testing:** Hardware integration tests only—no unit mocks for GPIO/I2C. Real board verification required for peripheral code.
+**Testing:** Hardware integration tests only—no unit mocks for GPIO/I2C. Real board verification required for peripheral code. Logic has host tests: keep `npm run test:watch` running in the background while changing it.
 
 **Code review focus:** Register access (volatile), ISR re-entrancy, bus contention (mutex use), no blocking in ISR, memory limits (ESP32 ~320KB free RAM after OS).
 

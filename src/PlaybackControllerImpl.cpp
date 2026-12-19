@@ -1,8 +1,11 @@
 #include <Arduino.h>
-#include <algorithm>
 #include <cstring>
-#include <SD.h>
 #include "PlaybackControllerImpl.h"
+
+static const char* baseName(const char* path) {
+  const char* slash = strrchr(path, '/');
+  return slash ? slash + 1 : path;
+}
 
 bool PlaybackControllerImpl::initialize() {
   if (!contentMgr || !configLoader || !logger) {
@@ -24,202 +27,122 @@ bool PlaybackControllerImpl::initialize() {
   currentState.currentVariantIndex = 0;
   currentState.isPlaying = false;
   currentState.currentModeIndex = 0;
+  currentEgg = EasterEggPattern::NONE;
 
   return true;
 }
 
 PlaybackRequest PlaybackControllerImpl::handleButtonEvent(uint8_t typeIndex, time_t eventTime) {
-  // If an easter egg was playing, log its interruption
-  if (currentEasterEggPattern != EasterEggPattern::NONE) {
-    uint32_t durationMs = millis() - easterEggStartTimeMs;
-    uint8_t prevIndex = 0;
-    if (eggState) {
-      auto variants = contentMgr->getEasterEggVariants(currentEasterEggPattern);
-      if (!variants.empty()) {
-        uint8_t currentIndex = eggState->patternLoopIndex[(uint8_t)currentEasterEggPattern];
-        prevIndex = (currentIndex + variants.size() - 1) % variants.size();
-      }
-    }
-    const char* prevPath = contentMgr->getEasterEggVariantPath(currentEasterEggPattern, prevIndex);
-    if (!prevPath) prevPath = "unknown.wav";
-    const char* prevBasename = strrchr(prevPath, '/');
-    if (prevBasename) prevBasename++; else prevBasename = prevPath;
-
-    logger->logEasterEggEnded(currentEasterEggPattern, prevBasename, durationMs, false, currentSessionId);
-    currentEasterEggPattern = EasterEggPattern::NONE;
-  }
+  endCurrent(EndReason::CLICK);
 
   PlaybackRequest request;
-  request.action = PlaybackAction::START_CLIP;
+  request.action = PlaybackAction::STOP_CLIP;
   request.typeIndex = typeIndex;
+  request.variantIndex = 0;
   request.requestTimeMs = millis();
 
-  if (!contentMgr->typeHasContent(typeIndex)) {
-    snprintf(lastError, sizeof(lastError), "Type %u has no content", typeIndex);
-    request.action = PlaybackAction::STOP_CLIP;
-    return request;
-  }
-
-  // Determine active mode for this type
-  ModeSelectionResult modeResult = configLoader->selectModeForTime(typeIndex, eventTime);
-
-  // Get type name and mode name early
   const TypeContent* typeContent = contentMgr->getType(typeIndex);
-  if (!typeContent) {
-    snprintf(lastError, sizeof(lastError), "Type %u not found", typeIndex);
-    request.action = PlaybackAction::STOP_CLIP;
+  if (typeIndex >= variantIndices.size() || !typeContent || !contentMgr->typeHasContent(typeIndex)) {
+    snprintf(lastError, sizeof(lastError), "Type %u has no content", typeIndex);
     return request;
   }
+
+  ModeSelectionResult modeResult = configLoader->selectModeForTime(typeIndex, eventTime);
   const char* typeName = typeContent->folderName.c_str();
   const char* modeName = modeResult.modeFound ? modeResult.modeName.c_str() : "default";
 
-  // Check if mode changed from previous press
+  // Mode switched: the clip list is different, start it from the top
   if (modeResult.modeFound && currentModeIndices[typeIndex] != modeResult.modeIndex) {
-    // Mode switched: reset variant index
     resetVariantIndex(typeIndex);
     currentModeIndices[typeIndex] = modeResult.modeIndex;
-    logger->logModeChanged(typeName, modeName, currentSessionId);
+    logger->logModeChanged(typeName, modeName);
   }
 
-  // Determine playback behavior
-  bool wasSameType = (currentState.currentTypeIndex == typeIndex);
-  bool wasPlaying = currentState.isPlaying;
-  bool isNewSession = false;
-
-  if (wasSameType && wasPlaying) {
-    // Mid-play same-type press: increment variant, interrupt current clip
-    variantIndices[typeIndex] = getNextVariantIndex(typeIndex, modeName);
-    request.action = PlaybackAction::START_CLIP;
-  } else if (!wasSameType && wasPlaying) {
-    // Different type during playback: close the outgoing session before
-    // switching, so it isn't left open in the logger.
-    endInterruptedSession();
-
-    // Switch type, reset to index 0
-    resetVariantIndex(typeIndex);
-    isNewSession = true;
-    request.action = PlaybackAction::START_CLIP;
-  } else {
-    // Not playing or same type after completion: just start at current index
-    isNewSession = true;
-    request.action = PlaybackAction::START_CLIP;
-  }
-
-  // Ensure variant index is within bounds of the active variants for this mode
   bool usedDefaultFallback = false;
-  auto activeVars = getActiveVariants(typeIndex, modeName, &usedDefaultFallback);
-  if (variantIndices[typeIndex] >= activeVars.size()) {
+  std::vector<std::string> activeVariants = getActiveVariants(typeIndex, modeName, &usedDefaultFallback);
+  if (usedDefaultFallback) {
+    logger->logFallbackUsed(typeName, modeName);
+  }
+
+  // Every press plays this type's stored index, then advances it (wraps). The
+  // index is kept across type switches, eggs and track ends, same as the egg
+  // patternLoopIndex. Only a mode switch resets it (above).
+  if (variantIndices[typeIndex] >= activeVariants.size()) {
     variantIndices[typeIndex] = 0;
   }
-
-  // Map the filtered index to the unfiltered index for the actual playback path
-  uint8_t unfilteredIndex = mapFilteredToUnfilteredIndex(typeIndex, modeName, variantIndices[typeIndex]);
-
-  // Create new session if needed
-  if (isNewSession || currentSessionId == 0) {
-    uint32_t timeSinceLastMs = 0;
-    if (lastSessionEndTime > 0) {
-      timeSinceLastMs = (eventTime - lastSessionEndTime) * 1000;
-    }
-    currentSessionId = logger->startSession(timeSinceLastMs);
+  uint8_t clip = 0;
+  if (!activeVariants.empty()) {
+    clip = toUnfilteredIndex(typeIndex, activeVariants[variantIndices[typeIndex]]);
+    variantIndices[typeIndex] = (variantIndices[typeIndex] + 1) % activeVariants.size();
   }
 
-  // Logged here, once per press and after the session id is current, rather
-  // than inside getActiveVariants() (called 2-3 times per press).
-  if (usedDefaultFallback) {
-    logger->logFallbackUsed(typeName, modeName, currentSessionId);
-  }
+  const char* path = contentMgr->getVariantPath(typeIndex, clip);
+  clipFile = path ? baseName(path) : "unknown.wav";
+  clipMode = modeName;
+  clipLengthMs = 0;
 
-  // Update current state
   currentState.currentTypeIndex = typeIndex;
-  currentState.currentVariantIndex = unfilteredIndex;
-  currentState.isPlaying = true;
-  currentState.playStartTimeMs = millis();
+  currentState.currentVariantIndex = clip;
   currentState.lastInteractionTime = eventTime;
   currentState.currentModeIndex = modeResult.modeFound ? modeResult.modeIndex : 0;
 
-  request.variantIndex = unfilteredIndex;
-
-  // Get variant path for logging
-  const char* variantPath = contentMgr->getVariantPath(typeIndex, request.variantIndex);
-  if (!variantPath) variantPath = "unknown.wav";
-
-  // TODO: Get expected duration from file metadata (for now, use 0)
-  uint32_t expectedDurationMs = 0;
-
-  logger->logPlaybackStarted(typeName, variantPath, modeName, expectedDurationMs, currentSessionId);
-
+  request.action = PlaybackAction::START_CLIP;
+  request.variantIndex = clip;
   return request;
 }
 
-void PlaybackControllerImpl::notifyClipFinished() {
-  if (currentEasterEggPattern != EasterEggPattern::NONE) {
-    uint32_t durationMs = millis() - easterEggStartTimeMs;
-    uint8_t variantIndex = 0;
-    if (eggState) {
-      auto variants = contentMgr->getEasterEggVariants(currentEasterEggPattern);
-      if (!variants.empty()) {
-        uint8_t currentIndex = eggState->patternLoopIndex[(uint8_t)currentEasterEggPattern];
-        variantIndex = (currentIndex + variants.size() - 1) % variants.size();
-      }
-    }
-    const char* variantPath = contentMgr->getEasterEggVariantPath(currentEasterEggPattern, variantIndex);
-    if (!variantPath) variantPath = "unknown.wav";
-    const char* basename = strrchr(variantPath, '/');
-    if (basename) basename++; else basename = variantPath;
+void PlaybackControllerImpl::notifyClipStarted(uint32_t lengthMs) {
+  const TypeContent* typeContent = contentMgr->getType(currentState.currentTypeIndex);
+  if (!typeContent) return;
 
-    logger->logEasterEggEnded(currentEasterEggPattern, basename, durationMs, true, currentSessionId);
-    currentEasterEggPattern = EasterEggPattern::NONE;
-    return;
-  }
-
-  if (currentState.isPlaying && currentState.currentTypeIndex != 0xFF) {
-    // Get names for logging
-    const TypeContent* typeContent = contentMgr->getType(currentState.currentTypeIndex);
-    const char* typeName = typeContent ? typeContent->folderName.c_str() : "unknown";
-    const char* variantPath = contentMgr->getVariantPath(currentState.currentTypeIndex, currentState.currentVariantIndex);
-    if (!variantPath) variantPath = "unknown.wav";
-    const char* modeName = currentState.currentModeIndex < typeContent->modes.size()
-      ? typeContent->modes[currentState.currentModeIndex].modeName.c_str()
-      : "default";
-
-    // Log raw completion
-    logger->logPlaybackEnded(typeName, variantPath, modeName, 0, true, currentSessionId);
-
-    // End session with intent analysis (expected duration = 0, actual = 0, completed fully)
-    logger->endSession(currentSessionId, typeName, variantPath, 0, 0, true);
-
-    // Reset index to 0 for next play
-    resetVariantIndex(currentState.currentTypeIndex);
-
-    currentState.isPlaying = false;
-    currentState.currentTypeIndex = 0xFF;
-    lastSessionEndTime = time(nullptr);
-    currentSessionId = 0;
-  }
+  clipLengthMs = lengthMs;
+  currentState.isPlaying = true;
+  currentState.playStartTimeMs = millis();
+  logger->logPlaybackStarted(currentState.currentTypeIndex, typeContent->folderName.c_str(),
+                             currentState.currentVariantIndex, clipFile.c_str(), clipMode.c_str(), lengthMs);
 }
 
-void PlaybackControllerImpl::endInterruptedSession() {
-  if (!currentState.isPlaying || currentState.currentTypeIndex == 0xFF) {
+void PlaybackControllerImpl::notifyClipFailed() {
+  if (currentState.currentTypeIndex == 0xFF) return;
+  logger->logPlaybackEnded(currentState.currentTypeIndex, currentState.currentVariantIndex, clipFile.c_str(),
+                           0, 0, EndReason::ERROR);
+  currentState.isPlaying = false;
+  currentState.currentTypeIndex = 0xFF;
+}
+
+void PlaybackControllerImpl::notifyClipFinished() {
+  endCurrent(EndReason::DONE);
+}
+
+void PlaybackControllerImpl::endCurrent(EndReason reason) {
+  if (currentEgg != EasterEggPattern::NONE) {
+    logger->logEasterEggEnded(currentEgg, millis() - eggStartMs, reason);
+    currentEgg = EasterEggPattern::NONE;
     return;
   }
 
-  const TypeContent* typeContent = contentMgr->getType(currentState.currentTypeIndex);
-  const char* typeName = typeContent ? typeContent->folderName.c_str() : "unknown";
-  const char* variantPath = contentMgr->getVariantPath(currentState.currentTypeIndex, currentState.currentVariantIndex);
-  if (!variantPath) variantPath = "unknown.wav";
-  const char* modeName = (typeContent && currentState.currentModeIndex < typeContent->modes.size())
-    ? typeContent->modes[currentState.currentModeIndex].modeName.c_str()
-    : "default";
-  uint32_t playedMs = millis() - currentState.playStartTimeMs;
+  if (!currentState.isPlaying) return;
 
-  logger->logPlaybackEnded(typeName, variantPath, modeName, playedMs, false, currentSessionId);
-  logger->endSession(currentSessionId, typeName, variantPath, 0, playedMs, false);
-
+  logger->logPlaybackEnded(currentState.currentTypeIndex, currentState.currentVariantIndex, clipFile.c_str(),
+                           millis() - currentState.playStartTimeMs, clipLengthMs, reason);
   currentState.isPlaying = false;
   currentState.currentTypeIndex = 0xFF;
-  currentSessionId = 0;
-  lastSessionEndTime = time(nullptr);
+}
+
+void PlaybackControllerImpl::notifyEasterEggStarted(EasterEggPattern pattern, EggMoment at) {
+  if (pattern == EasterEggPattern::NONE || !eggState) return;
+  endCurrent(EndReason::EGG);
+
+  size_t variantCount = contentMgr->getEasterEggVariants(pattern).size();
+  if (variantCount == 0) return;
+  uint8_t clip = eggState->patternLoopIndex[(uint8_t)pattern] % variantCount;
+  const char* path = contentMgr->getEasterEggVariantPath(pattern, clip);
+  if (!path) return;
+
+  currentEgg = pattern;
+  eggStartMs = millis();
+  logger->logEasterEggTriggered(pattern, clip, baseName(path), at);
+  eggState->patternLoopIndex[(uint8_t)pattern] = (clip + 1) % variantCount;
 }
 
 const PlaybackState& PlaybackControllerImpl::getCurrentState() const {
@@ -227,10 +150,7 @@ const PlaybackState& PlaybackControllerImpl::getCurrentState() const {
 }
 
 uint8_t PlaybackControllerImpl::getVariantIndex(uint8_t typeIndex) const {
-  if (typeIndex < variantIndices.size()) {
-    return variantIndices[typeIndex];
-  }
-  return 0;
+  return typeIndex < variantIndices.size() ? variantIndices[typeIndex] : 0;
 }
 
 void PlaybackControllerImpl::resetVariantIndex(uint8_t typeIndex) {
@@ -260,9 +180,8 @@ std::vector<std::string> PlaybackControllerImpl::getActiveVariants(uint8_t typeI
 
   // Fallback to "default/" if no variants found for this mode
   if (result.empty() && strcmp(modeName, "default") != 0) {
-    std::string defaultPrefix = "default/";
     for (const auto& var : type->variants) {
-      if (var.rfind(defaultPrefix, 0) == 0) {
+      if (var.rfind("default/", 0) == 0) {
         result.push_back(var);
       }
     }
@@ -274,32 +193,13 @@ std::vector<std::string> PlaybackControllerImpl::getActiveVariants(uint8_t typeI
   return result;
 }
 
-uint8_t PlaybackControllerImpl::mapFilteredToUnfilteredIndex(uint8_t typeIndex, const char* modeName, uint8_t filteredIndex) {
+uint8_t PlaybackControllerImpl::toUnfilteredIndex(uint8_t typeIndex, const std::string& variant) {
   const TypeContent* type = contentMgr->getType(typeIndex);
   if (!type) return 0;
-
-  auto activeVars = getActiveVariants(typeIndex, modeName);
-  if (filteredIndex >= activeVars.size()) return 0;
-
-  std::string targetVar = activeVars[filteredIndex];
   for (size_t i = 0; i < type->variants.size(); i++) {
-    if (type->variants[i] == targetVar) {
-      return i;
-    }
+    if (type->variants[i] == variant) return i;
   }
   return 0;
-}
-
-uint8_t PlaybackControllerImpl::getNextVariantIndex(uint8_t typeIndex, const char* modeName) {
-  auto activeVars = getActiveVariants(typeIndex, modeName);
-  uint8_t variantCount = activeVars.size();
-  if (variantCount == 0) {
-    return 0;
-  }
-
-  uint8_t current = variantIndices[typeIndex];
-  uint8_t next = (current + 1) % variantCount;  // Wrap around
-  return next;
 }
 
 const char* PlaybackControllerImpl::getLastError() const {
@@ -308,12 +208,7 @@ const char* PlaybackControllerImpl::getLastError() const {
 
 void PlaybackControllerImpl::enterStandby() {
   inStandby = true;
-  currentState.isPlaying = false;
-  if (currentSessionId != 0) {
-    logger->endSession(currentSessionId, nullptr, nullptr, 0, 0, false);
-    currentSessionId = 0;
-    lastSessionEndTime = time(nullptr);
-  }
+  endCurrent(EndReason::ERROR);
   logger->logStandbyEntered();
 }
 
@@ -329,95 +224,3 @@ bool PlaybackControllerImpl::isInStandby() const {
 void PlaybackControllerImpl::setEasterEggState(EasterEggState* eggState) {
   this->eggState = eggState;
 }
-
-void PlaybackControllerImpl::handleEasterEggPattern(EasterEggPattern pattern) {
-  if (pattern == EasterEggPattern::NONE) {
-    return;
-  }
-
-  // If another easter egg was already playing, end it first
-  if (currentEasterEggPattern != EasterEggPattern::NONE) {
-    uint32_t durationMs = millis() - easterEggStartTimeMs;
-    uint8_t prevIndex = 0;
-    if (eggState) {
-      auto variants = contentMgr->getEasterEggVariants(currentEasterEggPattern);
-      if (!variants.empty()) {
-        uint8_t currentIndex = eggState->patternLoopIndex[(uint8_t)currentEasterEggPattern];
-        prevIndex = (currentIndex + variants.size() - 1) % variants.size();
-      }
-    }
-    const char* prevPath = contentMgr->getEasterEggVariantPath(currentEasterEggPattern, prevIndex);
-    if (!prevPath) prevPath = "unknown.wav";
-    const char* prevBasename = strrchr(prevPath, '/');
-    if (prevBasename) prevBasename++; else prevBasename = prevPath;
-
-    logger->logEasterEggEnded(currentEasterEggPattern, prevBasename, durationMs, false, currentSessionId);
-  }
-
-  // If normal playback was active, close its session. SystemManagerImpl has
-  // already stopped that clip; the egg itself is not part of any session.
-  endInterruptedSession();
-
-  // Check if easter egg folder has .wav files
-  char eggFolderPath[128];
-  snprintf(eggFolderPath, sizeof(eggFolderPath), "%s/%s", PATH_EASTER_EGG, getEasterEggPatternName(pattern));
-
-  // Check if folder exists
-  if (!SD.exists(eggFolderPath)) {
-    return;  // No easter egg for this pattern
-  }
-
-  // Check if folder has any .wav files
-  File eggFolder = SD.open(eggFolderPath);
-  if (!eggFolder || !eggFolder.isDirectory()) {
-    return;
-  }
-
-  bool hasWavFiles = false;
-  File file;
-  while (file = eggFolder.openNextFile()) {
-    const char* fileName = file.name();
-    int len = strlen(fileName);
-    if (len > 4 && strcasecmp(fileName + len - 4, ".wav") == 0) {
-      hasWavFiles = true;
-      file.close();
-      break;
-    }
-    file.close();
-  }
-  eggFolder.close();
-
-  if (!hasWavFiles) {
-    return;  // No .wav files in folder, skip easter egg
-  }
-
-  currentEasterEggPattern = pattern;
-  easterEggStartTimeMs = millis();
-
-  // Get variant index for this pattern
-  uint8_t variantIndex = 0;
-  if (eggState) {
-    variantIndex = eggState->patternLoopIndex[(uint8_t)pattern];
-    eggState->lastInteractionTime = millis();
-  }
-
-  // Get variant path from content manager
-  const char* variantPath = contentMgr->getEasterEggVariantPath(pattern, variantIndex);
-  if (!variantPath) {
-    snprintf(lastError, sizeof(lastError), "No easter egg variants for pattern %u", (uint8_t)pattern);
-    currentEasterEggPattern = EasterEggPattern::NONE;
-    return;
-  }
-
-  // TODO: Request AudioPlayer to interrupt current playback and play easter egg variant
-  // For now, just log it
-  logger->logEasterEggTriggered(pattern, variantPath, currentSessionId);
-
-  // Increment variant index for next trigger (with wrap-around)
-  auto variants = contentMgr->getEasterEggVariants(pattern);
-  if (!variants.empty() && eggState) {
-    uint8_t nextIndex = (variantIndex + 1) % variants.size();
-    eggState->patternLoopIndex[(uint8_t)pattern] = nextIndex;
-  }
-}
-

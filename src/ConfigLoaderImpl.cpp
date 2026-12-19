@@ -1,6 +1,4 @@
 #include <Arduino.h>
-#include <SD.h>
-#include <ArduinoJson.h>
 #include <ctime>
 #include <cstring>
 #include "ConfigLoaderImpl.h"
@@ -26,6 +24,9 @@ ModeSelectionResult ConfigLoaderImpl::selectModeForTime(uint8_t typeIndex, time_
     result.modeIndex = 0;
     return result;
   }
+
+  // No clock (0): no window can be trusted, stay on default
+  if (currentTime == 0) return result;
 
   int highestPriority = -1;
   int selectedModeIdx = -1;

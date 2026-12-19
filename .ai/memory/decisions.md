@@ -1,5 +1,37 @@
 # Decisions
 
+### 2026-12-19: A fast sweep is a team effort
+
+**Decision:** If a sweep's presses also fit `teamEffortWindowMs` (150), the egg is `TEAM_EFFORT`. No extra disambiguation.
+
+**Reason:** `sweepMinStepGapMs` (30) is below what a person can aim for. Treating that edge as its own sweep adds branches for a gesture nobody can hit on purpose.
+
+**Impact:** `EasterEggDetectorImpl::recordRelease` keeps team ahead of both sweeps. Details: `docs/2026-07-05-easter-egg-architecture.md`.
+
+---
+
+### 2026-12-14: Firmware logs raw facts, dashboard derives
+
+**Decision:** No sessions, intents or personas in firmware. Sessions are cut only in the dashboard's `buildSessions` (idle gap, a presence sensor may replace it later). Event list: `docs/telemetryAndAnalytics.md`.
+
+**Impact:** Event ids 0, 1, 10 are retired and never reused.
+
+---
+
+### 2026-12-14: Easter eggs resolve per gesture
+
+**Decision:** An egg matches the whole run of presses, not a time window over history. Replaces per-egg windows and cooldowns. Details: `docs/2026-07-05-easter-egg-architecture.md`.
+
+**Reason:** Windowed patterns competed and 4 eggs were unreachable.
+
+---
+
+### 2026-12-14: Host tests for logic only
+
+**Decision:** `pio test -e native` covers logic. Fakes only for the project's own interfaces, never GPIO or I2C. Hardware behaviour is verified on the board.
+
+---
+
 ### 2026-07-23: Multi-chip PCF8574 button expansion (3x chips, shared INT line)
 
 **Decision:**

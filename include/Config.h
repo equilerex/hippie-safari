@@ -75,20 +75,21 @@ enum class EasterEggPattern : uint8_t
   SECRET_BUTTON = 1,       // Press hidden P7 button
   ASCENDING_SWEEP = 2,     // Press buttons 0→1→2→...→N in order
   SOS_MORSE = 3,           // Morse code: tap-tap-tap, pause, tap-hold-tap-hold-tap-hold, pause, tap-tap-tap
-  HAMMER_SINGLE = 4,       // Same button 15+ times in 3 sec
-  TEAM_EFFORT = 5,         // All N buttons pressed simultaneously (within 100ms)
-  FAST_CLICK_PAIR = 6,     // 2 buttons pressed within 100ms
-  LONG_HOLD_SUSTAINED = 7, // Hold any button 5+ sec
+  HAMMER_SINGLE = 4,       // 10 quick taps on one button
+  TEAM_EFFORT = 5,         // All N buttons pressed within 150ms
+  FAST_CLICK_PAIR = 6,     // 2 buttons pressed within 150ms
+  LONG_HOLD_SUSTAINED = 7, // Hold one button 3+ sec
   MULTI_HOLD = 8,          // Hold 2+ buttons simultaneously for 3+ sec
   ALL_BUTTONS_HELD = 9,    // Hold all N buttons for 5+ sec
-  CHAOS_BURST = 10,        // 12+ random button presses in 4 sec
-  MULTI_CLICK = 11         // 4+ rapid presses of 2+ different buttons in 2 sec
+  CHAOS_BURST = 10,        // 12+ presses on 2+ buttons in one gesture
+  MULTI_CLICK = 11,        // 4..11 presses on 2+ buttons in one gesture
+  DESCENDING_SWEEP = 12    // Press buttons N-1..0 in order
 };
 
 // Size for arrays indexed by (uint8_t)EasterEggPattern, NONE included.
 // Must stay last enum value + 1.
-constexpr uint8_t EASTER_EGG_PATTERN_COUNT = 12;
-static_assert((uint8_t)EasterEggPattern::MULTI_CLICK + 1 == EASTER_EGG_PATTERN_COUNT,
+constexpr uint8_t EASTER_EGG_PATTERN_COUNT = 13;
+static_assert((uint8_t)EasterEggPattern::DESCENDING_SWEEP + 1 == EASTER_EGG_PATTERN_COUNT,
               "EASTER_EGG_PATTERN_COUNT out of sync with EasterEggPattern");
 
 // ============================================================================
@@ -102,19 +103,18 @@ struct RuntimeTuning {
   uint32_t buttonDebounceMs = 50;         // Min time between raw state changes to count as new
   uint32_t buttonClickMaxHoldMs = 1000;   // Release counts as a "click" only if held <= this
 
-  // --- Easter egg: shared ---
-  uint32_t eventHistoryWindowMs = 3000;   // Ring buffer retention window for tap-based patterns
-  uint32_t patternCooldownMs = 1500;      // Min time between two egg triggers
-  uint32_t maxTapHoldMs = 200;            // Tap-based eggs invalid if held longer than this
-  uint32_t loopResetMs = 5 * 60 * 1000;   // Silence duration that resets per-pattern variant loop index
+  // --- Easter egg gestures (EasterEggDetectorImpl). A gesture is a run of presses
+  // that ends when nothing is held for gestureGapMs. ---
+  uint32_t gestureGapMs = 300;            // Quiet time after the last release that ends a gesture
+  uint32_t eggLockoutMs = 3000;           // All input ignored after an egg starts
+  uint32_t sosDotMaxMs = 250;             // SOS dot / hammer tap: hold <= this
+  uint32_t sosDashMinMs = 350;            // SOS dash: hold in [min, max]
+  uint32_t sosDashMaxMs = 1500;
+  uint32_t multiClickMaxHoldMs = 400;     // A longer press breaks MULTI_CLICK
 
   // --- Easter egg: per-pattern ---
-  uint32_t sweepWindowMs = 2000;          // ASCENDING_SWEEP: total time to complete sequence
-  uint32_t sweepMinStepGapMs = 30;        // ASCENDING_SWEEP: min gap between steps (rules out chords)
-  uint32_t sosWindowMs = 5000;            // SOS_MORSE: window to count taps in
-  uint8_t  sosTapThreshold = 7;           // SOS_MORSE: taps required
-  uint32_t hammerWindowMs = 3000;         // HAMMER_SINGLE: window
-  uint8_t  hammerTapThreshold = 7;        // HAMMER_SINGLE: presses required
+  uint32_t sweepMinStepGapMs = 30;        // Sweeps: min gap between presses (rules out chords)
+  uint8_t  hammerTapThreshold = 10;       // HAMMER_SINGLE: taps required
   uint32_t teamEffortWindowMs = 150;      // TEAM_EFFORT: max spread between all presses
   uint32_t fastClickPairWindowMs = 150;   // FAST_CLICK_PAIR: max spread between the 2 presses
   uint32_t longHoldMs = 3000;             // LONG_HOLD_SUSTAINED: min hold duration
@@ -122,10 +122,12 @@ struct RuntimeTuning {
   uint32_t multiHoldJoinWindowMs = 1000;  // MULTI_HOLD: max spread between buttons joining the hold
   uint32_t allButtonsHeldMs = 5000;       // ALL_BUTTONS_HELD: min hold duration
   uint32_t allButtonsJoinWindowMs = 1000; // ALL_BUTTONS_HELD: max spread between buttons joining
-  uint32_t chaosBurstWindowMs = 3000;     // CHAOS_BURST: window
-  uint8_t  chaosBurstThreshold = 10;      // CHAOS_BURST: presses required
-  uint32_t multiClickWindowMs = 2000;     // MULTI_CLICK: window
+  uint8_t  chaosBurstThreshold = 12;      // CHAOS_BURST: presses required
   uint8_t  multiClickThreshold = 4;       // MULTI_CLICK: presses required
+
+  // Apply overrides from a safari-conf.json document. Returns false (and
+  // changes nothing) if it does not parse. Missing keys keep their values.
+  bool loadFromJson(const char *json);
 
   // Load overrides from /safari-conf.json on the SD root, if present.
   // Missing file or missing keys silently keep the compiled-in defaults.
@@ -163,6 +165,8 @@ inline const char *getEasterEggPatternName(EasterEggPattern pattern)
     return "CHAOS_BURST";
   case EasterEggPattern::MULTI_CLICK:
     return "MULTI_CLICK";
+  case EasterEggPattern::DESCENDING_SWEEP:
+    return "DESCENDING_SWEEP";
   default:
     return "UNKNOWN";
   }
@@ -271,10 +275,11 @@ struct PlaybackState
 // EVENT LOGGING
 // ============================================================================
 
+// Ids are written to SD logs and read by the dashboard: never renumber or reuse.
+// Retired: 0 TYPE_SELECTED, 1 VARIANT_CHANGED, 10 PLAYBACK_SESSION.
+// Reserved for a presence sensor, not built: 17 PRESENCE_STARTED, 18 PRESENCE_ENDED.
 enum class EventType : uint8_t
 {
-  TYPE_SELECTED = 0,
-  VARIANT_CHANGED = 1,
   PLAYBACK_STARTED = 2,
   PLAYBACK_ENDED = 3,
   MODE_CHANGED = 4,
@@ -283,46 +288,61 @@ enum class EventType : uint8_t
   CONFIG_ERROR = 7,
   STANDBY_ENTERED = 8,
   STANDBY_EXITED = 9,
-  PLAYBACK_SESSION = 10,     // Summary event: one per clip completion with intent
-  EASTER_EGG_TRIGGERED = 11, // Easter egg pattern detected, starting playback
-  EASTER_EGG_ENDED = 12,     // Easter egg playback ended
-  BUTTON_RELEASED = 13,      // Raw button release: hold-duration data point (actualDurationMs reused as holdMs)
-  FALLBACK_USED = 14         // Mode had no matching variants; fell back to "default/" variants
+  EASTER_EGG_TRIGGERED = 11,
+  EASTER_EGG_ENDED = 12,
+  BUTTON_RELEASED = 13, // Every press, including egg and lockout presses
+  FALLBACK_USED = 14,   // Mode had no matching variants; fell back to "default/" variants
+  BOOT = 15,
+  HEARTBEAT = 16        // Hourly. A gap in heartbeats means logging was down.
 };
 
-enum class PlaybackIntent : uint8_t
+// How a clip or egg stopped ("end" field)
+enum class EndReason : uint8_t
 {
-  UNKNOWN = 0,
-  ENGAGED = 1,   // Listened to substantial portion
-  EXPLORING = 2, // Rapid cycling through variants/types
-  REJECTED = 3,  // Interrupted early, switched type
-  ERROR = 4      // Playback error or SD failure
+  DONE = 0,  // Played to the end
+  CLICK = 1, // Cut off by a button click
+  EGG = 2,   // Cut off by an easter egg
+  ERROR = 3  // Playback failed or the system went to standby
 };
 
-struct PlaybackSessionContext
+inline const char *getEndReasonName(EndReason reason)
 {
-  uint32_t pressCount;          // How many button presses to reach this clip
-  uint8_t variantCycleCount;    // Rapid variant switches before settling
-  uint32_t timeSinceLastMs;     // Gap from previous interaction
-  bool modeChanged;             // Mode switch during session
-  uint32_t interruptionDelayMs; // If interrupted: when (0 if completed)
+  switch (reason)
+  {
+  case EndReason::DONE:
+    return "done";
+  case EndReason::CLICK:
+    return "click";
+  case EndReason::EGG:
+    return "egg";
+  default:
+    return "error";
+  }
+}
+
+// What completed the egg gesture ("at" field)
+enum class EggMoment : uint8_t
+{
+  PRESS = 0,
+  RELEASE = 1,
+  SETTLE = 2,
+  HOLD = 3
 };
 
-struct LogEntry
+inline const char *getEggMomentName(EggMoment moment)
 {
-  time_t timestamp; // Unix timestamp
-  EventType eventType;
-  uint32_t sessionId;             // Session correlation ID
-  PlaybackIntent intent;          // User intent (for PLAYBACK_SESSION events)
-  const char *typeName;           // Content type name
-  const char *variantName;        // Variant filename
-  const char *modeName;           // Mode name
-  uint32_t expectedDurationMs;    // Expected duration if playback started
-  uint32_t actualDurationMs;      // Actual duration played
-  bool completedFully;            // True if track played to end
-  PlaybackSessionContext context; // Embedded session context (zeros if not PLAYBACK_SESSION)
-  const char *details;            // Error/debug message
-};
+  switch (moment)
+  {
+  case EggMoment::PRESS:
+    return "press";
+  case EggMoment::RELEASE:
+    return "release";
+  case EggMoment::SETTLE:
+    return "settle";
+  default:
+    return "hold";
+  }
+}
 
 // ============================================================================
 // EASTER EGG STATE
@@ -330,8 +350,7 @@ struct LogEntry
 
 struct EasterEggState
 {
-  uint8_t patternLoopIndex[EASTER_EGG_PATTERN_COUNT] = {0}; // Per-pattern variant index, indexed by (uint8_t)EasterEggPattern
-  uint32_t lastInteractionTime = 0; // Last button press (any button) for timeout
+  uint8_t patternLoopIndex[EASTER_EGG_PATTERN_COUNT] = {0}; // Per-pattern variant index, indexed by (uint8_t)EasterEggPattern. Never reset except by power loss.
 };
 
 // ============================================================================
@@ -339,6 +358,10 @@ struct EasterEggState
 // ============================================================================
 
 constexpr uint32_t SD_RETRY_INTERVAL_MS = 5000;        // Retry SD mount every 5s
+constexpr uint32_t HEARTBEAT_INTERVAL_MS = 3600000;    // Hourly HEARTBEAT log event
+constexpr uint32_t LOG_REENABLE_MS = 60000;              // After repeated write failures, try again this often
+constexpr uint32_t LOG_STALE_MS = 600000;              // Events pending this long without a write: DEGRADED
+constexpr uint32_t HEALTH_NOTICE_MS = 4000;            // "Telemetry disabled" stays on the OLED this long
 constexpr uint32_t CONTENT_DISCOVERY_RETRY_MS = 10000; // Retry content scan every 10s
 constexpr uint32_t LED_BLINK_INTERVAL_MS = 500;        // LED blink when SD unavailable
 constexpr size_t MAX_LOG_QUEUE_SIZE = 100;             // Max events in RAM before flush

@@ -66,7 +66,7 @@ These commands are configured inside `package.json` with Node wrappers to run sh
 | Command | Action | Frequency | Cost |
 |---------|--------|-----------|------|
 | `npm run graph:update` | Updates C++ file structural nodes and AST relationships | Automatic (Pre-commit on code change) | \$0.00 |
-| `npm run serena:sync` | Syncs `.ai` facts & generates Ollama class summaries for Serena | Automatic (Pre-commit on code change) | \$0.00 (Local LLM) |
+| `npm run serena:sync` | Syncs `.ai` facts & generates Ollama class summaries for Serena | Manual (On-demand, too slow for pre-commit) | \$0.00 (Local LLM) |
 | `npm run agents:sync` | Compiles block sections from `agents-source.md` to target files | Automatic (Pre-commit on doc change) | \$0.00 |
 | `npm run graph:link` | Generates the C++ symbol-to-document mapping JSON file | Manual (On-demand) | \$0.00 |
 | `npm run graph:enrich` | Semantic extraction using the fast `qwen2.5-coder:7b` | Manual (On-demand) | \$0.00 (Local LLM) |
