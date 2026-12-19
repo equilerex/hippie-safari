@@ -1,143 +1,64 @@
-# Easter Egg System Architecture
+# Easter egg system
 
-## Overview
+Hidden audio triggered by button gestures. Each egg has a folder of `.wav` files under `/audio/easter-egg/`.
 
-Hidden pattern-triggered content system. Detects specific button interaction patterns and interrupts normal playback to play special easter egg audio variants. Fully content-driven — no firmware changes needed to add new patterns.
+## Gesture model
 
-## Patterns (10 Total)
+A gesture is the current run of presses.
 
-| Pattern | Trigger | Window | Detection |
-|---------|---------|--------|-----------|
-| SECRET_BUTTON | Press P7 (hidden GPIO) | — | Single press of special button |
-| ASCENDING_SWEEP | Buttons 0→1→2→...→N in order | 2 sec | Sequential presses matching button count |
-| SOS_MORSE | Tap pattern: 3 short, pause, 3 medium, pause, 3 short | 5 sec | Morse-code-like taps on any button |
-| HAMMER_SINGLE | Same button 15+ times | 3 sec | Rapid repetition threshold |
-| TEAM_EFFORT | All N buttons pressed simultaneously | 100ms | Chord detection within window |
-| LONG_HOLD_SUSTAINED | Any button held 5+ sec | — | Sustained press duration |
-| MULTI_HOLD | 2+ buttons held simultaneously | 3 sec | Multi-finger chord |
-| ALL_BUTTONS_HELD | All N buttons held simultaneously | 5 sec | Full chord hold |
-| CHAOS_BURST | 12+ random presses (mixed buttons) | 4 sec | Rapid mashing detection |
-| MULTI_CLICK | 4+ presses of 2+ different buttons | 2 sec | Rapid alternation between buttons |
+- Starts at the first press after quiet.
+- Settles when no button is held and `gestureGapMs` (300) has passed since the last release.
+- Cleared when an egg fires. Presses during the egg lockout never join one.
+- Matching uses the whole gesture. Anything extra before or inside it breaks the match.
 
-## Architecture Layers
+Clips still play at once on each click. The gesture runs alongside and delays nothing.
 
-### 1. Button Event Recording (ButtonManager)
-- Records press/release events with timestamp
-- Feeds to EasterEggDetector via `recordPress()` / `recordRelease()`
-- Non-blocking — detector runs in main loop
+| Press class | Hold time |
+|---|---|
+| dot | <= `sosDotMaxMs` (250) |
+| dash | `sosDashMinMs` (350) to `sosDashMaxMs` (1500) |
+| click (queues a clip) | <= `buttonClickMaxHoldMs` (1000) |
+| long click (breaks `MULTI_CLICK`) | > `multiClickMaxHoldMs` (400) |
 
-### 2. Pattern Detection (EasterEggDetector)
-- Maintains sliding event history (press/release events)
-- `checkPattern()` runs after each button event
-- Returns first matching pattern (priority-ordered)
-- Stateless — no side effects, only detection
-- Pattern-specific helpers check timing windows, button counts, sequences
+## Eggs
 
-### 3. Content Discovery (ContentManager)
-- `discoverEasterEggs()` called at boot
-- Scans `/audio/easter-egg/{PATTERN_NAME}/` folders
-- Only triggers if folder contains `.wav` files
-- Caches variant lists per pattern (sorted alphabetically)
+N = number of buttons with content. Ids are the log values.
 
-### 4. Playback Interruption (PlaybackController)
-- `handleEasterEggPattern(pattern)` called when pattern detected
-- Checks SD for pattern folder + .wav files
-- Increments variant loop index (wraps on end)
-- Logs `EASTER_EGG_TRIGGERED` + `EASTER_EGG_ENDED` events
-- Inherits session ID from interrupted normal playback
+| Id | Egg | Whole gesture | Fires |
+|---|---|---|---|
+| 1 | `SECRET_BUTTON` | the hidden button | on press |
+| 2 | `ASCENDING_SWEEP` | N clicks, buttons first to last, each >= `sweepMinStepGapMs` (30) after the previous | on last release |
+| 12 | `DESCENDING_SWEEP` | same, last to first | on last release |
+| 3 | `SOS_MORSE` | one button: dot dot dot, dash dash dash, dot dot dot | on 9th release |
+| 4 | `HAMMER_SINGLE` | one button, `hammerTapThreshold` (10) dots | on 10th release |
+| 5 | `TEAM_EFFORT` | every button once, all pressed within `teamEffortWindowMs` (150), all clicks | on last release |
+| 6 | `FAST_CLICK_PAIR` | 2 clicks on 2 buttons within `fastClickPairWindowMs` (150) | on settle |
+| 11 | `MULTI_CLICK` | 4 to 11 presses, 2+ buttons, no long click | on settle |
+| 10 | `CHAOS_BURST` | `chaosBurstThreshold` (12) presses, 2+ buttons. Waits while the run is still a sweep or team effort | on 12th release, or on settle if that wait ends with no sweep |
+| 7 | `LONG_HOLD_SUSTAINED` | one button alone, held `longHoldMs` (3000) | while held |
+| 8 | `MULTI_HOLD` | 2 to N-1 buttons, joined within `multiHoldJoinWindowMs` (1000), held `multiHoldMs` (3000) | while held |
+| 9 | `ALL_BUTTONS_HELD` | all N, joined within `allButtonsJoinWindowMs` (1000), held `allButtonsHeldMs` (5000) | while held |
 
-### 5. Variant Looping (EasterEggState)
-- Per-pattern loop index stored in RAM (volatile)
-- `patternLoopIndex[10]` array (one per pattern)
-- Reset on 5-min silence timeout
-- Persistent across repeated pattern triggers (same session)
+- A sweep that also fits `teamEffortWindowMs` (150) is `TEAM_EFFORT`. The 30 ms sweep gap is too small to aim for, so that overlap stays team.
+- A completing release plays the egg instead of the click.
+- A settle egg interrupts the last clip, logged as `end=egg`.
+- An egg folder with no audio does nothing. The click plays and there is no lockout.
+- SOS needs a rhythm with no pause of `gestureGapMs` or longer between the groups.
 
-## Data Flow
+## Lockout
 
-```
-User presses buttons
-  ↓
-ButtonManager.recordPress() → EasterEggDetector
-  ↓
-EasterEggDetector.checkPattern() → returns EasterEggPattern
-  ↓
-PlaybackController.handleEasterEggPattern()
-  ├─ Check /audio/easter-egg/{PATTERN_NAME}/ has .wav files
-  ├─ Get current variant index from EasterEggState
-  ├─ Load variant path from ContentManager
-  ├─ Log EASTER_EGG_TRIGGERED
-  ├─ [TODO] Interrupt current playback, request AudioPlayer
-  └─ Increment loop index for next trigger
-  ↓
-[Playback ends]
-  ↓
-Log EASTER_EGG_ENDED with duration + completion status
-```
+Every egg locks all input for `eggLockoutMs` (3000). The lock uses the timestamp of the read that confirmed the egg, and it is set before the file opens. Later edges in that read are inside it. Locked presses are logged with `lock:true` and ignored. After the lock, a click interrupts the egg. If the file does not open, the lock is dropped.
 
-## Folder Structure
+## Code
 
-```
-/audio/easter-egg/
-  SECRET_BUTTON/
-    variant-01.wav
-    variant-02.wav
-  ASCENDING_SWEEP/
-    ascending.wav
-  SOS_MORSE/
-    sos.wav
-  HAMMER_SINGLE/
-    woodpecker.wav
-  TEAM_EFFORT/
-    chorus.wav
-  LONG_HOLD_SUSTAINED/
-    meditation.wav
-  MULTI_HOLD/
-    duet.wav
-  ALL_BUTTONS_HELD/
-    crescendo.wav
-  CHAOS_BURST/
-    stampede.wav
-  MULTI_CLICK/
-    conversation.wav
-  README.md
-```
+| Part | Role |
+|---|---|
+| `ButtonEdgeProcessor` | port snapshots to debounced press and release edges, owns the lockout |
+| `EasterEggDetectorImpl` | `recordPress` / `recordRelease` / `poll` / `clearGesture` on a `Gesture` |
+| `InteractionCoordinator` | egg first, click only if no egg. Calls `poll` every tick |
+| `ContentManagerImpl` | finds egg folders at boot, hands out variants |
+| `PlaybackControllerImpl` | plays the variant, logs triggered and ended |
 
-Each pattern folder can have 1-N `.wav` files. System cycles through them on repeated triggers.
+Variant index per egg is kept in RAM. Only power loss resets it.
 
-## Wiring (SystemManager)
-
-```cpp
-// Boot sequence
-easterEggDetector = new EasterEggDetectorImpl();
-easterEggDetector->initialize(NUM_BUTTON_TYPES);
-buttonMgr->setEasterEggDetector(easterEggDetector);
-
-contentMgr->discoverEasterEggs();  // Scan folders
-
-easterEggState = {0};  // Variant loop indices
-playbackCtrl->setEasterEggState(&easterEggState);
-```
-
-## Logging
-
-Easter egg events logged as:
-- `EASTER_EGG_TRIGGERED` — pattern name, variant filename, session ID
-- `EASTER_EGG_ENDED` — pattern name, duration played, completion status
-
-Formatted as JSON in daily log files (`/logs/YYYY-MM-DD.json`).
-
-## Future Work (Out of Scope)
-
-- Load actual audio duration from file headers
-- Interrupt + switch AudioPlayer to easter egg variant
-- Dashboard visualization of easter egg events
-- Admin tool to manage easter egg content (add/remove patterns)
-
-## Design Notes
-
-- Patterns detect on **first match** (priority-ordered for efficiency)
-- Pattern windows are **hard-coded** (no configuration, prevents exploit loops)
-- Variant loop **persistent in RAM** (lost on power cycle — intentional)
-- Pattern folders **optional** — missing folder = pattern silently ignored
-- No cross-pattern conflicts — each pattern has dedicated folder
-- Loop reset timeout **5 minutes** of silence (configurable in Config.h)
+Tuning keys live in `safari-conf.json` on the SD card (`RuntimeTuning`).

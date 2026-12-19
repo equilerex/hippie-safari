@@ -3,8 +3,8 @@
 #include <SD.h>
 #include <algorithm>
 #include <cstring>
-#include <ArduinoJson.h>
 #include "ContentManagerImpl.h"
+#include "ModeConfigParser.h"
 #include "../include/Config.h"
 
 bool ContentManagerImpl::initialize() {
@@ -148,12 +148,8 @@ bool ContentManagerImpl::collectVariants(File& folder, std::vector<std::string>&
   while (file) {
     if (!file.isDirectory()) {
       const char* fileName = file.name();
-      // Check if .wav file
-      if (fileName && strlen(fileName) > 4) {
-        const char* ext = fileName + strlen(fileName) - 4;
-        if (strcasecmp(ext, ".wav") == 0) {
-          outVariants.push_back(std::string(fileName));
-        }
+      if (isClipFileName(fileName)) {
+        outVariants.push_back(std::string(fileName));
       }
     }
     file = folder.openNextFile();
@@ -190,68 +186,9 @@ bool ContentManagerImpl::loadModeFolderConfig(uint8_t typeIndex, const char* typ
   jsonBuffer[fileSize] = '\0';
   configFile.close();
 
-  DynamicJsonDocument doc(4096);
-  DeserializationError error = deserializeJson(doc, jsonBuffer);
+  bool parsed = parseModeConfigJson(jsonBuffer, modeFolderName, outConfig);
   delete[] jsonBuffer;
-
-  if (error) {
-    Serial.print("[WARNING] Failed to parse config.json for mode: ");
-    Serial.println(modeFolderName);
-    return false;
-  }
-
-  outConfig.modeName = modeFolderName;
-  int rootPriority = doc["priority"] | 0;
-
-  if (doc.containsKey("timeWindows")) {
-    JsonArray windowsArray = doc["timeWindows"].as<JsonArray>();
-    for (JsonObject windowObj : windowsArray) {
-      TimeWindow window;
-      window.priority = windowObj["priority"] | rootPriority;
-
-      if (windowObj.containsKey("startDateTime") && windowObj.containsKey("endDateTime")) {
-        window.type = TimeWindowType::ABSOLUTE_EVENT;
-        window.absoluteStartTime = parseIso8601Utc(windowObj["startDateTime"] | "");
-        window.absoluteEndTime = parseIso8601Utc(windowObj["endDateTime"] | "");
-      } else if (windowObj.containsKey("days")) {
-        window.type = TimeWindowType::DAY_SPECIFIC;
-        JsonArray daysArray = windowObj["days"].as<JsonArray>();
-        window.dayMask = 0;
-        for (const char* dayStr : daysArray) {
-          if (strcasecmp(dayStr, "monday") == 0) window.dayMask |= (1 << 0);
-          else if (strcasecmp(dayStr, "tuesday") == 0) window.dayMask |= (1 << 1);
-          else if (strcasecmp(dayStr, "wednesday") == 0) window.dayMask |= (1 << 2);
-          else if (strcasecmp(dayStr, "thursday") == 0) window.dayMask |= (1 << 3);
-          else if (strcasecmp(dayStr, "friday") == 0) window.dayMask |= (1 << 4);
-          else if (strcasecmp(dayStr, "saturday") == 0) window.dayMask |= (1 << 5);
-          else if (strcasecmp(dayStr, "sunday") == 0) window.dayMask |= (1 << 6);
-          else if (strcasecmp(dayStr, "test") == 0 || strcasecmp(dayStr, "test_odd") == 0) window.dayMask |= (1 << 7);
-        }
-        const char* startStr = windowObj["startTime"] | "00:00";
-        const char* endStr = windowObj["endTime"] | "00:00";
-        sscanf(startStr, "%hhu:%hhu", &window.startHour, &window.startMin);
-        sscanf(endStr, "%hhu:%hhu", &window.endHour, &window.endMin);
-      } else {
-        window.type = TimeWindowType::DAILY_RECURRING;
-        const char* startStr = windowObj["startTime"] | "00:00";
-        const char* endStr = windowObj["endTime"] | "00:00";
-        sscanf(startStr, "%hhu:%hhu", &window.startHour, &window.startMin);
-        sscanf(endStr, "%hhu:%hhu", &window.endHour, &window.endMin);
-      }
-      outConfig.timeWindows.push_back(window);
-    }
-  } else if (doc.containsKey("startTime") && doc.containsKey("endTime")) {
-    TimeWindow window;
-    window.priority = rootPriority;
-    window.type = TimeWindowType::DAILY_RECURRING;
-    const char* startStr = doc["startTime"] | "00:00";
-    const char* endStr = doc["endTime"] | "00:00";
-    sscanf(startStr, "%hhu:%hhu", &window.startHour, &window.startMin);
-    sscanf(endStr, "%hhu:%hhu", &window.endHour, &window.endMin);
-    outConfig.timeWindows.push_back(window);
-  }
-
-  return outConfig.timeWindows.size() > 0;
+  return parsed;
 }
 
 bool ContentManagerImpl::loadModeConfig(uint8_t typeIndex, const char* folderPath, TypeContent& outContent) {
@@ -348,17 +285,12 @@ bool ContentManagerImpl::discoverEasterEggs() {
 
     // Map folder name to EasterEggPattern enum
     EasterEggPattern pattern = EasterEggPattern::NONE;
-    if (strcmp(patternName, "SECRET_BUTTON") == 0) pattern = EasterEggPattern::SECRET_BUTTON;
-    else if (strcmp(patternName, "ASCENDING_SWEEP") == 0) pattern = EasterEggPattern::ASCENDING_SWEEP;
-    else if (strcmp(patternName, "SOS_MORSE") == 0) pattern = EasterEggPattern::SOS_MORSE;
-    else if (strcmp(patternName, "HAMMER_SINGLE") == 0) pattern = EasterEggPattern::HAMMER_SINGLE;
-    else if (strcmp(patternName, "TEAM_EFFORT") == 0) pattern = EasterEggPattern::TEAM_EFFORT;
-    else if (strcmp(patternName, "FAST_CLICK_PAIR") == 0) pattern = EasterEggPattern::FAST_CLICK_PAIR;
-    else if (strcmp(patternName, "LONG_HOLD_SUSTAINED") == 0) pattern = EasterEggPattern::LONG_HOLD_SUSTAINED;
-    else if (strcmp(patternName, "MULTI_HOLD") == 0) pattern = EasterEggPattern::MULTI_HOLD;
-    else if (strcmp(patternName, "ALL_BUTTONS_HELD") == 0) pattern = EasterEggPattern::ALL_BUTTONS_HELD;
-    else if (strcmp(patternName, "CHAOS_BURST") == 0) pattern = EasterEggPattern::CHAOS_BURST;
-    else if (strcmp(patternName, "MULTI_CLICK") == 0) pattern = EasterEggPattern::MULTI_CLICK;
+    for (uint8_t id = 1; id < EASTER_EGG_PATTERN_COUNT; id++) {
+      if (strcmp(patternName, getEasterEggPatternName((EasterEggPattern)id)) == 0) {
+        pattern = (EasterEggPattern)id;
+        break;
+      }
+    }
 
     if (pattern != EasterEggPattern::NONE) {
       // Scan for .wav files in this folder

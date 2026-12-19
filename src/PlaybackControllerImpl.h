@@ -3,6 +3,7 @@
 
 
 #include <vector>
+#include <string>
 #include <cstdint>
 #include <ctime>
 #include "../include/PlaybackController.h"
@@ -22,10 +23,13 @@ private:
   std::vector<uint8_t> currentModeIndices;  // Per-type current mode
   bool inStandby = false;
   char lastError[256] = {0};
-  uint32_t currentSessionId = 0;  // Active playback session
-  time_t lastSessionEndTime = 0;  // Track time since last playback for session context
-  EasterEggPattern currentEasterEggPattern = EasterEggPattern::NONE;  // Active easter egg pattern
-  uint32_t easterEggStartTimeMs = 0;  // When easter egg started
+
+  // The clip picked by the last click (pending until notifyClipStarted)
+  std::string clipFile;
+  std::string clipMode;
+  uint32_t clipLengthMs = 0;
+  EasterEggPattern currentEgg = EasterEggPattern::NONE;  // Playing egg, if any
+  uint32_t eggStartMs = 0;
 
 public:
   PlaybackControllerImpl(ContentManager* contentMgr, ConfigLoader* configLoader, PlaybackLogger* logger)
@@ -35,7 +39,11 @@ public:
 
   bool initialize() override;
   PlaybackRequest handleButtonEvent(uint8_t typeIndex, time_t eventTime) override;
+  void notifyClipStarted(uint32_t lengthMs) override;
+  void notifyClipFailed() override;
   void notifyClipFinished() override;
+  void endCurrent(EndReason reason) override;
+  void notifyEasterEggStarted(EasterEggPattern pattern, EggMoment at) override;
   const PlaybackState& getCurrentState() const override;
   uint8_t getVariantIndex(uint8_t typeIndex) const override;
   void resetVariantIndex(uint8_t typeIndex) override;
@@ -44,21 +52,13 @@ public:
   void enterStandby() override;
   void exitStandby() override;
   bool isInStandby() const override;
-  void handleEasterEggPattern(EasterEggPattern pattern) override;
   void setEasterEggState(EasterEggState* eggState) override;
 
 private:
-  // Helpers: active mode variant filtering and index mapping
-  // usedDefaultFallback (optional) is set true when modeName had no variants
-  // and the "default/" variants were returned instead.
+  // Active mode variant filtering. usedDefaultFallback (optional) is set true
+  // when modeName had no variants and the "default/" variants were returned.
   std::vector<std::string> getActiveVariants(uint8_t typeIndex, const char* modeName, bool* usedDefaultFallback = nullptr);
-  uint8_t mapFilteredToUnfilteredIndex(uint8_t typeIndex, const char* modeName, uint8_t filteredIndex);
-  uint8_t getNextVariantIndex(uint8_t typeIndex, const char* modeName);
-
-  // Logs PLAYBACK_ENDED + PLAYBACK_SESSION for a clip cut off mid-play (type
-  // switch or easter egg) and clears the playing state and session id.
-  // No-op when nothing is playing.
-  void endInterruptedSession();
+  uint8_t toUnfilteredIndex(uint8_t typeIndex, const std::string& variant);
 };
 
 

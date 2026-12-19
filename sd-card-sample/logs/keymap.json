@@ -1,7 +1,5 @@
 {
   "eventTypes": {
-    "0": "TYPE_SELECTED",
-    "1": "VARIANT_CHANGED",
     "2": "PLAYBACK_STARTED",
     "3": "PLAYBACK_ENDED",
     "4": "MODE_CHANGED",
@@ -10,16 +8,12 @@
     "7": "CONFIG_ERROR",
     "8": "STANDBY_ENTERED",
     "9": "STANDBY_EXITED",
-    "10": "PLAYBACK_SESSION",
     "11": "EASTER_EGG_TRIGGERED",
-    "12": "EASTER_EGG_ENDED"
-  },
-  "intents": {
-    "0": "UNKNOWN",
-    "1": "ENGAGED",
-    "2": "EXPLORING",
-    "3": "REJECTED",
-    "4": "ERROR"
+    "12": "EASTER_EGG_ENDED",
+    "13": "BUTTON_RELEASED",
+    "14": "FALLBACK_USED",
+    "15": "BOOT",
+    "16": "HEARTBEAT"
   },
   "easterEggPatterns": {
     "1": "SECRET_BUTTON",
@@ -27,11 +21,13 @@
     "3": "SOS_MORSE",
     "4": "HAMMER_SINGLE",
     "5": "TEAM_EFFORT",
-    "6": "LONG_HOLD_SUSTAINED",
-    "7": "MULTI_HOLD",
-    "8": "ALL_BUTTONS_HELD",
-    "9": "CHAOS_BURST",
-    "10": "MULTI_CLICK"
+    "6": "FAST_CLICK_PAIR",
+    "7": "LONG_HOLD_SUSTAINED",
+    "8": "MULTI_HOLD",
+    "9": "ALL_BUTTONS_HELD",
+    "10": "CHAOS_BURST",
+    "11": "MULTI_CLICK",
+    "12": "DESCENDING_SWEEP"
   },
-  "schema": "ts=unix_epoch, evt=eventType, sid=sessionId, intent=userIntent, type=typeName, var=variantName, mode=modeName, ctx={presses,cycles,timeSinceLast,modeChanged,interruptMs}"
+  "schema": "ts=unix_epoch_s, up=ms_since_boot, evt=eventType, btn=button, type=folder, clip=index, var=file, len=clip_ms, played=ms, end=done|click|egg|error, egg=patternId, at=press|release|settle|hold, hold=ms, lock=press_during_egg_lockout"
 }

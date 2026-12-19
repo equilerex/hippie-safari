@@ -14,6 +14,8 @@
 #include "AudioPlayerImpl.h"
 #include "ButtonManagerImpl.h"
 #include "PlaybackLoggerImpl.h"
+#include "SdLogSink.h"
+#include "InteractionCoordinator.h"
 #include "RtcManagerImpl.h"
 #include "DisplayManagerImpl.h"
 #include "EasterEggDetectorImpl.h"
@@ -28,6 +30,7 @@ private:
 
   std::unique_ptr<ContentManagerImpl> contentMgr;
   std::unique_ptr<ConfigLoaderImpl> configLoader;
+  SdLogSink logSink;
   std::unique_ptr<PlaybackLoggerImpl> logger;
   std::unique_ptr<RtcManagerImpl> rtcMgr;
   std::unique_ptr<DisplayManagerImpl> displayMgr;
@@ -36,17 +39,11 @@ private:
   std::unique_ptr<ButtonManagerImpl> buttonMgr;
   std::unique_ptr<EasterEggDetectorImpl> easterEggDetector;
   std::unique_ptr<WebServerManagerImpl> webServerMgr;
+  std::unique_ptr<InteractionCoordinator> coordinator;
   EasterEggState easterEggState = {};
 
   SystemState systemState = SystemState::INITIALIZING;
-  uint32_t lastRetryMs = 0;
-  uint32_t lastInteractionMs = 0;  // Track last button press for quiet-window flush
-  uint32_t audioStoppedMs = 0;  // Track when audio stopped
-  uint32_t lastPeriodicFlushMs = 0;  // Safety-net log flush cadence, independent of quiet-window detection
-  uint32_t lastFlushFailureMs = 0;   // When the last log flush failed (retry wait start)
-  bool lastFlushFailed = false;      // Gates all flush triggers for FLUSH_FAILURE_RETRY_MS after a failure
   char lastError[256] = {0};
-  bool wasPlayingLastFrame = false;  // Track playback state for OLED updates on finish
   SemaphoreHandle_t i2cMutex = nullptr;  // Serialize I2C access (extI2C + codec I2C)
 
 public:
@@ -67,10 +64,6 @@ public:
 
 private:
   bool initializeSubsystems();
-  void handleButtonEvent(const ButtonEvent& event);
-  void checkAndHandleEasterEgg();
-  void processAudioAndMaintenance();
-  void processRecovery();
 };
 
 #endif // SYSTEMMANAGERIMPL_H

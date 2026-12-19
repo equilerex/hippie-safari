@@ -56,3 +56,22 @@ The method `checkEasterEggPattern()` was implemented in `ButtonManagerImpl` but 
 1. **Poll Detector on Every Tick**: Call `buttonMgr->checkEasterEggPattern()` in `SystemManagerImpl::update()`. This runs in microseconds and catches both sequential mashing patterns and duration-dependent hold patterns.
 2. **Implement Facade Playback Coordination**: If an easter egg pattern is matched in `SystemManagerImpl::update()`, stop any active normal audio, read the variant file path using the pattern's volatile loop index, play the file via `AudioPlayer`, and update the display and Playback Controller state.
 3. **Log Interruptions & Natural Completion**: Update `PlaybackControllerImpl` to log `PLAYBACK_ENDED` (interrupted) when normal playback is interrupted by an easter egg, and log `EASTER_EGG_ENDED` (with `completedFully` status) when an easter egg is interrupted by a normal button press or finishes playing.
+
+---
+
+## Log timestamps counted from boot (2026-12-14)
+
+- Symptom: `ts` in logs and the day file name start near 1970 although the RTC time is valid.
+- Cause: the RTC was read but the ESP32 system clock was never set, and logging uses `time(nullptr)`.
+- Fix: `SystemManagerImpl` calls `settimeofday` from the RTC at boot.
+- Verify: on the board, new lines go to `/logs/<today>.json`. Not yet verified.
+
+---
+
+## Same-read click stops a just-started egg (2026-12-19)
+
+- Symptom: an egg confirmed on a low button index can be replaced by a clip from a higher button that changed in the same port read.
+- Cause: `isLocked()` is an unsigned subtract from `lockoutStartMs`. Edges in one read already carry that read's timestamp. `lockout(millis())` after `playFile` sits past it, so the subtract wraps and the next short release (`holdMs` <= 1000) calls `playClick`. `playFile` stops the current clip. That is the cancel, and `playClick` does not check the lock again.
+- Fix: `playEgg` locks to the read timestamp before `playFile`. A failed open calls `cancelLockout`. No clip still returns before any lock.
+- Verify: `pio test -e native -f test_interaction` includes `test_same_read_release_after_an_egg_stays_locked`.
+

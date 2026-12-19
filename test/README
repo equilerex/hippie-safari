@@ -1,11 +1,15 @@
+# Tests
 
-This directory is intended for PlatformIO Test Runner and project tests.
+Host tests for firmware logic. No board needed.
 
-Unit Testing is a software testing method by which individual units of
-source code, sets of one or more MCU program modules together with associated
-control data, usage procedures, and operating procedures, are tested to
-determine whether they are fit for use. Unit testing finds problems early
-in the development cycle.
+- Run: `npm test` (`pio test -e native`), or `npm run test:watch`.
+- Add: a `test/test_<name>/test_main.cpp`. A new source file under test also goes in `build_src_filter` of `[env:native]` in `platformio.ini`.
 
-More information about PlatformIO Unit Testing:
-- https://docs.platformio.org/en/latest/advanced/unit-testing/index.html
+| `support/` file | Holds |
+|---|---|
+| `Arduino.h`, `Wire.h` | minimal shim: clock, `Serial`, the few types the logic includes |
+| `TestSupport.h` | fake clock, `resetTestGlobals()` |
+| `Fakes.h` | fakes of the project's own interfaces |
+| `Scenario.h` | whole-box scenarios through `InteractionCoordinator`. End each with `expectNoLinger()` |
+
+Limits: the shim has no GPIO, I2C, SD or audio. Those are only verified on the board.

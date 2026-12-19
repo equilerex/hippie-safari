@@ -6,67 +6,26 @@ Hidden moments discovered when visitors interact with the installation in unexpe
 
 The system detects specific button patterns and plays secret narrations, sound effects, or commentary. Some are easy to stumble upon. Some require deliberate discovery. Some might only happen once in a thousand visits — and that's the point.
 
-## The Patterns
+## The patterns
 
-### 1. Secret Button (Easy)
-**What to do:** Find and press the hidden button.  
-**Why:** Curiosity. Exploration. "What's this?"  
-**Content:** Mystery reveal. Meta commentary.  
-**Folder:** `SECRET_BUTTON/`
+Pause a moment before trying one. After about a third of a second of quiet the box starts counting fresh, and anything extra in the run spoils it.
 
-### 2. Ascending Sweep (Easy)
-**What to do:** Press buttons left-to-right in order, one at a time.  
-**Why:** Methodical curiosity. Checking each one.  
-**Content:** Ascending notes or structured narration.  
-**Folder:** `ASCENDING_SWEEP/`
+| Folder | How to do it | Difficulty |
+|---|---|---|
+| `SECRET_BUTTON/` | Find the hidden button and press it. | Easy |
+| `FAST_CLICK_PAIR/` | Click two buttons at the same moment, then stop. | Easy |
+| `MULTI_CLICK/` | Click quickly between two or more buttons, at least 4 clicks, then stop. | Easy |
+| `LONG_HOLD_SUSTAINED/` | Hold one button for 3 seconds. | Easy |
+| `ASCENDING_SWEEP/` | Click every button once, first to last, without pausing. | Medium |
+| `DESCENDING_SWEEP/` | Click every button once, last to first. | Medium |
+| `HAMMER_SINGLE/` | Tap the same button 10 times, short and quick. | Medium |
+| `MULTI_HOLD/` | Hold two or more buttons (not all) for 3 seconds. | Medium |
+| `CHAOS_BURST/` | Mash different buttons, 12 presses without stopping. | Medium |
+| `TEAM_EFFORT/` | Click every button at the same moment. | Hard |
+| `ALL_BUTTONS_HELD/` | Hold every button for 5 seconds. | Hard |
+| `SOS_MORSE/` | One button: three short taps, three half-second holds, three short taps, in one steady rhythm. | Hard |
 
-### 3. SOS Morse (Medium)
-**What to do:** Tap pattern: tap-tap-tap (quick), pause, tap-hold-tap-hold-tap-hold, pause, tap-tap-tap.  
-**Why:** Distress signal. Communication. "Help!"  
-**Content:** Morse code response or animal distress call.  
-**Folder:** `SOS_MORSE/`
-
-### 4. Hammer Single (Medium)
-**What to do:** Rapidly tap the same button 15+ times in 3 seconds.  
-**Why:** Impatience. Obsession. Desperation. "Make it do something!"  
-**Content:** Woodpecker on steroids or sarcastic commentary.  
-**Folder:** `HAMMER_SINGLE/`
-
-### 5. Team Effort (Medium)
-**What to do:** Press all buttons simultaneously.  
-**Why:** Group synchronization. Or just sad if you're alone.  
-**Content:** "We all showed up!" or bird chorus or awkward silence.  
-**Folder:** `TEAM_EFFORT/`
-
-### 6. Long Hold Sustained (Medium)
-**What to do:** Press a button and hold for 5+ seconds.  
-**Why:** Patience. Meditation. Stubbornness. "I'm not letting go."  
-**Content:** Breathing meditation or "And... release."  
-**Folder:** `LONG_HOLD_SUSTAINED/`
-
-### 7. Multi-Hold / Duet (Hard)
-**What to do:** Press 2+ buttons simultaneously and hold for 3+ seconds.  
-**Why:** Coordination. Testing limits. Both hands engaged.  
-**Content:** Harmony sound or "Together now..." or duet.  
-**Folder:** `MULTI_HOLD/`
-
-### 8. All Buttons Held (Hard)
-**What to do:** Press all buttons and hold them all for 5+ seconds.  
-**Why:** Ultimate team effort. Full commitment. Desperation.  
-**Content:** Epic crescendo or "FULL COMMITMENT!" or cacophony of species.  
-**Folder:** `ALL_BUTTONS_HELD/`
-
-### 9. Chaos Burst (Hard)
-**What to do:** Tap random buttons as fast as you can for 4 seconds. 12+ presses.  
-**Why:** Playful chaos. Testing limits. "What if I just... go nuts?"  
-**Content:** Stampede or "Herd behavior detected!" or hysterical nature commentary.  
-**Folder:** `CHAOS_BURST/`
-
-### 10. Multi-Click (Medium)
-**What to do:** Rapidly tap 2+ different buttons, alternating between them. 4+ presses total in 2 seconds.  
-**Why:** Conversation. Back-and-forth. Dialog between participants.  
-**Content:** Dueling calls or "They're talking!" or call-and-response narration.  
-**Folder:** `MULTI_CLICK/`
+When an egg starts, the buttons are ignored for 3 seconds.
 
 ## Folder Structure
 
@@ -93,6 +52,12 @@ Each pattern has its own folder named after the pattern:
     crescendo.wav
   CHAOS_BURST/
     stampede.wav
+  DESCENDING_SWEEP/
+    descending-notes.wav
+  FAST_CLICK_PAIR/
+    duet.wav
+  MULTI_CLICK/
+    conversation.wav
 ```
 
 ## Variant Looping
@@ -101,7 +66,7 @@ If an easter egg folder contains multiple `.wav` files:
 - First trigger plays `variant-01.wav` (or first file alphabetically)
 - Second trigger plays `variant-02.wav` (or next file)
 - Loops back to `variant-01.wav` when all are played
-- Loop resets after 5 minutes of silence
+- No reset on silence. Power loss starts every pattern at the first file again
 
 ## Content Notes
 

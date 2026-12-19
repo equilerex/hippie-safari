@@ -19,6 +19,9 @@ public:
   // Stop current playback
   virtual void stop() = 0;
 
+  // Length of the clip last started, 0 if unknown
+  virtual uint32_t getDurationMs() const = 0;
+
   // Check if currently playing
   virtual bool isPlaying() const = 0;
 

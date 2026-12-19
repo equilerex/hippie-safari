@@ -21,6 +21,10 @@ bool WebServerManagerImpl::initialize() {
 
   server.on("/", HTTP_GET, [this]() { handleRoot(); });
   server.on("/logs/list", HTTP_GET, [this]() { handleLogList(); });
+  server.on("/health", HTTP_GET, [this]() {
+    std::string json = healthProvider ? healthProvider() : "{}";
+    server.send(200, "application/json", json.c_str());
+  });
   server.onNotFound([this]() { handleFile(); });
 
   server.begin();
@@ -59,6 +63,7 @@ void WebServerManagerImpl::serveLogsFile(const char* name) {
 }
 
 void WebServerManagerImpl::handleRoot() {
+  if (pageListener) pageListener();
   serveLogsFile("index.html");
 }
 

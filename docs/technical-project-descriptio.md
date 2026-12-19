@@ -168,16 +168,16 @@ types/
 
 ### Playback Behavior
 
-Button presses cycle through variants within the current mode:
+Every button works like the easter egg buttons: each press plays the type's next clip.
 
-* **First press on type:** Start playback at variant index 0 of type's active mode
-* **Repeat press on same type:** Cycle to next variant (index increments, wraps at end)
-* **Press different type:** Reset to index 0, switch to new type
-* **Track end:** Reset index to 0, stop playback
+* **Each press:** Play the clip at the type's stored index, then advance the index (wraps at end)
+* **Index is kept** across presses of other buttons and after a clip ends. Visitors walk through all clips one press at a time.
+* **Mode switch for that type:** Reset to index 0 (different clip list)
 * **Index out of bounds (graceful fallback):** Reset to 0, play variant 0
 * **Missing variant file:** Try next variant; if all missing, silent fallback to standby
+* **Power loss:** All indices back to 0 (RAM only)
 
-Index is retained per type (not per mode). Switching modes within same type resets index to 0.
+Rejected (2026-12-12): reset to 0 on type switch and track end. To hear clip N, a visitor had to press N times within one clip. On site nobody understood that.
 
 > [!IMPORTANT]
 > **Current Implementation Limitations:**

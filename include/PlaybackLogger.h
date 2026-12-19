@@ -3,63 +3,53 @@
 
 
 #include <cstdint>
-#include <ctime>
-#include <vector>
+#include <cstddef>
 #include "Config.h"
-#include "ContentTypes.h"
 
+// Telemetry: raw facts only. Sessions, skips and popularity are derived by the
+// dashboard (sd-card-sample/logs/index.html), see docs/telemetryAndAnalytics.md.
 class PlaybackLogger {
 public:
   virtual ~PlaybackLogger() = default;
 
-  // Initialize logger (ensure /logs directory exists)
+  // Ensure /logs exists, write the keymap, run the write self-test
   virtual bool initialize() = 0;
 
-  // Log an event to queue (flushed to SD when playback inactive)
-  virtual void logEvent(const LogEntry& entry) = 0;
-
-  // Session management for intent tracking
-  virtual uint32_t startSession(uint32_t timeSinceLastMs = 0) = 0;
-  virtual void endSession(uint32_t sessionId, const char* typeName, const char* variantName,
-                          uint32_t expectedDurationMs, uint32_t actualDurationMs, bool completedFully) = 0;
-  virtual void updateSessionContext(uint32_t sessionId, const PlaybackSessionContext& ctx) = 0;
-
-  // Convenience methods with full context
-  virtual void logPlaybackStarted(const char* typeName, const char* variantName, const char* modeName, uint32_t expectedDurationMs, uint32_t sessionId = 0) = 0;
-  virtual void logPlaybackEnded(const char* typeName, const char* variantName, const char* modeName, uint32_t actualDurationMs, bool completedFully, uint32_t sessionId = 0) = 0;
-  virtual void logVariantChanged(const char* typeName, const char* variantName, uint32_t sessionId = 0) = 0;
-  virtual void logTypeSelected(const char* typeName, uint32_t sessionId = 0) = 0;
-  virtual void logModeChanged(const char* typeName, const char* modeName, uint32_t sessionId = 0) = 0;
+  virtual void logButtonReleased(uint8_t button, uint32_t holdMs, bool duringLockout) = 0;
+  virtual void logPlaybackStarted(uint8_t button, const char* typeName, uint8_t clip, const char* variantName,
+                                  const char* modeName, uint32_t lengthMs) = 0;
+  virtual void logPlaybackEnded(uint8_t button, uint8_t clip, const char* variantName, uint32_t playedMs,
+                                uint32_t lengthMs, EndReason end) = 0;
+  virtual void logEasterEggTriggered(EasterEggPattern pattern, uint8_t clip, const char* variantName, EggMoment at) = 0;
+  virtual void logEasterEggEnded(EasterEggPattern pattern, uint32_t playedMs, EndReason end) = 0;
+  virtual void logModeChanged(const char* typeName, const char* modeName) = 0;
+  // Mode had no matching variants; fell back to "default/" variants
+  virtual void logFallbackUsed(const char* typeName, const char* attemptedModeName) = 0;
   virtual void logSDError(const char* message) = 0;
   virtual void logSDRecovered() = 0;
   virtual void logConfigError(const char* typeName, const char* message) = 0;
   virtual void logStandbyEntered() = 0;
   virtual void logStandbyExited() = 0;
-  virtual void logContentDiscovered(int typeCount, int totalVariants) = 0;
-
-  // Easter egg events
-  virtual void logEasterEggTriggered(EasterEggPattern pattern, const char* variantName, uint32_t sessionId = 0) = 0;
-  virtual void logEasterEggEnded(EasterEggPattern pattern, const char* variantName, uint32_t actualDurationMs, bool completedFully, uint32_t sessionId = 0) = 0;
-
-  // Raw button hold-duration (release event), independent of playback-trigger queue
-  virtual void logButtonReleased(uint8_t typeIndex, uint32_t holdDurationMs, bool wasHoldGesture, uint32_t sessionId = 0) = 0;
-
-  // Mode had no matching variants; fell back to "default/" variants
-  virtual void logFallbackUsed(const char* typeName, const char* attemptedModeName, uint32_t sessionId = 0) = 0;
+  virtual void logBoot(const char* resetReason) = 0;
+  virtual void logHeartbeat(uint32_t uptimeS, uint32_t presses) = 0;
 
   // Flush queued events to SD (call when playback inactive)
   virtual bool flushQueue() = 0;
-
-  // Check if queue needs flushing
   virtual bool queueNeedsFlushing() const = 0;
-
-  // Get queue size
   virtual size_t getQueueSize() const = 0;
+
+  // After repeated write failures the logger leaves the card alone. Call while
+  // nothing plays: every LOG_REENABLE_MS it restarts the card and tries again.
+  virtual void retryAfterFailure(uint32_t nowMs) = 0;
+
+  // Health: true when log writes are failing or have not happened for too long
+  virtual bool isDegraded(uint32_t nowMs) const = 0;
+  virtual uint32_t getFailedWriteCount() const = 0;
+  virtual uint32_t getLastSuccessfulFlushMs() const = 0;
 
   // Enable/disable serial debug logging (off by default)
   virtual void setDebugLogging(bool enabled) = 0;
 
-  // Get last logging error
   virtual const char* getLastError() const = 0;
 };
 

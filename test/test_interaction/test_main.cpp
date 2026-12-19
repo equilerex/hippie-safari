@@ -1,0 +1,352 @@
+// Feature scenarios: the whole interaction path, plus a 12 hour soak.
+#include <unity.h>
+#include <cstdlib>
+#include "Scenario.h"
+
+void setUp() {}
+void tearDown() {}
+
+void test_presses_walk_clips_and_survive_other_buttons() {
+  Scenario s;
+  s.click(0);
+  s.expectPlaying("A1");
+  s.wait(500);  // Past the gesture gap
+  s.click(1);
+  s.expectPlaying("B1");
+  s.wait(3000);  // Clip ends
+  s.expectSilent();
+  s.click(0);
+  s.expectPlaying("A2");
+  s.wait(500);
+  s.click(0);
+  s.expectPlaying("A3");
+  s.wait(500);
+  s.click(0);
+  s.expectPlaying("A1");
+  TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":3", "\"end\":\"done\""}));
+  TEST_ASSERT_EQUAL(3, s.logged({"\"evt\":3", "\"end\":\"click\""}));
+  TEST_ASSERT_EQUAL(5, s.logged({"\"evt\":13"}));
+  s.expectNoLinger();
+}
+
+void test_long_press_is_logged_but_plays_nothing() {
+  Scenario s;
+  s.hold(0, 1500);
+  s.wait(500);
+  s.expectSilent();
+  TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":13", "\"btn\":0", "\"hold\":1500"}));
+  s.expectNoLinger();
+}
+
+void test_bounce_inside_debounce_is_one_press_and_late_release_is_not_lost() {
+  Scenario s;
+  s.press(0);
+  s.wait(20);
+  s.release(0);  // Inside buttonDebounceMs, no further interrupt
+  s.wait(100);
+  s.expectPlaying("A1");
+  TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":13"}));
+  s.expectNoLinger();
+}
+
+void test_completing_release_plays_the_egg_not_the_clip() {
+  Scenario s;
+  s.click(0);
+  s.click(1);
+  s.click(2);
+  s.expectEgg(EasterEggPattern::ASCENDING_SWEEP);
+  TEST_ASSERT_EQUAL(2, s.logged({"\"evt\":2"}));  // A and B, never C
+  TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":11", "\"at\":\"release\""}));
+  TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":3", "\"end\":\"egg\""}));
+  s.expectNoLinger();
+}
+
+void test_egg_without_a_clip_leaves_the_click_alone() {
+  Scenario s;
+  s.content.eggs.clear();
+  s.click(0);
+  s.click(1);
+  s.click(2);
+  s.expectPlaying("C1");
+  TEST_ASSERT_EQUAL(0, s.eggsTotal());
+  s.click(0);  // No lockout either
+  s.expectPlaying("A2");
+  s.expectNoLinger();
+}
+
+void test_settle_egg_interrupts_the_last_clip() {
+  Scenario s;
+  s.click(0);
+  s.click(1);
+  s.click(0);
+  s.click(1, 80, 0);
+  s.expectPlaying("B2");
+  s.wait(g_tuning.gestureGapMs + 50);
+  s.expectEgg(EasterEggPattern::MULTI_CLICK);
+  TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":11", "\"at\":\"settle\""}));
+  TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":3", "\"var\":\"B2.wav\"", "\"end\":\"egg\""}));
+  s.expectNoLinger();
+}
+
+void test_hold_egg_fires_while_held() {
+  Scenario s;
+  s.press(0);
+  s.wait(g_tuning.longHoldMs + 100);
+  s.expectEgg(EasterEggPattern::LONG_HOLD_SUSTAINED);
+  TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":11", "\"at\":\"hold\""}));
+  s.release(0);
+  TEST_ASSERT_EQUAL(0, s.logged({"\"evt\":13", "\"lock\":true"}));
+  s.wait(8000);
+  TEST_ASSERT_EQUAL(1, s.eggsTotal());
+  s.expectNoLinger();
+}
+
+void test_hammer_plays_on_the_tenth_release_and_later_taps_are_ignored() {
+  Scenario s;
+  s.audio.clipMs = 5000;  // Outlasts the taps during the lockout
+  for (int i = 0; i < 10; i++) s.click(0);
+  s.expectEgg(EasterEggPattern::HAMMER_SINGLE);
+  TEST_ASSERT_EQUAL(9, s.logged({"\"evt\":2"}));  // No clip on the 10th
+  for (int i = 0; i < 12; i++) s.click(i % 2);    // Inside the lockout
+  s.expectPlaying("HAMMER_SINGLE");
+  TEST_ASSERT_EQUAL(9, s.logged({"\"evt\":2"}));
+  TEST_ASSERT_TRUE(s.logged({"\"evt\":13", "\"lock\":true"}) >= 10);
+  s.wait(3000);
+  TEST_ASSERT_EQUAL(1, s.eggsTotal());
+  s.expectNoLinger();
+}
+
+void test_chaos_plays_on_the_twelfth_release() {
+  Scenario s;
+  const uint8_t order[] = {0, 2, 1, 1, 0, 2, 2, 0, 1, 2, 0, 1};
+  for (uint8_t button : order) s.click(button);
+  s.expectEgg(EasterEggPattern::CHAOS_BURST);
+  TEST_ASSERT_EQUAL(11, s.logged({"\"evt\":2"}));
+  s.expectNoLinger();
+}
+
+void test_click_after_the_lockout_interrupts_the_egg() {
+  Scenario s;
+  s.audio.clipMs = 10000;
+  s.click(PIN_EASTER_EGG);
+  s.expectEgg(EasterEggPattern::SECRET_BUTTON);
+  TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":11", "\"at\":\"press\""}));
+  s.click(0);
+  s.expectPlaying("SECRET_BUTTON");
+  s.wait(g_tuning.eggLockoutMs);
+  s.click(0);
+  s.expectPlaying("A1");
+  TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":12", "\"end\":\"click\""}));
+  s.expectNoLinger();
+}
+
+void test_egg_that_finishes_on_its_own_is_logged_done() {
+  Scenario s;
+  s.click(PIN_EASTER_EGG);
+  s.wait(3000);
+  s.expectSilent();
+  TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":12", "\"end\":\"done\""}));
+  TEST_ASSERT_EQUAL_STRING("standby", s.display.screen.c_str());
+  s.expectNoLinger();
+}
+
+void test_clip_index_advances_for_every_press_of_a_gesture() {
+  Scenario s;
+  s.click(0);
+  s.click(1);
+  s.click(0);
+  s.click(1);  // MULTI_CLICK on settle
+  s.wait(5000);
+  s.click(0);
+  s.expectPlaying("A3");
+  s.expectNoLinger();
+}
+
+void test_failed_playback_is_logged_as_error() {
+  Scenario s;
+  s.audio.failPlay = true;
+  s.click(0);
+  s.wait(500);
+  s.expectSilent();
+  TEST_ASSERT_EQUAL(0, s.logged({"\"evt\":2"}));
+  TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":3", "\"end\":\"error\""}));
+  s.audio.failPlay = false;
+  s.expectNoLinger();
+}
+
+void test_standby_recovers_when_the_card_returns() {
+  Scenario s;
+  s.content.cardPresent = false;
+  s.state = SystemState::STANDBY;
+  s.click(0);
+  s.expectSilent();
+  TEST_ASSERT_EQUAL_STRING("SD Card Error Recovery...", s.display.screen.c_str());
+  s.content.cardPresent = true;
+  s.wait(SD_RETRY_INTERVAL_MS + 100);
+  TEST_ASSERT_EQUAL(1, s.recoveries);
+  TEST_ASSERT_TRUE(s.state == SystemState::READY);
+  TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":6"}));
+  s.click(0);
+  s.expectPlaying("A1");
+  s.expectNoLinger();
+}
+
+void test_degraded_logging_shows_a_brief_notice_only_when_idle() {
+  Scenario s;
+  s.sink.failOpen = true;
+  s.click(0);
+  s.wait(1000);
+  s.coordinator.onWebAccess();  // Playing: nothing covers the screen
+  TEST_ASSERT_EQUAL_STRING("playing A1.wav", s.display.screen.c_str());
+  s.wait(30000);
+  TEST_ASSERT_TRUE(s.logger.isDegraded(millis()));
+  s.click(1);
+  s.wait(2100);  // Clip ends
+  TEST_ASSERT_EQUAL_STRING("Telemetry disabled", s.display.screen.c_str());
+  s.wait(HEALTH_NOTICE_MS);
+  TEST_ASSERT_EQUAL_STRING("standby", s.display.screen.c_str());
+  s.coordinator.onWebAccess();
+  TEST_ASSERT_EQUAL_STRING("Telemetry disabled", s.display.screen.c_str());
+  char json[160];
+  s.coordinator.healthJson(json, sizeof(json));
+  TEST_ASSERT_NOT_NULL(strstr(json, "\"logger\":\"degraded\""));
+}
+
+void test_heartbeat_is_hourly_and_counts_presses() {
+  Scenario s;
+  s.click(0);
+  s.click(1);
+  s.wait(HEARTBEAT_INTERVAL_MS);
+  TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":16", "\"presses\":2", "\"fails\":0"}));
+  s.wait(HEARTBEAT_INTERVAL_MS);
+  TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":16", "\"presses\":0"}));
+  s.expectNoLinger();
+}
+
+// ---------------------------------------------------------------------------
+// Soak: seeded random input, gestures included, over 12 simulated hours
+// ---------------------------------------------------------------------------
+
+static uint32_t randomBelow(uint32_t limit) { return (uint32_t)rand() % limit; }
+
+static void randomInput(Scenario& s) {
+  uint8_t button = randomBelow(s.buttons);
+  switch (randomBelow(11)) {
+    case 0: s.click(button, 60 + randomBelow(400), randomBelow(900)); break;
+    case 1: for (int i = 0; i < 10; i++) s.click(button); break;                       // hammer
+    case 2: for (uint8_t b = 0; b < s.buttons; b++) s.click(b); break;                 // sweep
+    case 3: for (int i = 0; i < 9; i++) s.click(button, i / 3 == 1 ? 600 : 80); break;  // sos
+    case 4: for (int i = 0; i < 20; i++) s.click(randomBelow(s.buttons), 40 + randomBelow(300), randomBelow(250)); break;
+    case 5: s.hold(button, randomBelow(8000)); break;
+    case 6:  // chord, sometimes held long enough for the hold eggs
+      for (uint8_t b = 0; b < 2 + randomBelow(s.buttons - 1); b++) { s.press(b); s.wait(randomBelow(80)); }
+      s.wait(randomBelow(7000));
+      for (uint8_t b = 0; b < s.buttons; b++) { s.release(b); s.wait(randomBelow(60)); }
+      break;
+    case 7: s.click(PIN_EASTER_EGG); break;
+    case 8: s.press(button); s.press(button); s.wait(randomBelow(40)); s.release(button); break;  // bounce
+    default: s.wait(randomBelow(60000)); break;
+  }
+  s.wait(randomBelow(2000));
+}
+
+void test_soak_12_hours() {
+  Scenario s;
+  srand(20261214);
+  const uint32_t start = millis();
+  uint32_t nextCheck = start + 60000;
+  while (millis() - start < 12UL * 3600 * 1000) {
+    randomInput(s);
+    if (millis() < nextCheck) continue;
+    nextCheck = millis() + 60000;
+    TEST_ASSERT_TRUE_MESSAGE(s.audio.playingForMs() <= s.audio.clipMs + 100, "playback stuck");
+    TEST_ASSERT_TRUE_MESSAGE(s.logger.getQueueSize() < MAX_LOG_QUEUE_SIZE, "queue full");
+    TEST_ASSERT_TRUE_MESSAGE(s.logger.getQueueSize() == 0 ||
+                             millis() - s.logger.getLastSuccessfulFlushMs() < LOG_STALE_MS, "no flush");
+    TEST_ASSERT_TRUE(s.state == SystemState::READY);
+  }
+  TEST_ASSERT_TRUE_MESSAGE(s.eggsTotal() > 100, "soak should reach the eggs");
+  s.expectNoLinger();
+}
+
+void test_broken_egg_file_is_not_a_skip() {
+  Scenario s;
+  s.click(0);
+  s.audio.failPlay = true;
+  s.press(PIN_EASTER_EGG);
+  s.expectSilent();
+  TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":3", "\"end\":\"error\""}));
+  TEST_ASSERT_EQUAL(0, s.logged({"\"evt\":3", "\"end\":\"egg\""}));
+  TEST_ASSERT_EQUAL(0, s.eggsTotal());
+  s.audio.failPlay = false;
+  s.click(0);  // A failed egg must not leave the lockout up
+  s.expectPlaying("A2");
+}
+
+void test_secret_press_is_logged() {
+  Scenario s;
+  s.hold(PIN_EASTER_EGG, 80);
+  TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":13", "\"btn\":255"}));
+  TEST_ASSERT_EQUAL(0, s.logged({"\"evt\":13", "\"btn\":255", "\"lock\":true"}));
+}
+
+void test_press_that_holds_into_an_egg_is_not_flagged_locked() {
+  Scenario s;
+  s.hold(0, g_tuning.longHoldMs + 100);
+  s.expectEgg(EasterEggPattern::LONG_HOLD_SUSTAINED);
+  TEST_ASSERT_EQUAL(0, s.logged({"\"evt\":13", "\"lock\":true"}));
+  s.click(1);  // Pressed during the lockout
+  TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":13", "\"btn\":1", "\"lock\":true"}));
+}
+
+void test_same_read_release_after_an_egg_stays_locked() {
+  Scenario s;
+  s.audio.clipMs = 10000;
+  for (int i = 0; i < 11; i++) s.click(i % 2 == 0 ? 0 : 2);
+  s.press(0);
+  s.press(2);
+  s.wait(80);
+  s.latch(0, false);
+  s.latch(2, false);
+  s.audio.advanceOnPlayMs = 5;
+  s.readPorts();
+  s.expectEgg(EasterEggPattern::CHAOS_BURST);
+  TEST_ASSERT_EQUAL(0, s.logged({"\"evt\":12", "\"end\":\"click\""}));
+}
+
+void test_lockout_does_not_return_when_the_clock_wraps() {
+  Scenario s;
+  s.press(PIN_EASTER_EGG);
+  s.release(PIN_EASTER_EGG);
+  s.wait(g_tuning.eggLockoutMs + 100);
+  FakeClock::advance(0xFFFFFFFFu - g_tuning.eggLockoutMs);  // Just short of one full wrap
+  s.click(1);
+  TEST_ASSERT_EQUAL(0, s.logged({"\"evt\":13", "\"btn\":1", "\"lock\":true"}));
+}
+
+int main(int, char**) {
+  UNITY_BEGIN();
+  RUN_TEST(test_presses_walk_clips_and_survive_other_buttons);
+  RUN_TEST(test_long_press_is_logged_but_plays_nothing);
+  RUN_TEST(test_bounce_inside_debounce_is_one_press_and_late_release_is_not_lost);
+  RUN_TEST(test_completing_release_plays_the_egg_not_the_clip);
+  RUN_TEST(test_egg_without_a_clip_leaves_the_click_alone);
+  RUN_TEST(test_settle_egg_interrupts_the_last_clip);
+  RUN_TEST(test_hold_egg_fires_while_held);
+  RUN_TEST(test_hammer_plays_on_the_tenth_release_and_later_taps_are_ignored);
+  RUN_TEST(test_chaos_plays_on_the_twelfth_release);
+  RUN_TEST(test_click_after_the_lockout_interrupts_the_egg);
+  RUN_TEST(test_egg_that_finishes_on_its_own_is_logged_done);
+  RUN_TEST(test_clip_index_advances_for_every_press_of_a_gesture);
+  RUN_TEST(test_failed_playback_is_logged_as_error);
+  RUN_TEST(test_standby_recovers_when_the_card_returns);
+  RUN_TEST(test_degraded_logging_shows_a_brief_notice_only_when_idle);
+  RUN_TEST(test_heartbeat_is_hourly_and_counts_presses);
+  RUN_TEST(test_soak_12_hours);
+  RUN_TEST(test_broken_egg_file_is_not_a_skip);
+  RUN_TEST(test_secret_press_is_logged);
+  RUN_TEST(test_press_that_holds_into_an_egg_is_not_flagged_locked);
+  RUN_TEST(test_same_read_release_after_an_egg_stays_locked);
+  RUN_TEST(test_lockout_does_not_return_when_the_clock_wraps);
+  return UNITY_END();
+}
