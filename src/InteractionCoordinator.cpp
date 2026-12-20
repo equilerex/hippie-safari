@@ -90,13 +90,16 @@ bool InteractionCoordinator::playEgg(EasterEggPattern pattern, EggMoment at, uin
   // One port read shares one timestamp. isLocked() is an unsigned subtract, so
   // a millis() taken after the file open looks like the lock has not started
   // and the next short release in this read plays a click over the egg.
-  edges.lockout(atMs);
+  // The single secret button does not lock out other buttons so quick clicks
+  // through tracks are not blocked.
+  bool lock = pattern != EasterEggPattern::SECRET_BUTTON;
+  if (lock) edges.lockout(atMs);
 
   // playFile() cuts the current clip either way. Only a started egg is a skip.
   bool started = modules.audio->playFile(path);
   modules.playback->endCurrent(started ? EndReason::EGG : EndReason::ERROR);
   if (!started) {
-    edges.cancelLockout();
+    if (lock) edges.cancelLockout();
     modules.display->showStandby();
     return false;
   }

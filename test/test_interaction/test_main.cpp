@@ -125,14 +125,26 @@ void test_chaos_plays_on_the_twelfth_release() {
   s.expectNoLinger();
 }
 
-void test_click_after_the_lockout_interrupts_the_egg() {
+void test_secret_button_does_not_lock_out_buttons() {
   Scenario s;
   s.audio.clipMs = 10000;
   s.click(PIN_EASTER_EGG);
   s.expectEgg(EasterEggPattern::SECRET_BUTTON);
   TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":11", "\"at\":\"press\""}));
   s.click(0);
-  s.expectPlaying("SECRET_BUTTON");
+  s.expectPlaying("A1");
+  TEST_ASSERT_EQUAL(0, s.logged({"\"evt\":13", "\"btn\":0", "\"lock\":true"}));
+  TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":12", "\"end\":\"click\""}));
+  s.expectNoLinger();
+}
+
+void test_click_after_the_lockout_interrupts_the_egg() {
+  Scenario s;
+  s.audio.clipMs = 10000;
+  s.hold(0, g_tuning.longHoldMs + 100);
+  s.expectEgg(EasterEggPattern::LONG_HOLD_SUSTAINED);
+  s.click(0);
+  s.expectPlaying("LONG_HOLD_SUSTAINED");
   s.wait(g_tuning.eggLockoutMs);
   s.click(0);
   s.expectPlaying("A1");
@@ -316,8 +328,8 @@ void test_same_read_release_after_an_egg_stays_locked() {
 
 void test_lockout_does_not_return_when_the_clock_wraps() {
   Scenario s;
-  s.press(PIN_EASTER_EGG);
-  s.release(PIN_EASTER_EGG);
+  s.hold(0, g_tuning.longHoldMs + 100);
+  s.expectEgg(EasterEggPattern::LONG_HOLD_SUSTAINED);
   s.wait(g_tuning.eggLockoutMs + 100);
   FakeClock::advance(0xFFFFFFFFu - g_tuning.eggLockoutMs);  // Just short of one full wrap
   s.click(1);
@@ -335,6 +347,7 @@ int main(int, char**) {
   RUN_TEST(test_hold_egg_fires_while_held);
   RUN_TEST(test_hammer_plays_on_the_tenth_release_and_later_taps_are_ignored);
   RUN_TEST(test_chaos_plays_on_the_twelfth_release);
+  RUN_TEST(test_secret_button_does_not_lock_out_buttons);
   RUN_TEST(test_click_after_the_lockout_interrupts_the_egg);
   RUN_TEST(test_egg_that_finishes_on_its_own_is_logged_done);
   RUN_TEST(test_clip_index_advances_for_every_press_of_a_gesture);
