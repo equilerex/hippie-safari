@@ -5,7 +5,7 @@
 #include "Config.h"
 
 // Turns press/release edges into easter eggs. All presses of one run ("gesture")
-// are matched as a whole, see docs/2026-07-05-easter-egg-architecture.md.
+// are matched as a whole, see docs/easter-eggs.md.
 // Each call returns the egg it completed (NONE otherwise), and a returned egg
 // clears the gesture.
 class EasterEggDetector {

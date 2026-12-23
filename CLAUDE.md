@@ -17,7 +17,13 @@ Use `.ai/memory/` for durable, verified project facts only.
   Confirmed failures with symptom, cause, fix, and verification command.
 
 - `memory/progress.md`
-  Current state, next step, and blockers when useful across sessions.
+  Points to the live work items.
+
+## Architecture and work tracking
+
+- `_architecture/ARCHITECTURE.md`: modules, data flow, boot order, constraints. Read before changing structure.
+- `_architecture/items.yaml` and `_architecture/plans/`: open work.
+- `docs/behavior.md`: what the box must do. `docs/hardware.md`: the only pin map.
  
 ## Tooling
 
@@ -44,7 +50,7 @@ Use Graphify for codebase structure and documentation relationship indexing:
 
 **Code review focus:** Register access (volatile), ISR re-entrancy, bus contention (mutex use), no blocking in ISR, memory limits (ESP32 ~320KB free RAM after OS).
 
-**Known constraints:** Reference `.ai/memory/project-facts.md` (pin map, board revisions) and `.ai/memory/known-failures.md` (silicon bugs, timing gotchas) before implementing similar code.
+**Known constraints:** Reference `docs/hardware.md` (pin map) and `.ai/memory/known-failures.md` (silicon bugs, timing gotchas) before implementing similar code.
 
 ## Update rules
 

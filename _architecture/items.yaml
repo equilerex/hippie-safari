@@ -3,49 +3,29 @@ last_flush: null
 items:
   wh92:
     title: All buttons cycle clips, no index resets
-    status: now
+    status: done
     priority: 1000
-    body: |-
-      Normal buttons and easter egg patterns share one rule: each press plays the stored index then advances it (wraps). Only power loss resets (RAM). Normal buttons also reset on mode switch (different clip list).
-      Removed: reset on type switch / track end (PlaybackControllerImpl), egg 5-min silence reset (loopResetMs, shouldResetLoopIndices, updateInteractionTime, EasterEggState.lastInteractionTime).
-      Spec: docs/technical-project-descriptio.md "Playback Behavior". Not built or hardware-tested yet.
-      Next: pio build. On board: press A, B, A plays A1, B1, A2; clip end then A plays A3; egg after 5+ min silence continues where it left off.
-
-      Firmware builds (pio run, 2026-12-12). Hardware check still open.
+    body: 'Built and covered by host tests. Rule: `docs/behavior.md` "Clip order". The board check is step 6 of bqk2 Hardware check: gesture eggs, telemetry, health signals.'
     ts_created: 2026-12-12T03:25:50Z
     ts_started: 2026-12-12T03:25:50Z
-    ts_done: null
-    ts_touched: 2026-12-12T03:52:34Z
+    ts_done: 2026-12-23T14:13:23Z
+    ts_touched: 2026-12-23T14:13:23Z
   nz63:
     title: Unit tests and runtime health checks
-    status: now
+    status: done
     priority: 2000
-    body: |-
-      Plan: plans/2026-12-12-unit-tests-and-runtime-health-checks.md (ready, approved 2026-12-12).
-      Why: logging died after boot for a whole event (98ac8b8 flush bug), nothing flagged it. No tests exist.
-      Gate decided: no blocking hooks. GitHub Action after push + npm run test:watch for agents.
-      Next: deliverable 1 (native env + shim), then LogFlushPolicy regression test.
-
-      Done: native env, LogFlushPolicy + 7 tests, npm test/test:watch, GH Action. Firmware builds. Next: ILogSink + PlaybackLoggerImpl tests.
-
-      Scope expanded 2026-12-12 to full app coverage (unit + feature scenarios + soak + no-linger checks). Plan updated. Waiting on user: approve expanded plan + 2 open behaviour questions (click during egg, release completing egg).
-
-      Expanded plan approved. Egg detector: 26 tests, 2 bugs fixed (double-fire, forgotten interference), 4 pattern conflicts ignored pending user. Firmware builds. Next: PlaybackControllerImpl tests, then logger, buttons, coordinator.
-
-      OLED health warning: brief 'Telemetry disabled' after clip end or on web access only, never permanent (user 2026-12-12).
-
-      2026-12-14: all deliverables built except the board check. 91 native tests pass, firmware builds. Board steps are in the hardware check item.
+    body: 'Shipped: host tests for all interaction logic, health signals, heartbeat, GitHub Action. Plan moved to `plans/archived-plans/2026-12-12-unit-tests-and-runtime-health-checks.md`. The board check is step 4 of bqk2 Hardware check: gesture eggs, telemetry, health signals.'
     ts_created: 2026-12-12T03:45:40Z
     ts_started: 2026-12-12T03:48:53Z
-    ts_done: null
-    ts_touched: 2026-12-14T19:50:26Z
+    ts_done: 2026-12-23T14:13:23Z
+    ts_touched: 2026-12-23T14:13:23Z
   j0k5:
     title: 'Design review: telemetry dashboard after playback redesign'
     status: dropped
     priority: 3000
     body: |-
       Start after nz63 Unit tests and runtime health checks is done.
-      Dashboard: sd-card-sample/logs/index.html. Telemetry notes: docs/telemetryAndAnalytics.md.
+      Dashboard: sd-card-sample/logs/index.html. Telemetry notes: docs/telemetry.md.
       What changed underneath:
       - Clip index never resets (per button and per egg), so "variant cycles" / EXPLORING intent and "which clip did visitors hear" mean something different. Same-type mid-play press no longer the only way to reach clip N.
       - Release completing an egg no longer logs a ~0 ms normal session.
@@ -84,30 +64,29 @@ items:
     status: now
     priority: 5000
     body: |-
-      Built and passing on host (91 native tests, firmware build) 2026-12-14. Nothing run on the board yet.
-      1. Each egg by hand (table: docs/2026-07-05-easter-egg-architecture.md). Copy the new sd-card-sample/safari-conf.json to the card first.
-      2. Normal browsing triggers no egg. 300 ms gap feels right, else tune gestureGapMs on the card.
-      3. New log lines go to /logs/<today>.json with a real ts (RTC clock fix).
-      4. Pull the SD card mid-run: OLED "Telemetry disabled" and /health show DEGRADED (also closes nz63 Unit tests and runtime health checks).
-      5. Watch for late or missed edges while the OLED draws (SW I2C blocks).
-      6. Run wh92 All buttons cycle clips, no index resets.
+      All of this passes on the host. Nothing below has been run on the board yet.
 
-      Also on the board: after pulling and reinserting the card, logging comes back within about 60 s (SD.end/SD.begin in SdLogSink::remount, never run on hardware).
+      1. Copy the new `sd-card-sample/safari-conf.json` to the card. Trigger each egg by hand (table: `docs/easter-eggs.md`).
+      2. Normal browsing triggers no egg. If 300 ms feels wrong, tune `gestureGapMs` on the card.
+      3. New log lines go to `/logs/<today>.json` with a real `ts`.
+      4. Pull the SD card mid-run: the OLED shows "Telemetry disabled" and `/health` says `degraded`. Put it back: logging returns within about 60 s (`SdLogSink::remount`, never run on hardware).
+      5. Watch for late or missed presses while the OLED draws.
+      6. Press A, B, A: plays A1, B1, A2. Let it end, press A: plays A3. An egg after 5 minutes of silence continues where it left off.
+      7. Read `[BOOT] RTC time` in the serial log and compare it with a watch. The clock has no daylight saving, and nothing corrects a wrong but plausible time. If it is off, shift the window times in `config.json`.
+      8. Time windows while running: a folder with `"days": ["test"]` switches every minute. Repeat with `"prepend": true`: its clips play first, then the defaults, and every button starts over at each switch.
     ts_created: 2026-12-14T19:50:25Z
     ts_started: 2026-12-14T19:50:25Z
     ts_done: null
-    ts_touched: 2026-12-14T20:18:35Z
+    ts_touched: 2026-12-23T14:15:28Z
   aer4:
     title: Time-window mode never changes while running
-    status: backlog
+    status: done
     priority: 6000
-    body: |-
-      RtcManagerImpl::now() returns the time cached at boot, so mode selection on button press always sees boot time. Found 2026-12-14, not changed.
-      Next: confirm on the board, then read the RTC (or time(nullptr), now set at boot) in now().
+    body: 'Fixed: the RTC sets the system clock at boot and `RtcManagerImpl::now()` follows it. Details: `.ai/memory/known-failures.md`. Board check is step 8 of bqk2 Hardware check: gesture eggs, telemetry, health signals.'
     ts_created: 2026-12-14T19:50:25Z
     ts_started: null
-    ts_done: null
-    ts_touched: 2026-12-14T19:50:25Z
+    ts_done: 2026-12-23T14:16:15Z
+    ts_touched: 2026-12-23T14:16:15Z
   y7kw:
     title: Fix review findings on the uncommitted gesture egg and telemetry work
     status: done
@@ -121,7 +100,7 @@ items:
       5. Egg clip index: coordinator uses % variants, notifyEasterEggStarted does not.
       6-9. Dashboard: old-log egg ids map to wrong names (use folder in var), grey "not finished" at bottom not top, btn-to-type map is global across files, sequence score biased low with mode folders.
       10. ButtonEdgeProcessor lockoutActive never cleared: millis wrap gives 3 s phantom lockout.
-      Gaps: secret button press not logged, queue overflow not counted, no epoch-0 default mode test, variant filtering extraction skipped, stale archetype text in docs/telemetryAndAnalytics.md.
+      Gaps: secret button press not logged, queue overflow not counted, no epoch-0 default mode test, variant filtering extraction skipped, stale archetype text in docs/telemetry.md.
 
       2026-12-14: all findings fixed, 98 native tests and firmware build pass. Also fixed: a press that started a hold egg was logged with lock:true.
     ts_created: 2026-12-14T20:02:50Z
@@ -138,8 +117,35 @@ items:
       Fix: `playEgg` locks to the read timestamp before `playFile`. `cancelLockout` if the file does not open. No clip still returns before any lock.
 
       Verified: `pio test -e native -f test_interaction`, 22 passed, including `test_same_read_release_after_an_egg_stays_locked`.
-      Durable: `docs/2026-07-05-easter-egg-architecture.md`, `.ai/memory/known-failures.md`.
+      Durable: `docs/easter-eggs.md`, `.ai/memory/known-failures.md`.
     ts_created: 2026-12-19T04:15:22Z
     ts_started: 2026-12-19T04:15:22Z
     ts_done: 2026-12-19T04:15:22Z
     ts_touched: 2026-12-19T04:15:22Z
+  z762:
+    title: Volume control with a potentiometer
+    status: parked
+    priority: 9000
+    body: '`AudioPlayerImpl::setVolume()` exists and is fixed at 0.8. Nothing calls it at runtime. No GPIO is free, so the potentiometer needs an I2C ADC on the external bus (SDA 18, SCL 23).'
+    ts_created: 2026-12-23T14:13:24Z
+    ts_started: null
+    ts_done: null
+    ts_touched: 2026-12-23T14:13:24Z
+  mm4y:
+    title: Update the OLED without blocking audio
+    status: parked
+    priority: 10000
+    body: 'The OLED is on bit-banged I2C, so a redraw blocks the CPU and it is drawn once per clip. Options to try: hardware I2C on the external bus, or drawing from a FreeRTOS task on the second core. Only worth it if animations or progress are wanted.'
+    ts_created: 2026-12-23T14:13:24Z
+    ts_started: null
+    ts_done: null
+    ts_touched: 2026-12-23T14:13:24Z
+  qwg0:
+    title: Implement New Year clips that play before the defaults
+    status: done
+    priority: 11000
+    body: 'Built: `"prepend": true` in a mode folder''s `config.json`. 108 host tests pass and the firmware compiles. Not run on the board: steps 7 and 8 of bqk2 Hardware check: gesture eggs, telemetry, health signals. Plan moved to `plans/archived-plans/2026-12-23-new-year-clips-that-play-before-the-defaults.md`.'
+    ts_created: 2026-12-23T14:14:09Z
+    ts_started: 2026-12-23T14:14:09Z
+    ts_done: 2026-12-23T14:16:15Z
+    ts_touched: 2026-12-23T14:16:15Z

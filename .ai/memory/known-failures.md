@@ -44,21 +44,6 @@ Build, flash, and watch the serial console on COM3. The console should log:
 
 ---
 
-## 2. Easter Egg Detection Non-functional
-
-### Symptom
-Button events were recorded in `EasterEggDetector` but easter egg audio clips never triggered or logged.
-
-### Cause
-The method `checkEasterEggPattern()` was implemented in `ButtonManagerImpl` but was never called in the main loop or the handle event loop of `SystemManagerImpl.cpp`. Consequently, the state of the detector was never polled, preventing any pattern from being resolved, logged, or played. Additionally, the playback controller only contained a `TODO` for interrupting normal playback to play easter egg variants.
-
-### Fix
-1. **Poll Detector on Every Tick**: Call `buttonMgr->checkEasterEggPattern()` in `SystemManagerImpl::update()`. This runs in microseconds and catches both sequential mashing patterns and duration-dependent hold patterns.
-2. **Implement Facade Playback Coordination**: If an easter egg pattern is matched in `SystemManagerImpl::update()`, stop any active normal audio, read the variant file path using the pattern's volatile loop index, play the file via `AudioPlayer`, and update the display and Playback Controller state.
-3. **Log Interruptions & Natural Completion**: Update `PlaybackControllerImpl` to log `PLAYBACK_ENDED` (interrupted) when normal playback is interrupted by an easter egg, and log `EASTER_EGG_ENDED` (with `completedFully` status) when an easter egg is interrupted by a normal button press or finishes playing.
-
----
-
 ## Log timestamps counted from boot (2026-12-14)
 
 - Symptom: `ts` in logs and the day file name start near 1970 although the RTC time is valid.
@@ -75,3 +60,11 @@ The method `checkEasterEggPattern()` was implemented in `ButtonManagerImpl` but 
 - Fix: `playEgg` locks to the read timestamp before `playFile`. A failed open calls `cancelLockout`. No clip still returns before any lock.
 - Verify: `pio test -e native -f test_interaction` includes `test_same_read_release_after_an_egg_stays_locked`.
 
+---
+
+## Time windows never opened while running (2026-12-23)
+
+- Symptom: a mode folder such as `friday/` only switched on or off after a restart.
+- Cause: `RtcManagerImpl::now()` returned the time read at boot.
+- Fix: the RTC sets the system clock at boot and `now()` returns `time(nullptr)`. It returns 0 without a working RTC.
+- Verify: on the board, a folder with `"days": ["test"]` switches every minute. Not yet verified.

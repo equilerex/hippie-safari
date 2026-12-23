@@ -29,5 +29,5 @@
     "11": "MULTI_CLICK",
     "12": "DESCENDING_SWEEP"
   },
-  "schema": "ts=unix_epoch_s, up=ms_since_boot, evt=eventType, btn=button, type=folder, clip=index, var=file, len=clip_ms, played=ms, end=done|click|egg|error, egg=patternId, at=press|release|settle|hold, hold=ms, lock=press_during_egg_lockout"
+  "schema": "ts=unix_epoch_s, up=ms_since_boot, evt=eventType, btn=button, type=folder, clip=index, var=folder/file (eggs: file), len=clip_ms, played=ms, end=done|click|egg|error, egg=patternId, at=press|release|settle|hold, hold=ms, lock=press_during_egg_lockout"
 }

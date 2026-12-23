@@ -27,6 +27,7 @@ public:
   ~ConfigLoaderImpl() override = default;
 
   ModeSelectionResult selectModeForTime(uint8_t typeIndex, time_t currentTime) override;
+  uint8_t activePrependMode(uint8_t typeIndex, time_t currentTime) override;
   bool isTimeWindowActive(const TimeWindow& window, time_t currentTime) override;
   const char* getLastError() const override;
 };

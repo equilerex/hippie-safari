@@ -1,0 +1,61 @@
+# Telemetry and analytics
+
+## What is built
+
+Firmware logs raw facts only, one JSON object per line in `/logs/YYYY-MM-DD.json`. The dashboard (`sd-card-sample/logs/index.html`) derives everything else.
+
+Every line has `ts` (epoch s), `up` (ms since boot), `evt`. Lines written while the clock is unset go to `/logs/unsynced.json`.
+
+| `evt` | Event | Fields |
+|---|---|---|
+| 2 | `PLAYBACK_STARTED` | `btn`, `type`, `clip`, `var`, `mode`, `len` |
+| 3 | `PLAYBACK_ENDED` | `btn`, `clip`, `var`, `played`, `len`, `end` (`done`, `click`, `egg`, `error`) |
+| 4 | `MODE_CHANGED` | `type`, `mode` |
+| 5, 6 | `SD_ERROR`, `SD_RECOVERED` | `msg` on the error |
+| 7 | `CONFIG_ERROR` | `type`, `msg` |
+| 8, 9 | `STANDBY_ENTERED`, `STANDBY_EXITED` | |
+| 11 | `EASTER_EGG_TRIGGERED` | `egg`, `clip`, `var`, `at` (`press`, `release`, `settle`, `hold`) |
+| 12 | `EASTER_EGG_ENDED` | `egg`, `played`, `end` |
+| 13 | `BUTTON_RELEASED` | `btn` (255 = secret button), `hold`, `lock` when pressed during an egg lockout |
+| 14 | `FALLBACK_USED` | `type`, `mode` |
+| 15 | `BOOT` | `reason` |
+| 16 | `HEARTBEAT` | hourly: `uptime`, `q`, `fails`, `dropped` (queue full), `presses` |
+
+For button clips `var` includes the folder, such as `default/01.wav`, and `mode` is the active mode. With a `prepend` mode the two can differ. For eggs `var` is the file name only. Older logs have no folder in `var`.
+
+To try the dashboard without a box, open `sd-card-sample/logs/index.html` and select [samples/2026-07-05.json](samples/2026-07-05.json). `node scripts/generate-sample-log.js` writes one in the current format. Keep sample logs off the card: the dashboard loads every log it finds there.
+
+Ids 0, 1 and 10 are retired and never reused. 17 and 18 are reserved for a presence sensor.
+
+## Derived definitions
+
+| Term | Meaning |
+|---|---|
+| press | `BUTTON_RELEASED` without `lock`, secret button excluded |
+| completed | `PLAYBACK_ENDED end=done` |
+| skip | `end=click` or `end=egg` with `played >= minListenMs` (2000) |
+| session | new one after `sessionGapSec` (90) without a press. Cut only in `buildSessions` |
+
+A session is a time window, not a person.
+
+## Session tags
+
+Fun facts, not a classifier. A session can have none or several.
+
+| Tag | Rule |
+|---|---|
+| Systematic explorer | 6+ distinct clips, sequence score >= 0.7 |
+| Shuffle explorer | 6+ distinct clips, lower score |
+| Listener | 2+ completed listens, 5 presses or fewer |
+
+Sequence score: share of clip changes that stay on a button, or go to the next button after all its clips were heard.
+
+## Ideas, not built
+
+| Idea | What it would show | Needs |
+|---|---|---|
+| Settle-in latency | Time to the first long listen in a session | Dashboard only |
+| Behaviour by mode | Whether listening changes with night or event clips | Dashboard only |
+| Day-over-day curve | Whether interest drops during a week | Dashboard only |
+| After an egg | Whether finding one makes people try more gestures | Dashboard only |
+| Presence sensor | People who stood there without pressing. Ids 17 and 18 are reserved | Sensor and firmware |

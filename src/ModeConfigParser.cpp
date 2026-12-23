@@ -37,6 +37,7 @@ bool parseModeConfigJson(const char* json, const char* modeName, ModeConfig& out
 
   outConfig.modeName = modeName;
   outConfig.timeWindows.clear();
+  outConfig.prepend = doc["prepend"] | false;
   int rootPriority = doc["priority"] | 0;
 
   if (doc.containsKey("timeWindows")) {

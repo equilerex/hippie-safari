@@ -87,6 +87,35 @@ void test_broken_or_windowless_config_is_rejected() {
   TEST_ASSERT_FALSE(parseModeConfigJson("{\"priority\":3}", "night", mode));
 }
 
+void test_prepend_flag_is_read_and_reset() {
+  ModeConfig mode;
+  TEST_ASSERT_TRUE(parseModeConfigJson("{\"prepend\":true,\"startTime\":\"00:00\",\"endTime\":\"23:59\"}", "new-year", mode));
+  TEST_ASSERT_TRUE(mode.prepend);
+  TEST_ASSERT_TRUE(parseModeConfigJson("{\"startTime\":\"00:00\",\"endTime\":\"23:59\"}", "friday", mode));
+  TEST_ASSERT_FALSE(mode.prepend);
+}
+
+void test_new_year_window_covers_exactly_1_and_2_january() {
+  const char* json = "{\"prepend\":true,\"timeWindows\":[{\"startDateTime\":\"2027-01-01T00:00:00Z\",\"endDateTime\":\"2027-01-02T23:59:59Z\"}]}";
+  TEST_ASSERT_FALSE(active(json, parseIso8601Utc("2026-12-31T23:59:59Z")));
+  TEST_ASSERT_TRUE(active(json, parseIso8601Utc("2027-01-01T00:00:00Z")));
+  TEST_ASSERT_TRUE(active(json, parseIso8601Utc("2027-01-02T23:59:59Z")));
+  TEST_ASSERT_FALSE(active(json, parseIso8601Utc("2027-01-03T00:00:00Z")));
+}
+
+void test_highest_priority_prepend_mode_wins_and_no_clock_opens_none() {
+  FakeContentManager content;
+  content.addTypes(1);
+  ModeConfig low, high;
+  TEST_ASSERT_TRUE(parseModeConfigJson("{\"prepend\":true,\"priority\":1,\"startTime\":\"00:00\",\"endTime\":\"23:59\"}", "low", low));
+  TEST_ASSERT_TRUE(parseModeConfigJson("{\"prepend\":true,\"priority\":2,\"startTime\":\"00:00\",\"endTime\":\"23:59\"}", "high", high));
+  content.types[0].modes = {low, high};
+  ConfigLoaderImpl loader(&content);
+  TEST_ASSERT_EQUAL(2, loader.activePrependMode(0, monday(12, 0)));
+  TEST_ASSERT_EQUAL(0, loader.activePrependMode(0, 0));
+  TEST_ASSERT_EQUAL(0, loader.activePrependMode(9, monday(12, 0)));
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_tuning_partial_document_keeps_other_defaults);
@@ -97,5 +126,8 @@ int main(int, char**) {
   RUN_TEST(test_no_clock_stays_on_default_mode);
   RUN_TEST(test_clip_files_are_wav_only);
   RUN_TEST(test_broken_or_windowless_config_is_rejected);
+  RUN_TEST(test_prepend_flag_is_read_and_reset);
+  RUN_TEST(test_new_year_window_covers_exactly_1_and_2_january);
+  RUN_TEST(test_highest_priority_prepend_mode_wins_and_no_clock_opens_none);
   return UNITY_END();
 }

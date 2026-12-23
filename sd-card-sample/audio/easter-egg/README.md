@@ -25,7 +25,7 @@ Pause a moment before trying one. After about a third of a second of quiet the b
 | `ALL_BUTTONS_HELD/` | Hold every button for 5 seconds. | Hard |
 | `SOS_MORSE/` | One button: three short taps, three half-second holds, three short taps, in one steady rhythm. | Hard |
 
-When an egg starts, the buttons are ignored for 3 seconds.
+When an egg starts, the buttons are ignored for 3 seconds. The secret button is the exception.
 
 ## Folder Structure
 
@@ -98,15 +98,9 @@ If an easter egg folder contains multiple `.wav` files:
 ## Technical Notes for Operators
 
 - Easter egg folders are detected at boot if they exist
-- New patterns can be added without firmware changes (just create the folder + .wav files)
+- Folder names must match the table exactly. A new pattern needs a firmware change
 - The system will automatically cycle through variants on repeated triggers
 - If a folder is missing, that pattern is silently ignored (no error)
 - Each pattern can have 1-256 variant files
 
-## Discovery Notes
-
-There may be other patterns hidden in the system. Experiment. Listen. Observe. The installation is watching you watching the animals.
-
----
-
-**Installation Note:** This is an easter egg system. These content additions are optional and purely for surprise and delight. The core content (species, modes, narration) remains the primary focus.
+Exact matching rules: [docs/easter-eggs.md](../../../docs/easter-eggs.md).

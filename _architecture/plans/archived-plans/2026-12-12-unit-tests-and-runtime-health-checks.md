@@ -1,6 +1,6 @@
 # Unit tests and runtime health checks
 
-Session: 12-12-2026 04:45. Status: ready.
+Session: 12-12-2026 04:45. Status: done.
 
 ## Context
 
@@ -138,7 +138,7 @@ Decided 2026-12-12: no git hook blocks a commit or push. Pushing matters more th
 - [x] Runtime health: logger counters, `DEGRADED` state, OLED marker, `/health`, hourly heartbeat, boot self-test
 - [x] Dashboard flags heartbeat gaps
 - [x] `npm test`, `npm run test:watch` (`scripts/test-watch.js`), `.github/workflows/native-tests.yml` (not yet seen running on GitHub)
-- [ ] Hardware check on the board: pull the SD card mid-run, and the OLED and `/health` must show `DEGRADED`
+- [ ] Hardware check on the board. Tracked in item bqk2 Hardware check: gesture eggs, telemetry, health signals
 
 ## Fold-out
 

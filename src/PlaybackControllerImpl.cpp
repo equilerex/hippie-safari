@@ -1,4 +1,5 @@
 #include <Arduino.h>
+#include <algorithm>
 #include <cstring>
 #include "PlaybackControllerImpl.h"
 
@@ -22,6 +23,7 @@ bool PlaybackControllerImpl::initialize() {
   // Initialize variant index storage (all start at 0)
   variantIndices.resize(typeCount, 0);
   currentModeIndices.resize(typeCount, 0);
+  openPrependModes.resize(typeCount, 0);
 
   currentState.currentTypeIndex = 0xFF;  // No type selected yet
   currentState.currentVariantIndex = 0;
@@ -47,6 +49,8 @@ PlaybackRequest PlaybackControllerImpl::handleButtonEvent(uint8_t typeIndex, tim
     return request;
   }
 
+  resetAllOnPrependChange(eventTime);
+
   ModeSelectionResult modeResult = configLoader->selectModeForTime(typeIndex, eventTime);
   const char* typeName = typeContent->folderName.c_str();
   const char* modeName = modeResult.modeFound ? modeResult.modeName.c_str() : "default";
@@ -59,25 +63,26 @@ PlaybackRequest PlaybackControllerImpl::handleButtonEvent(uint8_t typeIndex, tim
   }
 
   bool usedDefaultFallback = false;
-  std::vector<std::string> activeVariants = getActiveVariants(typeIndex, modeName, &usedDefaultFallback);
+  std::vector<std::string> activeVariants = getActiveVariants(typeIndex, modeName, modeResult.prepend, &usedDefaultFallback);
   if (usedDefaultFallback) {
     logger->logFallbackUsed(typeName, modeName);
   }
 
   // Every press plays this type's stored index, then advances it (wraps). The
   // index is kept across type switches, eggs and track ends, same as the egg
-  // patternLoopIndex. Only a mode switch resets it (above).
+  // patternLoopIndex. Only a mode switch or a prepend window resets it (above).
   if (variantIndices[typeIndex] >= activeVariants.size()) {
     variantIndices[typeIndex] = 0;
   }
   uint8_t clip = 0;
+  clipFile = "unknown.wav";
   if (!activeVariants.empty()) {
-    clip = toUnfilteredIndex(typeIndex, activeVariants[variantIndices[typeIndex]]);
+    // Logged with its folder: "new-year/01.wav" and "default/01.wav" can play in one window
+    clipFile = activeVariants[variantIndices[typeIndex]];
+    clip = toUnfilteredIndex(typeIndex, clipFile);
     variantIndices[typeIndex] = (variantIndices[typeIndex] + 1) % activeVariants.size();
   }
 
-  const char* path = contentMgr->getVariantPath(typeIndex, clip);
-  clipFile = path ? baseName(path) : "unknown.wav";
   clipMode = modeName;
   clipLengthMs = 0;
 
@@ -165,7 +170,7 @@ void PlaybackControllerImpl::setVariantIndex(uint8_t typeIndex, uint8_t index) {
   }
 }
 
-std::vector<std::string> PlaybackControllerImpl::getActiveVariants(uint8_t typeIndex, const char* modeName, bool* usedDefaultFallback) {
+std::vector<std::string> PlaybackControllerImpl::getActiveVariants(uint8_t typeIndex, const char* modeName, bool prepend, bool* usedDefaultFallback) {
   if (usedDefaultFallback) *usedDefaultFallback = false;
   std::vector<std::string> result;
   const TypeContent* type = contentMgr->getType(typeIndex);
@@ -178,19 +183,34 @@ std::vector<std::string> PlaybackControllerImpl::getActiveVariants(uint8_t typeI
     }
   }
 
-  // Fallback to "default/" if no variants found for this mode
-  if (result.empty() && strcmp(modeName, "default") != 0) {
+  // Add "default/" after a prepend mode, or as fallback for a mode without variants
+  bool modeHasNoVariants = result.empty();
+  if ((modeHasNoVariants || prepend) && strcmp(modeName, "default") != 0) {
     for (const auto& var : type->variants) {
       if (var.rfind("default/", 0) == 0) {
         result.push_back(var);
       }
     }
-    if (!result.empty() && usedDefaultFallback) {
+    if (modeHasNoVariants && !result.empty() && usedDefaultFallback) {
       *usedDefaultFallback = true;
     }
   }
 
   return result;
+}
+
+void PlaybackControllerImpl::resetAllOnPrependChange(time_t now) {
+  bool changed = false;
+  for (size_t type = 0; type < openPrependModes.size(); type++) {
+    uint8_t open = configLoader->activePrependMode(type, now);
+    if (open != openPrependModes[type]) {
+      openPrependModes[type] = open;
+      changed = true;
+    }
+  }
+  if (changed) {
+    std::fill(variantIndices.begin(), variantIndices.end(), 0);
+  }
 }
 
 uint8_t PlaybackControllerImpl::toUnfilteredIndex(uint8_t typeIndex, const std::string& variant) {

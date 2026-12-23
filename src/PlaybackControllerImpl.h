@@ -21,6 +21,7 @@ private:
   PlaybackState currentState;
   std::vector<uint8_t> variantIndices;  // Per-type index storage
   std::vector<uint8_t> currentModeIndices;  // Per-type current mode
+  std::vector<uint8_t> openPrependModes;  // Per-type open prepend mode at the last click, 0 = none
   bool inStandby = false;
   char lastError[256] = {0};
 
@@ -57,7 +58,10 @@ public:
 private:
   // Active mode variant filtering. usedDefaultFallback (optional) is set true
   // when modeName had no variants and the "default/" variants were returned.
-  std::vector<std::string> getActiveVariants(uint8_t typeIndex, const char* modeName, bool* usedDefaultFallback = nullptr);
+  // prepend: the mode's variants first, then the "default/" ones.
+  std::vector<std::string> getActiveVariants(uint8_t typeIndex, const char* modeName, bool prepend, bool* usedDefaultFallback = nullptr);
+  // Every type starts over when any type's prepend window opened or closed
+  void resetAllOnPrependChange(time_t now);
   uint8_t toUnfilteredIndex(uint8_t typeIndex, const std::string& variant);
 };
 

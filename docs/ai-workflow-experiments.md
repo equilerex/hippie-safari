@@ -6,7 +6,7 @@ This project serves as a testbed for cost-efficient, local, and deterministic AI
 
 ## 🏗️ Workflow Architecture Layers
 
-The AI development workflow is divided into four distinct layers:
+The AI development workflow has five layers:
 
 ```mermaid
 graph TD
@@ -20,9 +20,8 @@ graph TD
     D -->|npm run graph:enrich| D1[graphify-out/local_llm_savings.json]
     E -->|npm run serena:sync| E1[.serena/memories/]
     
-    subgraph Git Hooks (Pre-commit)
+    subgraph hooks["Pre-commit hook"]
         B
-        E
     end
 ```
 
@@ -54,7 +53,7 @@ graph TD
 ### 5. Instruction Files Synchronization Layer (Multi-LLM)
 * **Goal**: Keep all IDE agent instruction files synced to a single master file, while appending LLM-specific customizations.
 * **Tool**: `scripts/sync_agent_docs.py`.
-* **How it works**: Treats [agents-source.md](file:///d:/ESP32%20projects/hippie%20safari/agents-source.md) in the root as the single master source. It parses the block-separator syntax (e.g., `<!-- BLOCK: COMMON -->`, `<!-- BLOCK: CLAUDE -->`, etc.) and compiles custom target outputs to `CLAUDE.md`, `GEMINI.md`, and `.github/copilot-instructions.md`.
+* **How it works**: Treats [agents-source.md](../agents-source.md) in the root as the single master source. It parses the block-separator syntax (e.g., `<!-- BLOCK: COMMON -->`, `<!-- BLOCK: CLAUDE -->`, etc.) and compiles custom target outputs to `CLAUDE.md`, `GEMINI.md`, and `.github/copilot-instructions.md`.
 * **Automation**: Configured in `.husky/pre-commit` to automatically run whenever `agents-source.md` is modified.
 
 ---
