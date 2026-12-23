@@ -10,8 +10,8 @@
 class RtcManagerImpl : public RtcManager {
 private:
   RTC_DS3231 rtc;
+  bool chipFound = false;
   bool available = false;
-  time_t lastCachedTime = 0;
   char lastError[256] = {0};
   PlaybackLogger* logger = nullptr;
 

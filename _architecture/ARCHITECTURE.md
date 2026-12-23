@@ -1,0 +1,102 @@
+# Architecture
+
+ESP32-A1S firmware that turns button presses into WAV playback from an SD card, with hidden gestures, time-based content and raw telemetry.
+
+What the visitor experiences is in [docs/behavior.md](../docs/behavior.md). This file is how the code is arranged and which constraints must hold.
+
+## Flow
+
+```mermaid
+flowchart LR
+    exp["3x PCF8574<br>shared INT on GPIO19"] -- "ISR sets a flag" --> bm["ButtonManagerImpl<br>I2C port read"]
+    bm -- "port bytes" --> ic
+    subgraph logic["Host-tested logic"]
+        ic["InteractionCoordinator"]
+        ic --> ep["ButtonEdgeProcessor<br>debounce, lockout"]
+        ic --> egg["EasterEggDetectorImpl<br>gestures"]
+        ic --> pc["PlaybackControllerImpl<br>clip choice"]
+        pc --> cl["ConfigLoaderImpl<br>active mode"]
+        ic --> lg["PlaybackLoggerImpl<br>+ LogFlushPolicy"]
+    end
+    ic --> ap["AudioPlayerImpl<br>ES8388"]
+    ic --> dm["DisplayManagerImpl<br>OLED"]
+    pc --> cm["ContentManagerImpl<br>SD scan"]
+    lg --> sd["SdLogSink<br>/logs"]
+    sd --> web["WebServerManagerImpl<br>Wi-Fi AP, dashboard"]
+```
+
+1. The PCF8574 interrupt sets a flag. No I2C runs in the ISR.
+2. The next `loop()` reads all three chips and passes the port bytes to `InteractionCoordinator::onPorts()`.
+3. `ButtonEdgeProcessor` turns them into debounced press and release edges.
+4. Each edge goes to the egg detector first. A release that completes no egg and was held 1 s or less is a click.
+5. `PlaybackControllerImpl` picks the clip, `AudioPlayerImpl` plays it, and the result is logged.
+6. `tick()` runs every loop: feeds audio, settles gestures, retries the SD card, flushes logs.
+
+## Modules
+
+Interfaces are in `include/`, implementations in `src/`.
+
+| Module | Owns |
+|---|---|
+| `SystemManagerImpl` | Boot order, hardware wiring, the ISR. No interaction logic |
+| `InteractionCoordinator` | Everything after boot: edges to clips and eggs, clip end, standby recovery, health |
+| `ButtonManagerImpl` | Reading the expander chips |
+| `ButtonEdgeProcessor` | Debounce, hold time, egg lockout |
+| `EasterEggDetectorImpl` | Matching one gesture to one egg ([details](../docs/easter-eggs.md)) |
+| `PlaybackControllerImpl` | Clip index per button and per egg, and why each clip ended |
+| `ConfigLoaderImpl` | Which mode is active at a given time |
+| `ModeConfigParser` | `config.json` to time windows |
+| `ContentManagerImpl` | SD mount, folder scan at boot, clip paths |
+| `PlaybackLoggerImpl` | Event queue, JSON lines, daily files, degraded state |
+| `LogFlushPolicy` | When the queue may be written |
+| `SdLogSink` | SD writes for the logger, behind `ILogSink` |
+| `RtcManagerImpl` | DS3231 |
+| `DisplayManagerImpl` | OLED screens |
+| `WebServerManagerImpl` | Wi-Fi access point, dashboard files, `/logs/list`, `/health` |
+| `RuntimeTuning` | Gesture and button timings, overridden by `/safari-conf.json` |
+
+## Boot order
+
+The order in `SystemManagerImpl::initializeSubsystems()` matters.
+
+1. External I2C bus, then content scan. No SD card or no content means standby.
+2. RTC. `RtcManagerImpl` sets the system clock from it, and `now()` reads that running clock. The logger stamps events with `time(nullptr)`, so it must start after this.
+3. `safari-conf.json`, then the logger.
+4. Audio, buttons, OLED, playback.
+
+> [!WARNING]
+> `rtc.begin()` and `audioKit->begin()` reset the external I2C pins. `extI2C.begin(18, 23)` and `delay(50)` must follow both, or the buttons die with error 263.
+
+## Clip choice
+
+On each click `PlaybackControllerImpl` asks `ConfigLoaderImpl` for the button's mode and filters the clip list by mode folder.
+
+- Replacing mode: that folder only.
+- Prepend mode (`ModeConfig::prepend`): that folder, then `default/`. `selectModeForTime()` checks these first.
+- `resetAllOnPrependChange()` compares the open prepend mode of every button with the last click. Any difference resets all indices.
+- `RtcManager::now()` returns 0 without a working RTC, and no window opens at 0. The system clock may still hold the build time then, so never use it to choose a mode.
+
+## Constraints
+
+- **One thread.** Everything runs in `loop()`. Anything that blocks delays audio.
+- **The OLED is drawn once per clip.** It is on bit-banged I2C, which blocks the CPU. Animations or progress bars make audio stutter.
+- **SD writes wait for quiet.** `LogFlushPolicy` flushes 5 s after audio and input stop, or every 20 s while silent. At 80 of 100 queued events it writes even during playback.
+- **Firmware logs raw facts.** Sessions and every other interpretation belong to the dashboard. Event ids are never renumbered or reused ([event list](../docs/telemetry.md)).
+- **Interaction code talks to interfaces only.** That is what lets the host tests run it.
+- **Clip indices are `uint8_t`.** Keep one button under 256 clips across all its mode folders.
+
+## Health
+
+The logger is `degraded` after a failed write, a failed boot self-test, or events waiting 10 minutes. After 5 failures it stops writing, keeps the queue and retries every 60 s with an SD remount.
+
+| Where | Signal |
+|---|---|
+| OLED | "Telemetry disabled" for 4 s after a clip or when the dashboard opens |
+| `GET /health` | `logger`, `queue`, `fails`, `lastFlushAgoS`, `uptimeS` |
+| Log | Hourly `HEARTBEAT`. A gap means the box or its logging was down |
+
+## Tests
+
+`npm test` runs the logic on the host with a simulated clock ([test/README](../test/README)). Scenarios go from port bits to what plays and what is logged. GPIO, I2C, SD, audio and the OLED are not mocked. They are checked on the board.
+
+GitHub Actions runs the same tests after each push. It reports, it does not block.

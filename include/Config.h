@@ -12,18 +12,19 @@
 // GPIO PIN MAPPING (ESP32-A1S AudioKit V2.2)
 // ============================================================================
 
-// Audio codec (ES8388 / I2S)
+// Audio codec (ES8388 / I2S). Reference only: the audio driver sets these from
+// its AudioKitEs8388V1 board profile.
 constexpr uint8_t PIN_I2S_BCLK = 27;
-constexpr uint8_t PIN_I2S_LRCK = 26;
-constexpr uint8_t PIN_I2S_DOUT = 35;
-constexpr uint8_t PIN_I2S_DIN = 25;
+constexpr uint8_t PIN_I2S_LRCK = 25;
+constexpr uint8_t PIN_I2S_DOUT = 26;
+constexpr uint8_t PIN_I2S_DIN = 35;
 constexpr uint8_t PIN_I2S_MCLK = 0;
 
 // I2C (codec config — internal, managed by audio lib)
 constexpr uint8_t PIN_I2C_SDA = 33;
 constexpr uint8_t PIN_I2C_SCL = 32;
 
-// External I2C bus (RTC, OLED, PCF8574 — all share this bus)
+// External I2C bus (RTC, PCF8574). The OLED has its own bit-banged bus on GPIO5/22.
 constexpr uint8_t PIN_EXT_I2C_SDA = 18;
 constexpr uint8_t PIN_EXT_I2C_SCL = 23;
 
@@ -172,9 +173,6 @@ inline const char *getEasterEggPatternName(EasterEggPattern pattern)
   }
 }
 
-// Onboard debug button (optional, direct GPIO — not part of PCF8574 array)
-constexpr uint8_t PIN_BTN_DEBUG = 5;
-
 // Parse "YYYY-MM-DDTHH:MM:SSZ" into Unix epoch (UTC). Returns 0 on parse failure.
 inline time_t parseIso8601Utc(const char *str)
 {
@@ -242,6 +240,7 @@ struct ModeConfig
 {
   std::string modeName;
   std::vector<TimeWindow> timeWindows; // Multiple windows with priorities
+  bool prepend = false;                // Play before the default clips instead of replacing them
 };
 
 // ============================================================================

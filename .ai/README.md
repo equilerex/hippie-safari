@@ -7,8 +7,7 @@ This folder contains reviewed project context for AI coding agents.
 - `memory/project-facts.md`: stable stack, commands, architecture, hardware facts
 - `memory/decisions.md`: durable decisions and rejected alternatives
 - `memory/known-failures.md`: confirmed bugs, causes, fixes, verification commands
-- `memory/progress.md`: current state, next steps, blockers
-- `plans/`: task plans
+- `memory/progress.md`: where current work is tracked
 - `prompts/`: reusable prompts
 - `skills/`: project-specific mini-guides
 

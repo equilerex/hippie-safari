@@ -1,19 +1,123 @@
-# Hippy Safari
+<div align="center">
 
-ESP32-A1S audio installation. Press a button, hear a "documentary" narration clip about the animals you're watching. Unattended, weatherproofed, runs on repeat at an event/festival for however long it needs to.
+<img src="docs/banner.svg" alt="Hippy Safari: press a button, hear the documentary" width="100%">
 
-Hidden button-combo easter eggs (holds, sequences, rapid-fire patterns) trigger bonus clips, because a naturalist safari deserves surprises. Mode/time-based content variants (weekday, weekend, festival window) swap tracks without touching firmware — just edit `config.json` files on the SD card.
+**An unattended festival installation that narrates the crowd like a nature documentary.**<br>
+Visitors sit in the observation post, press a button and learn about the species walking past.
 
-## What's here
+[![Tests](https://github.com/equilerex/hippie-safari/actions/workflows/native-tests.yml/badge.svg)](https://github.com/equilerex/hippie-safari/actions/workflows/native-tests.yml)
+[![Board: ESP32-A1S Audio Kit](https://img.shields.io/badge/board-ESP32--A1S%20Audio%20Kit-54263a)](docs/hardware.md)
+[![Build: PlatformIO](https://img.shields.io/badge/build-PlatformIO-b8473f)](#build-it)
+[![Content: SD card, no rebuild](https://img.shields.io/badge/content-SD%20card%2C%20no%20rebuild-c77a1e)](sd-card-sample/README.md)
 
-- **Firmware** (`src/`, `include/`): PlatformIO/Arduino C++ for the ESP32-A1S. Buttons → PCF8574 → interrupt-driven event detection → SD-backed audio playback (WAV) → OLED status.
-- **Content** (`sd-card-sample/`): example SD card layout — audio files, per-type `config.json` mode configs, and `safari-conf.json` for tuning button/easter-egg timings without a rebuild.
-- **Docs** (`docs/`): architecture, hardware notes, implementation history. Start there for the real detail.
+[What it does](#what-it-does) · [Add content](#add-content) · [Build it](#build-it) · [Dashboard](#dashboard) · [How it works](#how-it-works) · [Docs](#docs)
 
-## Tuning without rebuilding
+</div>
 
-Drop a `/safari-conf.json` on the SD root to override button debounce, click/hold thresholds, and every easter-egg pattern's timing window. Missing file or missing keys → compiled-in defaults. See `sd-card-sample/safari-conf.json` for the full key list.
+> *But who watches the watchers?*
 
-## Building
+## What it does
 
-Standard PlatformIO project. `pio run -t upload -t monitor` to flash + watch serial.
+- 🔘 **One button, one species.** Each press plays the next clip and cuts off the last one.
+- 📁 **The SD card is the whole show.** Add a folder, get a button. Up to 23, no rebuild.
+- 🕒 **Clips by time.** Swap in other recordings on Fridays or at night, or put New Year clips in front of the normal ones.
+- 🥚 **Twelve hidden easter eggs.** Hold, sweep, hammer or mash the buttons. One of them wants SOS in Morse code.
+- 📊 **Knows what people liked.** Every press is logged and shown on a dashboard the box serves over its own Wi-Fi.
+- 🔌 **Built to be left alone.** Retries a lost SD card, and keeps playing when the clock, screen or log fails.
+
+## Add content
+
+Clips are 16-bit mono WAV at 22050 Hz. Folders do the rest:
+
+```text
+audio/
+├── types/
+│   ├── 01_intro/default/*.wav           button 1
+│   └── 02_plain-clothes/
+│       ├── default/*.wav                button 2
+│       └── friday/                      button 2, on Fridays
+│           ├── config.json
+│           └── *.wav
+└── easter-egg/
+    └── HAMMER_SINGLE/*.wav              10 quick taps on one button
+```
+
+The **[SD card guide](sd-card-sample/README.md)** has the export settings, schedule examples and timing options. Narration is not included in this repo.
+
+## Build it
+
+### Parts
+
+| Part | Role |
+|---|---|
+| ESP32-A1S Audio Kit V2.2 (ES8388) | Controller, audio codec, SD slot |
+| 1 to 3 PCF8574 expanders | Buttons: 7 on the first, 8 on each other |
+| Buttons | One per species, plus a hidden one |
+| DS3231 RTC | Time for schedules and logs |
+| 128x64 OLED (SH1106) | Shows what is playing |
+| Speaker, or a Bluetooth transmitter on the 3.5 mm output | Sound |
+
+Wiring and the full pin map: [docs/hardware.md](docs/hardware.md).
+
+### Flash
+
+1. Install [PlatformIO](https://platformio.org/install).
+2. Copy the contents of [`sd-card-sample/`](sd-card-sample/) to a FAT32 card and add your clips.
+3. Connect the board over USB and run:
+
+   ```powershell
+   pio run -e esp32-a1s-audiokit -t upload -t monitor
+   ```
+
+4. The serial log lists every button folder it found, then prints `Ready for button input`.
+
+### Test without a board
+
+```powershell
+npm test             # button, gesture, playback and logging logic
+npm run test:watch   # rerun on every change
+```
+
+Tests run on your computer and need `gcc` on the PATH.
+
+## Dashboard
+
+Join the box's `hippySafari` Wi-Fi network and open `http://192.168.4.1`. The password is set in [`WebServerManagerImpl.cpp`](src/WebServerManagerImpl.cpp). Change it before you put the box in public.
+
+<div align="center">
+<img src="docs/dashboard.png" alt="Dashboard with press counts, listens per clip and most skipped clips" width="80%"><br>
+<sub>Generated sample data. No personal data is recorded, only button events.</sub>
+</div>
+
+It shows which clips people finish, which they skip, what they press next, which eggs were found and when the box was down.
+
+## How it works
+
+```mermaid
+flowchart LR
+    buttons["Buttons"] --> edges["Presses and releases"]
+    edges --> egg{"Easter egg?"}
+    egg -- yes --> secret["Hidden clip"]
+    egg -- no --> clip["Next clip for this<br>button and time"]
+    secret --> audio["Speaker"]
+    clip --> audio
+    edges --> log["Log on SD"]
+    audio --> log
+    log --> dash["Dashboard over Wi-Fi"]
+```
+
+The interaction logic never touches hardware directly, so whole visits can be simulated in tests: port bits in, played clips and log lines out. More in [ARCHITECTURE.md](_architecture/ARCHITECTURE.md).
+
+## Docs
+
+| File | Covers |
+|---|---|
+| [sd-card-sample/README.md](sd-card-sample/README.md) | Preparing audio, schedules, tuning |
+| [Easter egg guide](sd-card-sample/audio/easter-egg/README.md) | How to trigger each egg. Spoilers |
+| [docs/behavior.md](docs/behavior.md) | Exact rules for clicks, clip order, modes and failures |
+| [docs/easter-eggs.md](docs/easter-eggs.md) | How gestures are matched |
+| [docs/telemetry.md](docs/telemetry.md) | Log format and what the dashboard derives |
+| [docs/hardware.md](docs/hardware.md) | Pins, buses, button wiring |
+| [docs/installation-notes.md](docs/installation-notes.md) | Physical build and event checklist |
+| [_architecture/ARCHITECTURE.md](_architecture/ARCHITECTURE.md) | Modules, data flow, constraints |
+| [docs/ai-workflow-experiments.md](docs/ai-workflow-experiments.md) | Local AI tooling tried out in this repo |

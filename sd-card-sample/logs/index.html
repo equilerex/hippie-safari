@@ -114,6 +114,11 @@ const $ = id => document.getElementById(id);
 const escapeHtml = text => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 const baseName = path => String(path || '').split('/').pop().replace(/\.wav$/i, '');
+// Folder kept unless it is default/: friday/01 and 01 are different clips
+const clipName = path => {
+  const folder = String(path || '').split('/').slice(-2, -1)[0];
+  return (folder && folder !== 'default' ? folder + '/' : '') + baseName(path);
+};
 const shortType = name => String(name).replace(/^\d+_/, '');
 const addTo = (map, key, by = 1) => map.set(key, (map.get(key) || 0) + by);
 const percent = (part, whole) => whole ? Math.round(100 * part / whole) + '%' : '-';
@@ -190,7 +195,7 @@ function buildModel() {
       item = { kind: 'press', ts: e.ts, button: buttonName(e) };
       model.presses.push(item);
     } else if (e.evt === EVT.STARTED && (e.btn !== undefined || isOldClip(e))) {
-      item = { kind: 'start', ts: e.ts, button: e.type || buttonName(e), clip: baseName(e.var), mode: e.mode || '' };
+      item = { kind: 'start', ts: e.ts, button: e.type || buttonName(e), clip: clipName(e.var), mode: e.mode || '' };
       model.starts.push(item);
       if (e.btn === undefined) {
         // Old logs have no raw presses: a started clip stands in for one
@@ -199,7 +204,7 @@ function buildModel() {
         model.timeline.push(press);
       }
     } else if (e.evt === EVT.ENDED && (e.end !== undefined || isOldClip(e))) {
-      item = { kind: 'end', ts: e.ts, button: e.btn !== undefined ? buttonName(e) : e.type, clip: baseName(e.var),
+      item = { kind: 'end', ts: e.ts, button: e.btn !== undefined ? buttonName(e) : e.type, clip: clipName(e.var),
         end: e.end || (e.complete ? 'done' : 'unknown'), played: e.played !== undefined ? e.played : e.actDur || 0, len: e.len || 0 };
       model.ends.push(item);
     } else if (e.evt === EVT.EGG) {

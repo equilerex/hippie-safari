@@ -2,6 +2,7 @@
 #include <unity.h>
 #include <cstdlib>
 #include "Scenario.h"
+#include "ModeConfigParser.h"
 
 void setUp() {}
 void tearDown() {}
@@ -84,7 +85,7 @@ void test_settle_egg_interrupts_the_last_clip() {
   s.wait(g_tuning.gestureGapMs + 50);
   s.expectEgg(EasterEggPattern::MULTI_CLICK);
   TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":11", "\"at\":\"settle\""}));
-  TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":3", "\"var\":\"B2.wav\"", "\"end\":\"egg\""}));
+  TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":3", "\"var\":\"default/B2.wav\"", "\"end\":\"egg\""}));
   s.expectNoLinger();
 }
 
@@ -336,6 +337,40 @@ void test_lockout_does_not_return_when_the_clock_wraps() {
   TEST_ASSERT_EQUAL(0, s.logged({"\"evt\":13", "\"btn\":1", "\"lock\":true"}));
 }
 
+void test_new_year_opens_and_closes_while_the_box_is_running() {
+  Scenario s;
+  s.content.types[0].variants.push_back("new-year/N1.wav");
+  ModeConfig mode;
+  TEST_ASSERT_TRUE(parseModeConfigJson(
+      "{\"prepend\":true,\"timeWindows\":[{\"startDateTime\":\"2027-01-01T00:00:00Z\","
+      "\"endDateTime\":\"2027-01-02T23:59:59Z\"}]}", "new-year", mode));
+  s.content.types[0].modes.push_back(mode);
+
+  s.rtc.time = parseIso8601Utc("2026-12-31T23:59:59Z");
+  s.click(0);
+  s.expectPlaying("A1");
+  s.wait(500);
+  s.click(1);
+  s.wait(500);
+  s.rtc.time += 1;
+  s.click(0);
+  s.expectPlaying("N1");
+  s.wait(500);
+  s.click(0);
+  s.expectPlaying("A1");
+  s.wait(500);
+  s.click(1);
+  s.expectPlaying("B1");
+  s.wait(500);
+  s.rtc.time = parseIso8601Utc("2027-01-03T00:00:00Z");
+  s.click(0);
+  s.expectPlaying("A1");
+  s.wait(500);
+  s.click(1);
+  s.expectPlaying("B1");
+  s.expectNoLinger();
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_presses_walk_clips_and_survive_other_buttons);
@@ -361,5 +396,6 @@ int main(int, char**) {
   RUN_TEST(test_press_that_holds_into_an_egg_is_not_flagged_locked);
   RUN_TEST(test_same_read_release_after_an_egg_stays_locked);
   RUN_TEST(test_lockout_does_not_return_when_the_clock_wraps);
+  RUN_TEST(test_new_year_opens_and_closes_while_the_box_is_running);
   return UNITY_END();
 }

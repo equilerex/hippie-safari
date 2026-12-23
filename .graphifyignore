@@ -20,6 +20,7 @@ sd-card-sample/logs/heatmap.js
 sd-card-sample/logs/sankey.js
 sd-card-sample/logs/xrange.js
 sd-card-sample/logs/*[0-9]*.json
+docs/samples/
 dist/
 build/
 .pnpm-store/

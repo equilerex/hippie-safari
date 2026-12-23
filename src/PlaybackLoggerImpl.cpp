@@ -387,7 +387,7 @@ void PlaybackLoggerImpl::writeKeymap() {
   keymap +=
       "  },\n"
       "  \"schema\": \"ts=unix_epoch_s, up=ms_since_boot, evt=eventType, btn=button, type=folder, clip=index, "
-      "var=file, len=clip_ms, played=ms, end=done|click|egg|error, egg=patternId, "
+      "var=folder/file (eggs: file), len=clip_ms, played=ms, end=done|click|egg|error, egg=patternId, "
       "at=press|release|settle|hold, hold=ms, lock=press_during_egg_lockout\"\n"
       "}\n";
 

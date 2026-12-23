@@ -28,11 +28,22 @@ ModeSelectionResult ConfigLoaderImpl::selectModeForTime(uint8_t typeIndex, time_
   // No clock (0): no window can be trusted, stay on default
   if (currentTime == 0) return result;
 
+  uint8_t prependMode = activePrependMode(typeIndex, currentTime);
+  if (prependMode != 0) {
+    result.modeFound = true;
+    result.modeIndex = prependMode;
+    result.modeName = type->modes[prependMode - 1].modeName;
+    result.prepend = true;
+    result.reason = "prepend window matched";
+    return result;
+  }
+
   int highestPriority = -1;
   int selectedModeIdx = -1;
 
   for (size_t i = 0; i < type->modes.size(); i++) {
     const ModeConfig& mode = type->modes[i];
+    if (mode.prepend) continue;  // None is open, see above
     bool modeActive = false;
     int modePriority = -1;
     
@@ -81,6 +92,26 @@ ModeSelectionResult ConfigLoaderImpl::selectModeForTime(uint8_t typeIndex, time_
   }
 
   return result;
+}
+
+// Runs for every type on each click: no Serial output here
+uint8_t ConfigLoaderImpl::activePrependMode(uint8_t typeIndex, time_t currentTime) {
+  const TypeContent* type = contentMgr ? contentMgr->getType(typeIndex) : nullptr;
+  if (!type || currentTime == 0) return 0;
+
+  int highestPriority = -1;
+  uint8_t selected = 0;
+  for (size_t i = 0; i < type->modes.size(); i++) {
+    const ModeConfig& mode = type->modes[i];
+    if (!mode.prepend) continue;
+    for (const auto& window : mode.timeWindows) {
+      if (window.priority > highestPriority && isTimeWindowActive(window, currentTime)) {
+        highestPriority = window.priority;
+        selected = i + 1;
+      }
+    }
+  }
+  return selected;
 }
 
 bool ConfigLoaderImpl::isTimeWindowActive(const TimeWindow& window, time_t currentTime) {

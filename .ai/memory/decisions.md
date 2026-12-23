@@ -6,13 +6,13 @@
 
 **Reason:** `sweepMinStepGapMs` (30) is below what a person can aim for. Treating that edge as its own sweep adds branches for a gesture nobody can hit on purpose.
 
-**Impact:** `EasterEggDetectorImpl::recordRelease` keeps team ahead of both sweeps. Details: `docs/2026-07-05-easter-egg-architecture.md`.
+**Impact:** `EasterEggDetectorImpl::recordRelease` keeps team ahead of both sweeps. Details: `docs/easter-eggs.md`.
 
 ---
 
 ### 2026-12-14: Firmware logs raw facts, dashboard derives
 
-**Decision:** No sessions, intents or personas in firmware. Sessions are cut only in the dashboard's `buildSessions` (idle gap, a presence sensor may replace it later). Event list: `docs/telemetryAndAnalytics.md`.
+**Decision:** No sessions, intents or personas in firmware. Sessions are cut only in the dashboard's `buildSessions` (idle gap, a presence sensor may replace it later). Event list: `docs/telemetry.md`.
 
 **Impact:** Event ids 0, 1, 10 are retired and never reused.
 
@@ -20,7 +20,7 @@
 
 ### 2026-12-14: Easter eggs resolve per gesture
 
-**Decision:** An egg matches the whole run of presses, not a time window over history. Replaces per-egg windows and cooldowns. Details: `docs/2026-07-05-easter-egg-architecture.md`.
+**Decision:** An egg matches the whole run of presses, not a time window over history. Replaces per-egg windows and cooldowns. Details: `docs/easter-eggs.md`.
 
 **Reason:** Windowed patterns competed and 4 eggs were unreachable.
 
@@ -44,7 +44,7 @@
 - User physically added the two extra expanders and jumpered A0-A2 to get unique addresses (0x24, 0x26 — confirmed via live `[I2C SCAN]` boot output, no collision with 0x20/0x50/0x68) and tied all 3 INT pins together, matching how PCF8574 INT is meant to be wire-ORed across multiple chips on one bus.
 
 **Rejected:**
-- Giving each new chip its own ESP32 GPIO for INT — no spare GPIOs documented as free (see `docs/pinout.md`), and the shared open-drain line already works correctly once firmware reads every chip on each trigger.
+- Giving each new chip its own ESP32 GPIO for INT — no spare GPIOs documented as free (see `docs/hardware.md`), and the shared open-drain line already works correctly once firmware reads every chip on each trigger.
 
 **Impact:**
 - `ButtonManagerImpl` constructor now takes `PCF8574* chips[NUM_PCF8574_CHIPS]` instead of a single pointer; `SystemManagerImpl` holds `pcf8574[NUM_PCF8574_CHIPS]`.
@@ -53,20 +53,11 @@
 
 ---
 
-### 2026-07-22: Corrected stale OLED bus / GPIO docs to match firmware
+### 2026-07-22: OLED has its own bus
 
-**Decision:**
-- Docs (`docs/a1s-board.md`, `.ai/memory/project-facts.md`) previously claimed the OLED shares the external I²C bus (GPIO18/23) alongside the RTC and PCF8574. The firmware (`DisplayManagerImpl`) actually drives the OLED on its own bit-banged SW_I²C bus, GPIO5 (SDA) / GPIO22 (SCL) — confirmed by reading the current source, not just docs.
-- Docs also listed GPIO19 as available/"LED conflict" and GPIO5/22 as spare button GPIOs. In the current firmware, GPIO19 is wired to the PCF8574 interrupt line (`INPUT_PULLUP` + `attachInterrupt`), and GPIO5/22 are consumed by the OLED bus. None of these are free.
-- `PIN_BTN_DEBUG` (GPIO5) in `Config.h` is dead code — declared but never read anywhere in `src/`.
-- Docs and memory updated to reflect three independent buses: internal I2C (audio codec, GPIO32/33), external I2C (RTC + PCF8574, GPIO18/23), and OLED SW_I2C (GPIO5/22).
+**Decision:** The OLED runs on bit-banged I2C, GPIO5 (SDA) and GPIO22 (SCL). GPIO19 is the PCF8574 interrupt line.
 
-**Reason:**
-- The docs had drifted from the firmware, likely left over from when the OLED was originally planned/prototyped on the shared external I2C bus before being moved to its own bit-banged bus. Found while producing `docs/pinout.md`, a from-source pinout reference.
-
-**Impact:**
-- `docs/a1s-board.md`, `.ai/memory/project-facts.md`, and `docs/pinout.md` now agree with the firmware.
-- GPIO5, GPIO19, and GPIO22 must not be reused for new buttons/peripherals — see `docs/pinout.md` for the authoritative current map.
+**Impact:** GPIO5, GPIO19 and GPIO22 must not be reused. Pin map: `docs/hardware.md`.
 
 ---
 
@@ -74,7 +65,7 @@
 
 **Decision:**
 - `PIN_AMP_ENABLE` (GPIO21) must be driven HIGH to power the speaker amplifier.
-- Previous `AMP_ENABLED_STATE = LOW` was incorrect and has been corrected in `include/Config.h`, `docs/a1s-board.md`, and `project-facts.md`.
+- Previous `AMP_ENABLED_STATE = LOW` was incorrect and has been corrected.
 
 **Reason:**
 - Verified against actual hardware behavior: HIGH is required to give power to the speaker outputs (amp stays off/muted at LOW, contrary to the earlier documented assumption).
@@ -92,7 +83,7 @@
 
 **Decision:**
 - Internal I2C (GPIO32/33): ES8388 codec only
-- External I2C (GPIO18/23): OLED, RTC, PCF8574, future sensors
+- External I2C (GPIO18/23): RTC, PCF8574, future sensors (the OLED has its own bus, see 2026-07-22)
 
 **Reason:**
 - Audio library manages internal bus; prevents coupling external hardware to audio subsystem
@@ -162,8 +153,8 @@
 - Multi-button combinations per folder
 
 **Impact:**
-- Only 6 button types available (3 direct GPIO + 3 PCF8574)
-- Type folders beyond 6 silently excluded from playback
+- Button capacity is `MAX_BUTTON_TYPES` = 23 (see 2026-07-23)
+- Type folders beyond that are silently excluded from playback
 
 ---
 

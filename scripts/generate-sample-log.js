@@ -6,7 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const outFile = process.argv[2] || path.join(__dirname, '..', 'sd-card-sample', 'logs', '2026-12-14.json');
+const outFile = process.argv[2] || path.join(__dirname, '..', 'docs', 'samples', '2026-12-14.json');
 let seed = Number(process.argv[3] || 1);
 
 function random() {
@@ -40,7 +40,7 @@ function endPlaying(end, atMs = clockMs) {
   if (!playing) return;
   const played = Math.min(playing.len, Math.round(atMs - playing.startMs));
   if (playing.egg) emit(12, { egg: playing.egg, played, end }, atMs);
-  else emit(3, { btn: playing.btn, clip: playing.clip, var: TYPES[playing.btn].clips[playing.clip] + '.wav', played, len: playing.len, end }, atMs);
+  else emit(3, { btn: playing.btn, clip: playing.clip, var: 'default/' + TYPES[playing.btn].clips[playing.clip] + '.wav', played, len: playing.len, end }, atMs);
   playing = null;
 }
 
@@ -76,7 +76,7 @@ function click(btn) {
   const clip = nextClip[btn];
   nextClip[btn] = (clip + 1) % TYPES[btn].clips.length;
   playing = { btn, clip, startMs: clockMs, len: 4000 + 1000 * ((btn + clip) % 5) };
-  emit(2, { btn, type: TYPES[btn].folder, clip, var: TYPES[btn].clips[clip] + '.wav', mode, len: playing.len });
+  emit(2, { btn, type: TYPES[btn].folder, clip, var: 'default/' + TYPES[btn].clips[clip] + '.wav', mode, len: playing.len });
 }
 
 function egg(id, at) {

@@ -39,6 +39,7 @@ struct ModeSelectionResult {
   uint8_t modeIndex = 0xFF;
   std::string modeName;
   int appliedPriority = -1;
+  bool prepend = false;  // The mode's clips go before the default clips
   std::string reason;  // Why this mode was selected (or not)
 };
 

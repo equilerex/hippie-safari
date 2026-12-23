@@ -1,5 +1,11 @@
 #include "RtcManagerImpl.h"
 #include <Arduino.h>
+#include <sys/time.h>
+
+static void setSystemClock(time_t epoch) {
+  timeval tv = {epoch, 0};
+  settimeofday(&tv, nullptr);
+}
 
 bool RtcManagerImpl::initialize(TwoWire* bus) {
   if (!bus) {
@@ -7,7 +13,8 @@ bool RtcManagerImpl::initialize(TwoWire* bus) {
     return false;
   }
 
-  if (!rtc.begin(bus)) {
+  chipFound = rtc.begin(bus);
+  if (!chipFound) {
     snprintf(lastError, sizeof(lastError), "DS3231 RTC not found at 0x68");
     available = false;
     if (logger) {
@@ -16,13 +23,11 @@ bool RtcManagerImpl::initialize(TwoWire* bus) {
     return false;  // Non-fatal; system continues without RTC
   }
 
-  // Cache current time for later const reads
-  lastCachedTime = rtc.now().unixtime();
-  available = true;
-
-  if (rtc.lostPower()) {
+  available = !rtc.lostPower();
+  if (available) {
+    setSystemClock(rtc.now().unixtime());
+  } else {
     snprintf(lastError, sizeof(lastError), "RTC lost power; time not set");
-    available = false;
     if (logger) {
       logger->logSDError(lastError);
     }
@@ -38,17 +43,15 @@ bool RtcManagerImpl::isAvailable() const {
 }
 
 time_t RtcManagerImpl::now() const {
-  if (!available) {
-    return 0;  // Fall back to epoch-era time (no mode windows will match)
-  }
-  // Return cached time from last successful read during initialize()
-  // (RTC_DS3231::now() is not const, so we cache on init)
-  return lastCachedTime;
+  // The system clock runs on from the RTC time set at boot. Without an RTC it
+  // may hold the build time, which must not open mode windows.
+  return available ? time(nullptr) : 0;
 }
 
 bool RtcManagerImpl::setTime(time_t epoch) {
+  if (!chipFound) return false;
   rtc.adjust(DateTime((uint32_t)epoch));
-  lastCachedTime = epoch;
+  setSystemClock(epoch);
   available = true;
   return true;
 }

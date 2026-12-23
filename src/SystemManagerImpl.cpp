@@ -229,9 +229,7 @@ bool SystemManagerImpl::initializeSubsystems() {
       Serial.print("[BOOT] Time synced to compile, written to RTC: ");
       Serial.println(ctime(&currentTime));
     } else {
-      // The logger stamps events with time(nullptr): set the system clock too
-      timeval tv = {currentTime, 0};
-      settimeofday(&tv, nullptr);
+      // RtcManagerImpl already set the system clock from the RTC
       Serial.print("[BOOT] RTC time: ");
       Serial.println(ctime(&currentTime));
     }

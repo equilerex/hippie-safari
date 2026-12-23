@@ -7,7 +7,7 @@
 #include "Config.h"
 
 // Telemetry: raw facts only. Sessions, skips and popularity are derived by the
-// dashboard (sd-card-sample/logs/index.html), see docs/telemetryAndAnalytics.md.
+// dashboard (sd-card-sample/logs/index.html), see docs/telemetry.md.
 class PlaybackLogger {
 public:
   virtual ~PlaybackLogger() = default;

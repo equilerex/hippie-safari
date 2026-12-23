@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="Hippy Safari: press a button, hear the documentary">
+<style>
+  .title { font: 800 84px Georgia, 'Times New Roman', serif; letter-spacing: 2px; fill: #fff3d6; }
+  .sub { font: 600 22px system-ui, -apple-system, 'Segoe UI', Arial, sans-serif; letter-spacing: 1px; fill: #ffe2ae; }
+  .blink { animation: blink 6s steps(1) infinite; }
+  @keyframes blink { 0%,100% { opacity: 1; } 48%,50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .blink { animation: none; } }
+</style>
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#3b1f4a"/>
+    <stop offset=".55" stop-color="#b8473f"/>
+    <stop offset="1" stop-color="#f2a541"/>
+  </linearGradient>
+  <clipPath id="card"><rect width="1200" height="300" rx="16"/></clipPath>
+</defs>
+<g clip-path="url(#card)">
+  <rect width="1200" height="300" fill="url(#sky)"/>
+  <circle cx="930" cy="205" r="92" fill="#ffd27a"/>
+  <path d="M0 238Q180 214 400 232T800 226T1200 236V300H0Z" fill="#54263a"/>
+  <!-- acacia -->
+  <g fill="#1d1020">
+    <path d="M1066 262q8-50 0-92l-34-30 6-4 32 26 4-34h7l2 36 34-30 5 5-36 34q-6 44 4 89Z"/>
+    <path d="M984 140q30-34 88-34t92 34q-20 12-52 6-40 10-74 0-34 6-54-6Z"/>
+  </g>
+  <!-- festival tents and flags -->
+  <g fill="#1d1020">
+    <path d="M770 262l58-74 58 74Z"/>
+    <path d="M826 188v-26h3v26Z"/>
+    <path d="M900 262l40-50 40 50Z"/>
+    <path d="M938 212v-22h3v22Z"/>
+  </g>
+  <path d="M829 163l24 7-24 7Z" fill="#7fd1ae"/>
+  <path d="M941 191l20 6-20 6Z" fill="#ff7f6b"/>
+  <path d="M0 262Q300 246 620 260T1200 256V300H0Z" fill="#1d1020"/>
+  <!-- eyes in the grass -->
+  <g class="blink" fill="#ffd27a">
+    <circle cx="690" cy="279" r="4"/><circle cx="704" cy="279" r="4"/>
+    <circle cx="1010" cy="283" r="3.5"/><circle cx="1022" cy="283" r="3.5"/>
+  </g>
+  <text class="title" x="64" y="130">Hippy Safari</text>
+  <text class="sub" x="68" y="176">Press a button. Hear the documentary.</text>
+  <text class="sub" x="68" y="206">The wildlife is walking past with a coffee.</text>
+</g>
+</svg>
