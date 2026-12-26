@@ -1,0 +1,3499 @@
+{
+ "version": 1,
+ "settings": {
+  "bitrate": 32
+ },
+ "clips": [
+  {
+   "path": "/audio/easter-egg/ALL_BUTTONS_HELD/All Buttons Held.wav",
+   "url": "generated/audio/1e4708da7cafb813-32.mp3",
+   "durationMs": 24674,
+   "sourceHash": "1e4708da7cafb813c87a74a81848af7a5d608a4b54b939fd2d90f232da48c639",
+   "sourceSize": 1088256,
+   "sourceMtimeMs": 1783242740000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/ALL_BUTTONS_HELD/Sensor Maintenance.wav",
+   "url": "generated/audio/a73757fd9f055ef6-32.mp3",
+   "durationMs": 16720,
+   "sourceHash": "a73757fd9f055ef6ce65cd7826b0485e94f1e89f393819d49ebf4bbeedc86f45",
+   "sourceSize": 737396,
+   "sourceMtimeMs": 1798314929525,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/ALL_BUTTONS_HELD/The Communal Commitment.wav",
+   "url": "generated/audio/9e6ca32c4b7aa0fb-32.mp3",
+   "durationMs": 27280,
+   "sourceHash": "9e6ca32c4b7aa0fb3064b5f837d50bbcc8ff7b4cdeb7ec437a2a2184bd4623b1",
+   "sourceSize": 1203092,
+   "sourceMtimeMs": 1798306723311,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/ALL_BUTTONS_HELD/The Impossible Alibi.wav",
+   "url": "generated/audio/ce5b5a84aaae9e95-32.mp3",
+   "durationMs": 43120,
+   "sourceHash": "ce5b5a84aaae9e951ee290d1b0468383ed48875957b36764ad9d6fc0cf342d67",
+   "sourceSize": 1901636,
+   "sourceMtimeMs": 1798313847731,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/ASCENDING_SWEEP/A Thorough Lover.wav",
+   "url": "generated/audio/5edc61a1d2d29496-32.mp3",
+   "durationMs": 49520,
+   "sourceHash": "5edc61a1d2d29496a3c2dcfd40f51729561047e8cab52b95e4296aeb9d869a22",
+   "sourceSize": 2183876,
+   "sourceMtimeMs": 1798313498819,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/ASCENDING_SWEEP/Ascending Sweep.wav",
+   "url": "generated/audio/29df8a52f687d80d-32.mp3",
+   "durationMs": 18666,
+   "sourceHash": "29df8a52f687d80d1609409acc65b4d410c3ef3de1001b5aa73b339ebcb71110",
+   "sourceSize": 823296,
+   "sourceMtimeMs": 1783242908000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/ASCENDING_SWEEP/The Completionist.wav",
+   "url": "generated/audio/a7bd3d78925db3aa-32.mp3",
+   "durationMs": 26800,
+   "sourceHash": "a7bd3d78925db3aad82ac9bcccdde1f9776aad4f3e02adfe00720de2acf73bdd",
+   "sourceSize": 1181924,
+   "sourceMtimeMs": 1798306723206,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/CHAOS_BURST/Chaos Burst.wav",
+   "url": "generated/audio/378e250be98527f1-32.mp3",
+   "durationMs": 22584,
+   "sourceHash": "378e250be98527f16e4cd087142e1be85ba14a20c6126a079a23c48ab617d9a0",
+   "sourceSize": 996096,
+   "sourceMtimeMs": 1783242892000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/CHAOS_BURST/The Feeding Frenzy.wav",
+   "url": "generated/audio/f2c9b5757bea8662-32.mp3",
+   "durationMs": 32560,
+   "sourceHash": "f2c9b5757bea8662d80b90d7890758e4175b777a7374f17d48a43541c113c50a",
+   "sourceSize": 1435940,
+   "sourceMtimeMs": 1798306723325,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/CHAOS_BURST/The First Encounter.wav",
+   "url": "generated/audio/76df69854bd02770-32.mp3",
+   "durationMs": 62960,
+   "sourceHash": "76df69854bd027703422a4cc7fe43dcabe0ff48ab7b87503381c57eb1384af6c",
+   "sourceSize": 2776580,
+   "sourceMtimeMs": 1798313847757,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/FAST_CLICK_PAIR/1 fast .wav",
+   "url": "generated/audio/1d6985a21f422525-32.mp3",
+   "durationMs": 3175,
+   "sourceHash": "1d6985a21f422525ab47376e09525e881586b2be9a0d5a4ef5a98b18525d9d7e",
+   "sourceSize": 140120,
+   "sourceMtimeMs": 1783280032000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/FAST_CLICK_PAIR/The Control Group.wav",
+   "url": "generated/audio/b81a926084bfe2af-32.mp3",
+   "durationMs": 23760,
+   "sourceHash": "b81a926084bfe2afe6bcae549f3dea46cd386509c76897965d4ce5d277c49383",
+   "sourceSize": 1047860,
+   "sourceMtimeMs": 1798314929514,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/FAST_CLICK_PAIR/The Simultaneous Approach.wav",
+   "url": "generated/audio/61a60872daae81ce-32.mp3",
+   "durationMs": 22720,
+   "sourceHash": "61a60872daae81ce844489cab133fb2db47efe9232c71a39436365187445fa14",
+   "sourceSize": 1001996,
+   "sourceMtimeMs": 1798306723263,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/FAST_CLICK_PAIR/The Unexpected Third.wav",
+   "url": "generated/audio/f4d8b2f5ef2f922c-32.mp3",
+   "durationMs": 46080,
+   "sourceHash": "f4d8b2f5ef2f922c5264f7cbde9182d3f6b660aadf996d48e9a2596dbc8450e7",
+   "sourceSize": 2032172,
+   "sourceMtimeMs": 1798304618747,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/FAST_CLICK_PAIR/fasr3.wav",
+   "url": "generated/audio/0f916b218667b5c1-32.mp3",
+   "durationMs": 4298,
+   "sourceHash": "0f916b218667b5c1c83f9a7273cc5f06eb94b0f5859e60bd295219d88e7931e3",
+   "sourceSize": 189656,
+   "sourceMtimeMs": 1783280104000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/HAMMER_SINGLE/Hammer Single.wav",
+   "url": "generated/audio/57babdb5bd8f6751-32.mp3",
+   "durationMs": 21304,
+   "sourceHash": "57babdb5bd8f6751c017ebfafd4b3a8b47ee0c6c3ca196c31c516fdadefb3fca",
+   "sourceSize": 939648,
+   "sourceMtimeMs": 1783242818000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/HAMMER_SINGLE/The Jackhammer.wav",
+   "url": "generated/audio/4875aae0ba20730a-32.mp3",
+   "durationMs": 46560,
+   "sourceHash": "4875aae0ba20730a2bada1122d6686336781d8db12862d9e376be6c6de2e538b",
+   "sourceSize": 2053340,
+   "sourceMtimeMs": 1798313847638,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/HAMMER_SINGLE/The Other Button.wav",
+   "url": "generated/audio/7ef6ad41635ed947-32.mp3",
+   "durationMs": 21020,
+   "sourceHash": "7ef6ad41635ed947e94aaa33415d7a8c647c4ef650fa95dae46fba746c8bacd7",
+   "sourceSize": 927026,
+   "sourceMtimeMs": 1798314727720,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/HAMMER_SINGLE/The Territorial Challenge.wav",
+   "url": "generated/audio/6408f82e0fbb1b78-32.mp3",
+   "durationMs": 31600,
+   "sourceHash": "6408f82e0fbb1b78c81ea36ae81686c2042e069ed8cfe32a0a0008f2b348cf46",
+   "sourceSize": 1393604,
+   "sourceMtimeMs": 1798306723236,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/LONG_HOLD_SUSTAINED/Long Hold Sustained.wav",
+   "url": "generated/audio/e0e44b9f6d36ae45-32.mp3",
+   "durationMs": 26581,
+   "sourceHash": "e0e44b9f6d36ae4539890aa8640f86fde5e7fb80ac8b50a773bf229be6114adf",
+   "sourceSize": 1172352,
+   "sourceMtimeMs": 1783242942000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/LONG_HOLD_SUSTAINED/The Attachment Workshop.wav",
+   "url": "generated/audio/0c5340438a38988b-32.mp3",
+   "durationMs": 25700,
+   "sourceHash": "0c5340438a38988b322be237ae5c5d8d1a8bc6f33c43a9c1082a0acd87fbea56",
+   "sourceSize": 1133414,
+   "sourceMtimeMs": 1798306723275,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/LONG_HOLD_SUSTAINED/The Workshop Begins.wav",
+   "url": "generated/audio/a894178c49a65c21-32.mp3",
+   "durationMs": 39520,
+   "sourceHash": "a894178c49a65c218b2f2e5c597b516086c8005fcf2e4087eb8abea52b391f54",
+   "sourceSize": 1742876,
+   "sourceMtimeMs": 1798313847688,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/MULTI_CLICK/2 Multi-Click - Copy.wav",
+   "url": "generated/audio/19b7867f3aa00924-32.mp3",
+   "durationMs": 28918,
+   "sourceHash": "19b7867f3aa00924a11fbf96e5452f40cad4373625ca32e73ae145a939ebcc8c",
+   "sourceSize": 925440,
+   "sourceMtimeMs": 1783242194000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/MULTI_CLICK/3 Multi-Click - Copy (1).wav",
+   "url": "generated/audio/19b7867f3aa00924-32.mp3",
+   "durationMs": 28918,
+   "sourceHash": "19b7867f3aa00924a11fbf96e5452f40cad4373625ca32e73ae145a939ebcc8c",
+   "sourceSize": 925440,
+   "sourceMtimeMs": 1783242194000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/MULTI_CLICK/4 Multi-Click.wav",
+   "url": "generated/audio/19b7867f3aa00924-32.mp3",
+   "durationMs": 28918,
+   "sourceHash": "19b7867f3aa00924a11fbf96e5452f40cad4373625ca32e73ae145a939ebcc8c",
+   "sourceSize": 925440,
+   "sourceMtimeMs": 1783242194000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/MULTI_CLICK/The Attention Span.wav",
+   "url": "generated/audio/23cd39605d779c30-32.mp3",
+   "durationMs": 30320,
+   "sourceHash": "23cd39605d779c3082337b7840d0e1120445680a420bfd03ee1baee66331734f",
+   "sourceSize": 1337156,
+   "sourceMtimeMs": 1798306723342,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/MULTI_CLICK/The Workshop Programme.wav",
+   "url": "generated/audio/0ea1c16715e85dcc-32.mp3",
+   "durationMs": 54320,
+   "sourceHash": "0ea1c16715e85dccb1a869794ac844e8d70c3b839c85592fd848586d533acc42",
+   "sourceSize": 2395556,
+   "sourceMtimeMs": 1798304618776,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/MULTI_HOLD/Duet.wav",
+   "url": "generated/audio/d72ebc22e4ab8cfe-32.mp3",
+   "durationMs": 20689,
+   "sourceHash": "d72ebc22e4ab8cfe5fe109e720664764deea376ccb8f7a9faab294706307c1eb",
+   "sourceSize": 662126,
+   "sourceMtimeMs": 1783242182000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/MULTI_HOLD/The Independent Hand.wav",
+   "url": "generated/audio/9301cbc566a1ff82-32.mp3",
+   "durationMs": 52720,
+   "sourceHash": "9301cbc566a1ff82dd2b1bc99a3cef41caf8de060c2a238c3399629a6e1995a5",
+   "sourceSize": 2324996,
+   "sourceMtimeMs": 1798313847711,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/MULTI_HOLD/The Polyamorous Grip.wav",
+   "url": "generated/audio/d9990e9d47dc3f54-32.mp3",
+   "durationMs": 27760,
+   "sourceHash": "d9990e9d47dc3f54e74310ba37e8e80eb8411d247db64a33d0b2d37b205f4f66",
+   "sourceSize": 1224260,
+   "sourceMtimeMs": 1798306723295,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/1Secret Button.wav",
+   "url": "generated/audio/fb41c6a750509d3b-32.mp3",
+   "durationMs": 20990,
+   "sourceHash": "fb41c6a750509d3b3571b232ce44ed3e6d5857e5ac4ea67de44354bd337490b1",
+   "sourceSize": 925824,
+   "sourceMtimeMs": 1783242880000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/2kink aftermatjh.wav",
+   "url": "generated/audio/717dac4151825e4a-32.mp3",
+   "durationMs": 61884,
+   "sourceHash": "717dac4151825e4a51e969bbbbaf7d3363c55c824c9e7a12aabf9df87d022f11",
+   "sourceSize": 2729166,
+   "sourceMtimeMs": 1783232910000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/A Private Matter_nye.wav",
+   "url": "generated/audio/cf29d449390d8f09-32.mp3",
+   "durationMs": 18720,
+   "sourceHash": "cf29d449390d8f098b68ed3f2372494eff55d493140b0cd317c59ef13337b1bf",
+   "sourceSize": 825596,
+   "sourceMtimeMs": 1798314727679,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/A Question of Perspective (Revised).wav",
+   "url": "generated/audio/a979b5330ad10f49-32.mp3",
+   "durationMs": 54960,
+   "sourceHash": "a979b5330ad10f49ef9310bb44a8f5cea1156145af1e9ac1f30aaa11f0884893",
+   "sourceSize": 2423780,
+   "sourceMtimeMs": 1798313498684,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/A Successful Intervention.wav",
+   "url": "generated/audio/e33139ad0a20b091-32.mp3",
+   "durationMs": 19500,
+   "sourceHash": "e33139ad0a20b091684c1025dbb296cc4bbc64af1933340db2a7df7eac4516f6",
+   "sourceSize": 859994,
+   "sourceMtimeMs": 1798306733212,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/A Successful Intervention_nye.wav",
+   "url": "generated/audio/745689db40426b0a-32.mp3",
+   "durationMs": 20980,
+   "sourceHash": "745689db40426b0a5ca71cf370512d0dd226153df26c084de44bc3021d5da5db",
+   "sourceSize": 925262,
+   "sourceMtimeMs": 1798314727693,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/An Important Announcement.wav",
+   "url": "generated/audio/e739b46b46043f58-32.mp3",
+   "durationMs": 24720,
+   "sourceHash": "e739b46b46043f581aab04487db95f81c050e5f69884b4fbe21b6e349ee0eb22",
+   "sourceSize": 1090196,
+   "sourceMtimeMs": 1798306733014,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/Ask and Ye Shall Receive.wav",
+   "url": "generated/audio/9c054a9fc28f1ac9-32.mp3",
+   "durationMs": 30480,
+   "sourceHash": "9c054a9fc28f1ac9c57979061ddb3cadb2206c05cf199f25cccf613da568fcce",
+   "sourceSize": 1344212,
+   "sourceMtimeMs": 1798306717984,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/Burn Momma.wav",
+   "url": "generated/audio/dc8d584b8b8e9247-32.mp3",
+   "durationMs": 30960,
+   "sourceHash": "dc8d584b8b8e92474d732d578d1703b0a39e7e70b3a8f77250beda7a6b5111c3",
+   "sourceSize": 1365380,
+   "sourceMtimeMs": 1798306723431,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/Keta kartographer.wav",
+   "url": "generated/audio/9f584154fb189857-32.mp3",
+   "durationMs": 48353,
+   "sourceHash": "9f584154fb189857bc71863cee616d7e37ee89994ee7aa4bed8a6aa4c2368b72",
+   "sourceSize": 2132430,
+   "sourceMtimeMs": 1783232940000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/Laura's Impossible Fantasy.wav",
+   "url": "generated/audio/befba420b7038df0-32.mp3",
+   "durationMs": 31920,
+   "sourceHash": "befba420b7038df00922fb90d5d44b8b8000ade7c7a4e5325c47c8f2ba3ee981",
+   "sourceSize": 1407716,
+   "sourceMtimeMs": 1798314929628,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/Luciano's Inventory.wav",
+   "url": "generated/audio/3cd8429c5f8717a8-32.mp3",
+   "durationMs": 35360,
+   "sourceHash": "3cd8429c5f8717a840402d6c2dbde21eae70f8ea9a506b31792cccbad8ac03a7",
+   "sourceSize": 1559420,
+   "sourceMtimeMs": 1798314929612,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/Mutual Observation.wav",
+   "url": "generated/audio/7a1b039eceb58653-32.mp3",
+   "durationMs": 20980,
+   "sourceHash": "7a1b039eceb5865362ee2561d448a0c10eb64c58ed8dd17072e00bb7a2ae718c",
+   "sourceSize": 925262,
+   "sourceMtimeMs": 1798306723133,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/Participatory Culture.wav",
+   "url": "generated/audio/cc48f54c1036d3f5-32.mp3",
+   "durationMs": 26800,
+   "sourceHash": "cc48f54c1036d3f531cd083ed77def0bf500f735ec62ba5814ca14f38510a5de",
+   "sourceSize": 1181924,
+   "sourceMtimeMs": 1798314929556,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/Radical Inclusion.wav",
+   "url": "generated/audio/1c33fc0ef6210411-32.mp3",
+   "durationMs": 36960,
+   "sourceHash": "1c33fc0ef621041142515b24491cae4a6a1d860fc25f429a837df807ee40e4b2",
+   "sourceSize": 1629980,
+   "sourceMtimeMs": 1798306733181,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Ambush.wav",
+   "url": "generated/audio/7a02858954cb6dfc-32.mp3",
+   "durationMs": 31200,
+   "sourceHash": "7a02858954cb6dfc7cdb6e965743c23dbd1a0463861bbe0d42807441cdab5be3",
+   "sourceSize": 1375964,
+   "sourceMtimeMs": 1798306723117,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Announcement.wav",
+   "url": "generated/audio/d327ea46a0f98392-32.mp3",
+   "durationMs": 47920,
+   "sourceHash": "d327ea46a0f9839200516ca26a6080a2192b491741dee101cc2329953e3ee4aa",
+   "sourceSize": 2113316,
+   "sourceMtimeMs": 1798314727665,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Appreciation Button.wav",
+   "url": "generated/audio/a8227e689c1998c2-32.mp3",
+   "durationMs": 29520,
+   "sourceHash": "a8227e689c1998c28e10c3f7c5981deea02bb84a1b14009b3ae8b6ac448b1389",
+   "sourceSize": 1301876,
+   "sourceMtimeMs": 1798314562869,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Archaeological Record.wav",
+   "url": "generated/audio/60e0403394515d8a-32.mp3",
+   "durationMs": 55000,
+   "sourceHash": "60e0403394515d8a196276967af16fd88925fbcac6acc5bdb43cd5a24546eefa",
+   "sourceSize": 2425544,
+   "sourceMtimeMs": 1798304618723,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Art Installation.wav",
+   "url": "generated/audio/391a349755209c75-32.mp3",
+   "durationMs": 38480,
+   "sourceHash": "391a349755209c754cee2d3af61b00059457a39b971cfe54ea5d3ece6626013c",
+   "sourceSize": 1697046,
+   "sourceMtimeMs": 1798293791916,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Button Technique.wav",
+   "url": "generated/audio/e38f454885107fba-32.mp3",
+   "durationMs": 28080,
+   "sourceHash": "e38f454885107fba7485c8a00d675c7b99e9ececcfd494e4ef018ad1b9807f51",
+   "sourceSize": 1238372,
+   "sourceMtimeMs": 1798314562852,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Cake Incident.wav",
+   "url": "generated/audio/61081d43b00fdc39-32.mp3",
+   "durationMs": 86480,
+   "sourceHash": "61081d43b00fdc390e4df1743e44bf6b00bec48323477dafe721c0ee387e8b58",
+   "sourceSize": 3813812,
+   "sourceMtimeMs": 1798306733075,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Communal Mattress.wav",
+   "url": "generated/audio/e6c240f90cf9566a-32.mp3",
+   "durationMs": 35680,
+   "sourceHash": "e6c240f90cf9566a0398bde4072b86c7e28b6741d772970cd2ae802ebac1df60",
+   "sourceSize": 1573532,
+   "sourceMtimeMs": 1798306733140,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Community Feedback Form.wav",
+   "url": "generated/audio/123bfdd0d3f37a63-32.mp3",
+   "durationMs": 36560,
+   "sourceHash": "123bfdd0d3f37a63a64cbf707f912cfdf02f4c63255a1c8b3d0b2aeb3480762b",
+   "sourceSize": 1612340,
+   "sourceMtimeMs": 1798314727508,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Consent Experiment.wav",
+   "url": "generated/audio/558565605e24b580-32.mp3",
+   "durationMs": 26560,
+   "sourceHash": "558565605e24b5801adfb6f11f47a8868e93786e7d04925b70fb84af47566159",
+   "sourceSize": 1171340,
+   "sourceMtimeMs": 1798306733031,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Duck Incident.wav",
+   "url": "generated/audio/d3de7a57d73fbac1-32.mp3",
+   "durationMs": 29600,
+   "sourceHash": "d3de7a57d73fbac1b04d63e39766898716882ab3627fe0a73e14468a10405223",
+   "sourceSize": 1305404,
+   "sourceMtimeMs": 1798314562801,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Elusive Kitchen Volunteer.wav",
+   "url": "generated/audio/a349df8577ff32d7-32.mp3",
+   "durationMs": 27440,
+   "sourceHash": "a349df8577ff32d7e7bb801d25ee6d061b496dd31e5ca2ba31f61203f3516572",
+   "sourceSize": 1210148,
+   "sourceMtimeMs": 1798306723378,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Exploratory Digit.wav",
+   "url": "generated/audio/a60b1d1106928fa0-32.mp3",
+   "durationMs": 38480,
+   "sourceHash": "a60b1d1106928fa01d158fbf24ea402440e5f21c2b9551e93bbffbe46e3986ae",
+   "sourceSize": 1697012,
+   "sourceMtimeMs": 1798313498729,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Gift.wav",
+   "url": "generated/audio/91be4c49697a71b4-32.mp3",
+   "durationMs": 24240,
+   "sourceHash": "91be4c49697a71b4a3cb124e21b0229114ac10186ceb1de21deaffcceaf25ff9",
+   "sourceSize": 1069028,
+   "sourceMtimeMs": 1798306732998,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Great Discovery.wav",
+   "url": "generated/audio/62f5f0951b1ee62d-32.mp3",
+   "durationMs": 35360,
+   "sourceHash": "62f5f0951b1ee62d08e7b2957b88d569a958849b1119483285496488aa24a9ef",
+   "sourceSize": 1559454,
+   "sourceMtimeMs": 1798293791823,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Great Northern Migration.wav",
+   "url": "generated/audio/88d7d770027823a5-32.mp3",
+   "durationMs": 33600,
+   "sourceHash": "88d7d770027823a5f896a4ad76fbcbf86bcbcce567794ffe31c73499634564e9",
+   "sourceSize": 1481804,
+   "sourceMtimeMs": 1798306723413,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Human Centipede of Emotional Responsibility.wav",
+   "url": "generated/audio/114ed3f0810bc728-32.mp3",
+   "durationMs": 32420,
+   "sourceHash": "114ed3f0810bc7287f37b43abff48baa944f08188bd07822d92a7a5322d76b92",
+   "sourceSize": 1429766,
+   "sourceMtimeMs": 1798306733095,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Hurdy-Gurdy.wav",
+   "url": "generated/audio/933d86045758cf66-32.mp3",
+   "durationMs": 32720,
+   "sourceHash": "933d86045758cf664700d7be7bd8d7816eac61ba5911fc35f49fa7e5caacb65f",
+   "sourceSize": 1442996,
+   "sourceMtimeMs": 1798306723394,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Joy of Missing Out.wav",
+   "url": "generated/audio/1259fc5ed22a44e2-32.mp3",
+   "durationMs": 32160,
+   "sourceHash": "1259fc5ed22a44e2fc3be6fc6aa6ad829fc627b5c9b4762bb38f909d17982830",
+   "sourceSize": 1418300,
+   "sourceMtimeMs": 1798314562820,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Kitchen Incident.wav",
+   "url": "generated/audio/7ffca788e5ed6a0a-32.mp3",
+   "durationMs": 29200,
+   "sourceHash": "7ffca788e5ed6a0aebfb06c5a3517a08328b261d6f8260ef88c6ae8a46993a98",
+   "sourceSize": 1287764,
+   "sourceMtimeMs": 1798314929539,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Midnight Kiss (GLaDOS).wav",
+   "url": "generated/audio/f087847e45ec7c02-32.mp3",
+   "durationMs": 46480,
+   "sourceHash": "f087847e45ec7c02e3a55f25666744e005ec17a1ae5ef28c2f7d4f1797d75384",
+   "sourceSize": 2049812,
+   "sourceMtimeMs": 1798306733163,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Missing Mug.wav",
+   "url": "generated/audio/7ad6cfaf15d72a83-32.mp3",
+   "durationMs": 39280,
+   "sourceHash": "7ad6cfaf15d72a835ebdcde1e8fbb211ca3ada1fcc5d195193e1d5dc500ca208",
+   "sourceSize": 1732326,
+   "sourceMtimeMs": 1798293791748,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Observation Deck.wav",
+   "url": "generated/audio/71528f497020652e-32.mp3",
+   "durationMs": 55020,
+   "sourceHash": "71528f497020652ee04256a07759554e65b311c21da429fc83ac08b8457c99c1",
+   "sourceSize": 2426426,
+   "sourceMtimeMs": 1798306108780,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Observation Station.wav",
+   "url": "generated/audio/bddf86da5ba649f4-32.mp3",
+   "durationMs": 39840,
+   "sourceHash": "bddf86da5ba649f47c90f66ee59c50456d0ddd7574397ff35646b2cec50bc2f0",
+   "sourceSize": 1756988,
+   "sourceMtimeMs": 1798306733201,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Observation Study.wav",
+   "url": "generated/audio/d0e19ba02516c9f4-32.mp3",
+   "durationMs": 28480,
+   "sourceHash": "d0e19ba02516c9f4de620612d08fc2bbf1c8d98824cb023b85f76a469f6a9518",
+   "sourceSize": 1256012,
+   "sourceMtimeMs": 1798306732967,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Observation of the Observer.wav",
+   "url": "generated/audio/bd16d83e1d3983a0-32.mp3",
+   "durationMs": 82800,
+   "sourceHash": "bd16d83e1d3983a02e1eb2f6693bebbe9b41edb643bc7893255e8a1d39117926",
+   "sourceSize": 3651558,
+   "sourceMtimeMs": 1798293790848,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Observer Effect.wav",
+   "url": "generated/audio/a35c827c1a2b94fe-32.mp3",
+   "durationMs": 55680,
+   "sourceHash": "a35c827c1a2b94fe7cca83db3f90a5be9aa0f20dfc23473dbe81f66db75a4168",
+   "sourceSize": 2455532,
+   "sourceMtimeMs": 1798313498659,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Orange.wav",
+   "url": "generated/audio/d17200360e43b6c7-32.mp3",
+   "durationMs": 44080,
+   "sourceHash": "d17200360e43b6c744d927d616246acc980dc9d8efab0335b9cd3c3620f9b661",
+   "sourceSize": 1943972,
+   "sourceMtimeMs": 1798314727637,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Other Side of the Prayer.wav",
+   "url": "generated/audio/192ab0e46925a372-32.mp3",
+   "durationMs": 30480,
+   "sourceHash": "192ab0e46925a372b679bd556b0f718a93ae6d385a232c219797b51f3c9a1020",
+   "sourceSize": 1344212,
+   "sourceMtimeMs": 1798306718002,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Pleasure of Discovery.wav",
+   "url": "generated/audio/5b04a74d644e6390-32.mp3",
+   "durationMs": 26800,
+   "sourceHash": "5b04a74d644e6390913988787380dff6aead83e1ad5d46cd3e01cd495eb03e31",
+   "sourceSize": 1181924,
+   "sourceMtimeMs": 1798306723192,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Queer Seahorse.wav",
+   "url": "generated/audio/21de693503dc87b7-32.mp3",
+   "durationMs": 32000,
+   "sourceHash": "21de693503dc87b7c42fde40251380742e39041f39d698975623f83d79ad6f29",
+   "sourceSize": 1411244,
+   "sourceMtimeMs": 1798314929594,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Sacred Temple.wav",
+   "url": "generated/audio/bbdad4b17500484c-32.mp3",
+   "durationMs": 44240,
+   "sourceHash": "bbdad4b17500484cc7029ac7f41c9b66efdf103db692a73f81d844e2e3cfea4e",
+   "sourceSize": 1951028,
+   "sourceMtimeMs": 1798306733119,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Sauna.wav",
+   "url": "generated/audio/8a889c6c122f90f3-32.mp3",
+   "durationMs": 37760,
+   "sourceHash": "8a889c6c122f90f3c7e03675e4b6dc911e8f3cd3f55f9836f192557d004616b0",
+   "sourceSize": 1665260,
+   "sourceMtimeMs": 1798306732986,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Shift Tetris Master.wav",
+   "url": "generated/audio/8596b4846e410e06-32.mp3",
+   "durationMs": 31120,
+   "sourceHash": "8596b4846e410e0657e417d4e2213d6b9cb0d9c20ba5a558d769757b880fcfee",
+   "sourceSize": 1372436,
+   "sourceMtimeMs": 1798306723449,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Sound System Procurement Experiment.wav",
+   "url": "generated/audio/cff25e10b765d388-32.mp3",
+   "durationMs": 31200,
+   "sourceHash": "cff25e10b765d3880a22ff9a50b031e82a824ea74cd58fa1e27f6dd9260f638d",
+   "sourceSize": 1375964,
+   "sourceMtimeMs": 1798314929576,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Third Person.wav",
+   "url": "generated/audio/ca5c0817c14831b3-32.mp3",
+   "durationMs": 24480,
+   "sourceHash": "ca5c0817c14831b37f5d8a8cf090ca7a783d10503113065f75dbc52c86b9e010",
+   "sourceSize": 1079612,
+   "sourceMtimeMs": 1798314562836,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Troll - A Delicate Intervention.wav",
+   "url": "generated/audio/2c6a759f3ebf1dfa-32.mp3",
+   "durationMs": 53120,
+   "sourceHash": "2c6a759f3ebf1dfa346d25360aa1bb4c43ba6ef08b6f3ea6f820680cb5fd4653",
+   "sourceSize": 2342670,
+   "sourceMtimeMs": 1798293791644,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Very Important Button.wav",
+   "url": "generated/audio/7f4b045559b149db-32.mp3",
+   "durationMs": 37920,
+   "sourceHash": "7f4b045559b149db3f3897892850b968bf3ef38f868ae07e98ec9fe56791940e",
+   "sourceSize": 1672316,
+   "sourceMtimeMs": 1798314727532,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Voyeur.wav",
+   "url": "generated/audio/3b7fb02c34588f17-32.mp3",
+   "durationMs": 52960,
+   "sourceHash": "3b7fb02c34588f17823cd9ac83ccd859332ce3f36b93b81414ebf413b678ba04",
+   "sourceSize": 2335580,
+   "sourceMtimeMs": 1798313498635,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/The Wild Dane.wav",
+   "url": "generated/audio/7adfd9922a5ff61d-32.mp3",
+   "durationMs": 52880,
+   "sourceHash": "7adfd9922a5ff61d8bc65143d9706389228184c4a14d05b8bc731b6130b71855",
+   "sourceSize": 2332052,
+   "sourceMtimeMs": 1798306723365,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/bureaucracy.wav",
+   "url": "generated/audio/d1696183827afcb0-32.mp3",
+   "durationMs": 44748,
+   "sourceHash": "d1696183827afcb0c12b7976392925f38fc304c381cf688b2655d2cdafa181a7",
+   "sourceSize": 1973454,
+   "sourceMtimeMs": 1783232918000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/emotional support.wav",
+   "url": "generated/audio/47a6ee1f9a10dcdc-32.mp3",
+   "durationMs": 41639,
+   "sourceHash": "47a6ee1f9a10dcdcf6808f1b3ac3489e472d55fdc250713df47921bc23ae9477",
+   "sourceSize": 1836366,
+   "sourceMtimeMs": 1783232928000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/hippie intro.wav",
+   "url": "generated/audio/763c99590508ce2d-32.mp3",
+   "durationMs": 85430,
+   "sourceHash": "763c99590508ce2dd839b0f3b9179b6bbfb0d464209b5d54ebb4bc023ae3602a",
+   "sourceSize": 3767508,
+   "sourceMtimeMs": 1783224028000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/midnight nomad.wav",
+   "url": "generated/audio/7e8444478fd5a9a7-32.mp3",
+   "durationMs": 45871,
+   "sourceHash": "7e8444478fd5a9a7244585b4a62af24e4818b4b828232f67a6e0817fbfb2584d",
+   "sourceSize": 2022990,
+   "sourceMtimeMs": 1783232908000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/photograph.wav",
+   "url": "generated/audio/7ada08f1c5872457-32.mp3",
+   "durationMs": 40202,
+   "sourceHash": "7ada08f1c5872457d227d9fad0e9614218d2b4c17603c4b2c179d64d747b7da1",
+   "sourceSize": 1773006,
+   "sourceMtimeMs": 1783232916000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/radical self reliance.wav",
+   "url": "generated/audio/b1da1215f499c980-32.mp3",
+   "durationMs": 32444,
+   "sourceHash": "b1da1215f499c980a6ce05b41edec9a33dcc87181ad1c48980571aea11f87dcb",
+   "sourceSize": 1430862,
+   "sourceMtimeMs": 1783232942000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/regional burner.wav",
+   "url": "generated/audio/9c78f50ecd45b614-32.mp3",
+   "durationMs": 42371,
+   "sourceHash": "9c78f50ecd45b614530066a2c09c8b96e60f9e22cd4d88bec3446531874b3bcb",
+   "sourceSize": 1868622,
+   "sourceMtimeMs": 1783232944000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/ritual necromancer.wav",
+   "url": "generated/audio/ad2597e377f7612f-32.mp3",
+   "durationMs": 60839,
+   "sourceHash": "ad2597e377f7612fd051a1303ff01a8712a0e61841dd3a8466f2c2af273212e0",
+   "sourceSize": 2683086,
+   "sourceMtimeMs": 1783232928000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/rookie.wav",
+   "url": "generated/audio/01bd110f71f23f45-32.mp3",
+   "durationMs": 53786,
+   "sourceHash": "01bd110f71f23f4524f85b7cc4c9740588c294da4f3922dc5501e6afe9066678",
+   "sourceSize": 2372046,
+   "sourceMtimeMs": 1783232908000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/sauna goblin.wav",
+   "url": "generated/audio/38ec34ed2d358165-32.mp3",
+   "durationMs": 44356,
+   "sourceHash": "38ec34ed2d358165f12a417ff91eed8d18f1bd3e0b000837985d01a91f244135",
+   "sourceSize": 1956174,
+   "sourceMtimeMs": 1783232920000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SOS_MORSE/Emergency Contact.wav",
+   "url": "generated/audio/0ac3612e78f499ea-32.mp3",
+   "durationMs": 17440,
+   "sourceHash": "0ac3612e78f499eaaedfa93ac14f67c4739a76bf644b8d145c9df1242bbdb463",
+   "sourceSize": 769148,
+   "sourceMtimeMs": 1798314727705,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SOS_MORSE/SOS Morse.wav",
+   "url": "generated/audio/111930dc696edd1d-32.mp3",
+   "durationMs": 24595,
+   "sourceHash": "111930dc696edd1dcfab3b46cd9eb9370ba729ebf301f3865739a0c905a914a3",
+   "sourceSize": 1084800,
+   "sourceMtimeMs": 1783242854000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SOS_MORSE/The Distress Signal.wav",
+   "url": "generated/audio/1741e828943cd01b-32.mp3",
+   "durationMs": 25280,
+   "sourceHash": "1741e828943cd01bc8b55bbf1f39193faaa5ecf6e216869740797234be4665c3",
+   "sourceSize": 1114892,
+   "sourceMtimeMs": 1798306723220,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SOS_MORSE/The International Distress Signal.wav",
+   "url": "generated/audio/71e550aec5285293-32.mp3",
+   "durationMs": 40960,
+   "sourceHash": "71e550aec5285293fffcfa6a79d3d0bd5d249a067d43bfb6f5e1f55867bdec7f",
+   "sourceSize": 1806380,
+   "sourceMtimeMs": 1798313498839,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/TEAM_EFFORT/A Shared Climax.wav",
+   "url": "generated/audio/0ebfda66b112a519-32.mp3",
+   "durationMs": 57440,
+   "sourceHash": "0ebfda66b112a519e5fc72200f033ee02a6410d6b18358698ab99fcfb521ba31",
+   "sourceSize": 2533148,
+   "sourceMtimeMs": 1798313847668,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/TEAM_EFFORT/Team Effort.wav",
+   "url": "generated/audio/8b8bdefd19db75ec-32.mp3",
+   "durationMs": 25144,
+   "sourceHash": "8b8bdefd19db75ec9a41309ae5dcd3724fb888d363e240d9a3765f6d262f9825",
+   "sourceSize": 1108992,
+   "sourceMtimeMs": 1783242836000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/TEAM_EFFORT/The Cooperative Hunt.wav",
+   "url": "generated/audio/9236879fb38823ce-32.mp3",
+   "durationMs": 35040,
+   "sourceHash": "9236879fb38823ce115389d858c56305bf1842b81d7cdfa5d0cd7adb3458ba71",
+   "sourceSize": 1545308,
+   "sourceMtimeMs": 1798306723251,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/01_intro/borderland-fridays/Friday night.wav",
+   "url": "generated/audio/950aec955e678f19-32.mp3",
+   "durationMs": 75952,
+   "sourceHash": "950aec955e678f194db8ba079331aed0676c5355045916f4e7c70b3ef51e05a7",
+   "sourceSize": 3349632,
+   "sourceMtimeMs": 1783233062000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/01_intro/default/intro_short.wav",
+   "url": "generated/audio/0cfaa597f0b6ce8d-32.mp3",
+   "durationMs": 29255,
+   "sourceHash": "0cfaa597f0b6ce8d863b064546f5a58052183dfc3c254ca1f5d3c512ba21e683",
+   "sourceSize": 1290188,
+   "sourceMtimeMs": 1784788248000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/01_intro/default/intro_winter.wav",
+   "url": "generated/audio/61f6512a68efa425-32.mp3",
+   "durationMs": 53600,
+   "sourceHash": "61f6512a68efa4259d17974a9ceb7d51660469ef2c51ac6b20abb82569f43755",
+   "sourceSize": 2363804,
+   "sourceMtimeMs": 1798311266443,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/01_intro/default/intro_winter_filthy.wav",
+   "url": "generated/audio/e5428c06aa6219a4-32.mp3",
+   "durationMs": 52000,
+   "sourceHash": "e5428c06aa6219a4749ba51d86b6e4167f380d9a1074e358b407259a3390a9a0",
+   "sourceSize": 2293244,
+   "sourceMtimeMs": 1798311266468,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/01_intro/default/intro_winter_reverse.wav",
+   "url": "generated/audio/589e1dd167c8c577-32.mp3",
+   "durationMs": 55120,
+   "sourceHash": "589e1dd167c8c577f9f981ff35a358c1bb36341afa408d39ec44d3c9370c34c8",
+   "sourceSize": 2430836,
+   "sourceMtimeMs": 1798311266496,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/01_intro/new-year/intro_nye_familiar_territory.wav",
+   "url": "generated/audio/747cfcf83f0899fe-32.mp3",
+   "durationMs": 54400,
+   "sourceHash": "747cfcf83f0899fead0203b10fc7d2c3c17b5a30abf2d19a1a86dd67f2dade0d",
+   "sourceSize": 2399084,
+   "sourceMtimeMs": 1798311608019,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/01_intro/new-year/intro_nye_field_research.wav",
+   "url": "generated/audio/d4f426a58558f7b7-32.mp3",
+   "durationMs": 56800,
+   "sourceHash": "d4f426a58558f7b7273cb0aefa86b978ae89809db5047b70e6fe71a6ddf0129b",
+   "sourceSize": 2504924,
+   "sourceMtimeMs": 1798311608131,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/01_intro/new-year/intro_nye_last_chance.wav",
+   "url": "generated/audio/d5a8ebe6ab41a50c-32.mp3",
+   "durationMs": 40960,
+   "sourceHash": "d5a8ebe6ab41a50ce0b7572a30ad669fff816784855207669edbb7bcb2e6974b",
+   "sourceSize": 1806380,
+   "sourceMtimeMs": 1798311608057,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/01_intro/new-year/intro_nye_one_more_thing.wav",
+   "url": "generated/audio/0d597a2bdc185e15-32.mp3",
+   "durationMs": 56880,
+   "sourceHash": "0d597a2bdc185e15e8fe04bdccae3ca18aecbca619b1adc0de16de8f4747719c",
+   "sourceSize": 2508452,
+   "sourceMtimeMs": 1798311833094,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/01_intro/new-year/intro_nye_the_countdown.wav",
+   "url": "generated/audio/3e15a3970e2afd37-32.mp3",
+   "durationMs": 45200,
+   "sourceHash": "3e15a3970e2afd37c4f7801daff41562e4ec3309dc98a1598ad0494ad42d95bf",
+   "sourceSize": 1993364,
+   "sourceMtimeMs": 1798311608151,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/01_intro/new-year/intro_nye_the_creative_process.wav",
+   "url": "generated/audio/c898cb1f31f979b2-32.mp3",
+   "durationMs": 52680,
+   "sourceHash": "c898cb1f31f979b2a0cc5bf0c74b1532e4b4bcca7c8dd2512244fed00202a048",
+   "sourceSize": 2323232,
+   "sourceMtimeMs": 1798311833226,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/01_intro/new-year/intro_nye_the_curious_species.wav",
+   "url": "generated/audio/71e3da4c73ddf721-32.mp3",
+   "durationMs": 54000,
+   "sourceHash": "71e3da4c73ddf721576d974621583aa4aaea26aedc52af508603fe24b58e67af",
+   "sourceSize": 2381444,
+   "sourceMtimeMs": 1798311833199,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/01_intro/new-year/intro_nye_the_final_night.wav",
+   "url": "generated/audio/52f94295dfe69c9c-32.mp3",
+   "durationMs": 45680,
+   "sourceHash": "52f94295dfe69c9ca89da733bd1f068bc8d82998b13844b2705f85f3abf8f0d9",
+   "sourceSize": 2014532,
+   "sourceMtimeMs": 1798311608107,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/01_intro/new-year/intro_nye_the_gift.wav",
+   "url": "generated/audio/c519e4bf03aeb982-32.mp3",
+   "durationMs": 53840,
+   "sourceHash": "c519e4bf03aeb98299398ad08facf87e42731051451aa7438d8413fff666d20b",
+   "sourceSize": 2374388,
+   "sourceMtimeMs": 1798311833170,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/01_intro/new-year/intro_nye_the_population_census.wav",
+   "url": "generated/audio/4ef4c440fecd46cf-32.mp3",
+   "durationMs": 63120,
+   "sourceHash": "4ef4c440fecd46cf9ec0a1fb9128a911f3448a13b964dfd8ad7140ad2f766161",
+   "sourceSize": 2783636,
+   "sourceMtimeMs": 1798311608085,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/01_intro/new-year/intro_nye_the_resolution.wav",
+   "url": "generated/audio/904758c9108f2f8c-32.mp3",
+   "durationMs": 41920,
+   "sourceHash": "904758c9108f2f8cf41c34c70b2ec52d10efe932bcf1c9713c61326dd7dffc55",
+   "sourceSize": 1848716,
+   "sourceMtimeMs": 1798311608038,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/01_intro/new-year/intro_nye_the_sober_observer.wav",
+   "url": "generated/audio/06280116f8184794-32.mp3",
+   "durationMs": 54160,
+   "sourceHash": "06280116f8184794feef46e2fa21008063dfc7844206667a8a3f0b29afee326e",
+   "sourceSize": 2388500,
+   "sourceMtimeMs": 1798311608234,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/02_plainClothes/default/01_off_duty_hippy.wav",
+   "url": "generated/audio/109c084f3cf4b136-32.mp3",
+   "durationMs": 52646,
+   "sourceHash": "109c084f3cf4b136c0d65c384cc9b77c70e2bab3a1ae78da11cc7c263bead1f4",
+   "sourceSize": 2321740,
+   "sourceMtimeMs": 1784316348000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/02_plainClothes/default/An Extraordinary Fetish.wav",
+   "url": "generated/audio/084d31322707586d-32.mp3",
+   "durationMs": 54600,
+   "sourceHash": "084d31322707586d6e242aa708dab43556c5865c0282d7333b4aaf623723d2c4",
+   "sourceSize": 2407904,
+   "sourceMtimeMs": 1798312104970,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/02_plainClothes/default/The Berlin Virgin.wav",
+   "url": "generated/audio/c3c658b538298419-32.mp3",
+   "durationMs": 50720,
+   "sourceHash": "c3c658b5382984194855575c081a9a6a7c2eb6bede424e0185a8da941e57b6b9",
+   "sourceSize": 2236830,
+   "sourceMtimeMs": 1798293792396,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/02_plainClothes/default/The Common Human.wav",
+   "url": "generated/audio/23298f9e04d98c04-32.mp3",
+   "durationMs": 66960,
+   "sourceHash": "23298f9e04d98c04af2d5d946cc666a1f5e27d230c4fc5e0c95e8d1ddaaa51fe",
+   "sourceSize": 2953014,
+   "sourceMtimeMs": 1798293790698,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/02_plainClothes/default/The Estonian Contribution.wav",
+   "url": "generated/audio/d2e3e0e7e6f6a4c7-32.mp3",
+   "durationMs": 49280,
+   "sourceHash": "d2e3e0e7e6f6a4c77d83831dca1ccef4731eeba56798d9799a1dfb46a4a82f40",
+   "sourceSize": 2173326,
+   "sourceMtimeMs": 1798293792335,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/02_plainClothes/default/The First Encounter.wav",
+   "url": "generated/audio/8dd1e6479e7319f7-32.mp3",
+   "durationMs": 63280,
+   "sourceHash": "8dd1e6479e7319f73c415b97682bf6b33e8f98a8d9d5edb7a2a8590a247900b9",
+   "sourceSize": 2790726,
+   "sourceMtimeMs": 1798293790880,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/02_plainClothes/default/The Great Shedding.wav",
+   "url": "generated/audio/477b0c1eeacf3396-32.mp3",
+   "durationMs": 67980,
+   "sourceHash": "477b0c1eeacf33967c68f24ce30b03bd98518be18568469e4169616998fc56d2",
+   "sourceSize": 2997996,
+   "sourceMtimeMs": 1798293790895,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/02_plainClothes/default/The Great Unburdening.wav",
+   "url": "generated/audio/b1f70587954698b6-32.mp3",
+   "durationMs": 47360,
+   "sourceHash": "b1f70587954698b6da111c1a0b0b2bb5617f066445458034892e7422efeb21e1",
+   "sourceSize": 2088654,
+   "sourceMtimeMs": 1798293792005,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/02_plainClothes/default/The Indigenous Jutlander.wav",
+   "url": "generated/audio/1fab14d78baaad67-32.mp3",
+   "durationMs": 51600,
+   "sourceHash": "1fab14d78baaad67678ddb34a748466a6355ae4131f9f6345a8dcdbd6e7d36e2",
+   "sourceSize": 2275638,
+   "sourceMtimeMs": 1798293792423,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/02_plainClothes/default/The Italian Kitchen Shift.wav",
+   "url": "generated/audio/33541c647134800a-32.mp3",
+   "durationMs": 50080,
+   "sourceHash": "33541c647134800ab11d6981d38626eb1895c2b4e76a378d51e464524d9bd075",
+   "sourceSize": 2208572,
+   "sourceMtimeMs": 1798306108806,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/02_plainClothes/default/The Native Jutlander.wav",
+   "url": "generated/audio/4f28619dff4f90a0-32.mp3",
+   "durationMs": 49680,
+   "sourceHash": "4f28619dff4f90a0a8b3be5b5d400865e6dbe3404e46884682cf359e17aa91ce",
+   "sourceSize": 2190966,
+   "sourceMtimeMs": 1798293792206,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/02_plainClothes/default/The Polish Art Grant.wav",
+   "url": "generated/audio/86324ca9e2bfd69b-32.mp3",
+   "durationMs": 49360,
+   "sourceHash": "86324ca9e2bfd69bb8df1cfd54f73d7f2b7225cd19c04217084476f6120fd071",
+   "sourceSize": 2176854,
+   "sourceMtimeMs": 1798293792352,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/02_plainClothes/default/The Polish Intervention.wav",
+   "url": "generated/audio/846cce9ce14d5827-32.mp3",
+   "durationMs": 43700,
+   "sourceHash": "846cce9ce14d582742ffadc8eba4668d6dcf5b977f0d0b7e001a2d5cc4301aa2",
+   "sourceSize": 1927248,
+   "sourceMtimeMs": 1798293792153,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/02_plainClothes/default/The Recruitment Display.wav",
+   "url": "generated/audio/eaa3978701b3da43-32.mp3",
+   "durationMs": 51520,
+   "sourceHash": "eaa3978701b3da43b4b782b8efecb782f36c5216a24bba7f6a8a6ccaf118a260",
+   "sourceSize": 2272110,
+   "sourceMtimeMs": 1798293791963,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/02_plainClothes/default/The Undercover Operative.wav",
+   "url": "generated/audio/e058f8ca5bddf645-32.mp3",
+   "durationMs": 67240,
+   "sourceHash": "e058f8ca5bddf64555a0683a3967f7b9d099012dd6ff2702ac40bd0ea8ce801c",
+   "sourceSize": 2965362,
+   "sourceMtimeMs": 1798293790864,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/02_plainClothes/default/The Volunteer Trap.wav",
+   "url": "generated/audio/470c503032eb486b-32.mp3",
+   "durationMs": 30560,
+   "sourceHash": "470c503032eb486bd07dff8945d3906802c2bc693762ac8b1b11583c12f64b3f",
+   "sourceSize": 1347774,
+   "sourceMtimeMs": 1798293791730,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/02_plainClothes/default/fitness_hippy.wav",
+   "url": "generated/audio/363e3500d58d6bc2-32.mp3",
+   "durationMs": 67458,
+   "sourceHash": "363e3500d58d6bc2397bb0c47ecd2339f3d522cda6283ad079e16f1d7ad1a5ed",
+   "sourceSize": 2974954,
+   "sourceMtimeMs": 1784780268000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/02_plainClothes/steve/The Birth of a Cuddle Puddle.wav",
+   "url": "generated/audio/bbb0183137bd42eb-32.mp3",
+   "durationMs": 28480,
+   "sourceHash": "bbb0183137bd42ebd4bc088094ca9c874ed1310b7abb969191964824743e99a1",
+   "sourceSize": 1256012,
+   "sourceMtimeMs": 1798307438846,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/02_plainClothes/steve/The Common Household Lamp.wav",
+   "url": "generated/audio/dc14bc7b967bc5ca-32.mp3",
+   "durationMs": 30400,
+   "sourceHash": "dc14bc7b967bc5ca360dea7fa726c49976378b06216a8810a680a631fd5e5187",
+   "sourceSize": 1340684,
+   "sourceMtimeMs": 1798307438998,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/02_plainClothes/steve/The Consent Predator.wav",
+   "url": "generated/audio/aa7cb00378a234a7-32.mp3",
+   "durationMs": 26160,
+   "sourceHash": "aa7cb00378a234a76da2b96db199de2cb1216e24f3b2b29c120e2259d3dcceba",
+   "sourceSize": 1153700,
+   "sourceMtimeMs": 1798307438906,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/02_plainClothes/steve/The Courtship Display.wav",
+   "url": "generated/audio/99e964bddd06eb5b-32.mp3",
+   "durationMs": 24800,
+   "sourceHash": "99e964bddd06eb5b457ca5bffd73974beb845404490fb852213222e48da965c3",
+   "sourceSize": 1093724,
+   "sourceMtimeMs": 1798307438831,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/02_plainClothes/steve/The Emergency Sauna.wav",
+   "url": "generated/audio/af7c732609658118-32.mp3",
+   "durationMs": 31120,
+   "sourceHash": "af7c732609658118022cc5035f9224a1a9a0cab5294f1559d9f73bf5ae132181",
+   "sourceSize": 1372436,
+   "sourceMtimeMs": 1798307438980,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/02_plainClothes/steve/The Experienced Handler.wav",
+   "url": "generated/audio/f75ad7b28a1b7d2c-32.mp3",
+   "durationMs": 24160,
+   "sourceHash": "f75ad7b28a1b7d2c61f3d69be967835b43c147b3e7aa01ce8bcc10b93d4fb11d",
+   "sourceSize": 1065500,
+   "sourceMtimeMs": 1798307438875,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/02_plainClothes/steve/The Last Raver.wav",
+   "url": "generated/audio/a602e5266c2eb96e-32.mp3",
+   "durationMs": 30640,
+   "sourceHash": "a602e5266c2eb96ef3991f8968332f792b41ac9f01712a55681e4c191449ee4e",
+   "sourceSize": 1351268,
+   "sourceMtimeMs": 1798307438923,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/02_plainClothes/steve/The Mating Call.wav",
+   "url": "generated/audio/14e06e39d8428092-32.mp3",
+   "durationMs": 26720,
+   "sourceHash": "14e06e39d8428092d0296a4d40ce9b46a86c15b9802417a2bc2bf0fea3d9b327",
+   "sourceSize": 1178396,
+   "sourceMtimeMs": 1798307438954,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/02_plainClothes/steve/The Recognition Ceremony.wav",
+   "url": "generated/audio/1677b30ca26da3c0-32.mp3",
+   "durationMs": 28240,
+   "sourceHash": "1677b30ca26da3c084aafbd0cf579b910872f3cd15584f0b6935ffc278e28dbe",
+   "sourceSize": 1245428,
+   "sourceMtimeMs": 1798307438966,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/02_plainClothes/steve/The Release.wav",
+   "url": "generated/audio/c6e05d2bb97fa22c-32.mp3",
+   "durationMs": 35440,
+   "sourceHash": "c6e05d2bb97fa22c04ac78e6b4e6102d0d4b6c48bf843c119eaa4822039c6924",
+   "sourceSize": 1562948,
+   "sourceMtimeMs": 1798307438862,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/02_plainClothes/steve/The Wild DJ.wav",
+   "url": "generated/audio/cd03887427e997a3-32.mp3",
+   "durationMs": 34160,
+   "sourceHash": "cd03887427e997a36234ef8e666544ed84ba202c6c4cf7faaa7e61b78f91ff60",
+   "sourceSize": 1506500,
+   "sourceMtimeMs": 1798307438941,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/02_plainClothes/steve/The Wildlife Photographer.wav",
+   "url": "generated/audio/3890d9f244dc72ce-32.mp3",
+   "durationMs": 32000,
+   "sourceHash": "3890d9f244dc72cec4847e3446950ca12281b89fab019f6f72768895d815d2c6",
+   "sourceSize": 1411244,
+   "sourceMtimeMs": 1798307438892,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/03_peacocks/default/01_sparkle_pony.wav",
+   "url": "generated/audio/3b4c546df6bbda66-32.mp3",
+   "durationMs": 73552,
+   "sourceHash": "3b4c546df6bbda66cd5982f96e287ece5138e4186372de8f86bbf1973933beec",
+   "sourceSize": 3243704,
+   "sourceMtimeMs": 1784319156000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/03_peacocks/default/02_glitter_mule.wav",
+   "url": "generated/audio/48f37257990f06f7-32.mp3",
+   "durationMs": 62902,
+   "sourceHash": "48f37257990f06f7f59972cfc7f2c2d4702bdace30fb6e1df896c5ff210d9358",
+   "sourceSize": 2774028,
+   "sourceMtimeMs": 1784321620000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/03_peacocks/default/A Most Costly Display.wav",
+   "url": "generated/audio/080a9b7f4769527f-32.mp3",
+   "durationMs": 47200,
+   "sourceHash": "080a9b7f4769527fa032df27017f9afaf4a5f5637948febc95829f05fad9470b",
+   "sourceSize": 2081564,
+   "sourceMtimeMs": 1798312105011,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/03_peacocks/default/Structural Integrity.wav",
+   "url": "generated/audio/518e20db0a43a92a-32.mp3",
+   "durationMs": 38960,
+   "sourceHash": "518e20db0a43a92a63ba20af0a7acd85997d9f5efa5f67e8b4de421107556d06",
+   "sourceSize": 1718214,
+   "sourceMtimeMs": 1798293791720,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/03_peacocks/default/The Annual Display.wav",
+   "url": "generated/audio/0585aacf384f1a90-32.mp3",
+   "durationMs": 81480,
+   "sourceHash": "0585aacf384f1a900760036114ca785ef74943cd26ddae1bbe4f456da27c0d4b",
+   "sourceSize": 3593346,
+   "sourceMtimeMs": 1798293790717,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/03_peacocks/default/The Cost of Beauty.wav",
+   "url": "generated/audio/774fb13c3589eade-32.mp3",
+   "durationMs": 55520,
+   "sourceHash": "774fb13c3589eade861c77f548f2a8fecca226252c7e16f403677eee0048aa1f",
+   "sourceSize": 2448510,
+   "sourceMtimeMs": 1798293790946,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/03_peacocks/default/The First Contact.wav",
+   "url": "generated/audio/57bc2a952dbb20f1-32.mp3",
+   "durationMs": 47120,
+   "sourceHash": "57bc2a952dbb20f1ea13bb97a12d5038a4829ed24f26e10098d926950db23d56",
+   "sourceSize": 2078070,
+   "sourceMtimeMs": 1798293791903,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/03_peacocks/default/The German Sparklepony.wav",
+   "url": "generated/audio/1560474cb70404a2-32.mp3",
+   "durationMs": 45360,
+   "sourceHash": "1560474cb70404a25b5bc2ead0e3d1d26b3b1714da0f07e6abb8dba743933324",
+   "sourceSize": 2000454,
+   "sourceMtimeMs": 1798293792304,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/03_peacocks/default/The Great Northern Arms Race.wav",
+   "url": "generated/audio/eb3268e3cfdde12a-32.mp3",
+   "durationMs": 59280,
+   "sourceHash": "eb3268e3cfdde12ae74643d5955b0094fc636610938555b04cf3ddb6132d516a",
+   "sourceSize": 2614292,
+   "sourceMtimeMs": 1798314172361,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/03_peacocks/default/The Mating Display.wav",
+   "url": "generated/audio/203f7696254a2940-32.mp3",
+   "durationMs": 65200,
+   "sourceHash": "203f7696254a2940b49a239fff9fbb1161031ad72490aabdc1b767977ff95eda",
+   "sourceSize": 2875398,
+   "sourceMtimeMs": 1798293790928,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/03_peacocks/default/The Photographer.wav",
+   "url": "generated/audio/5269abce95a2a10f-32.mp3",
+   "durationMs": 61600,
+   "sourceHash": "5269abce95a2a10f9f946bc5d7f88ddce1124ffe68469cb03c6891178da88baf",
+   "sourceSize": 2716638,
+   "sourceMtimeMs": 1798293790914,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/03_peacocks/god/A Little Something I Threw Together.wav",
+   "url": "generated/audio/7df75b64c17aa8bf-32.mp3",
+   "durationMs": 26800,
+   "sourceHash": "7df75b64c17aa8bf8ad699049330264420f8229d71711e2b7a2a98e47c762cdf",
+   "sourceSize": 1181924,
+   "sourceMtimeMs": 1798307433912,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/03_peacocks/god/A Matter of Faith.wav",
+   "url": "generated/audio/07800bad9034b580-32.mp3",
+   "durationMs": 47200,
+   "sourceHash": "07800bad9034b5807d5b00137c60bf8d1a3a0b32c0d05d569f72c70a6b558ff6",
+   "sourceSize": 2081564,
+   "sourceMtimeMs": 1798307434084,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/03_peacocks/god/A Personal Message.wav",
+   "url": "generated/audio/42156bdaed2b8f2c-32.mp3",
+   "durationMs": 29840,
+   "sourceHash": "42156bdaed2b8f2c66171e06635547554682e790084796724b662ce440b75fac",
+   "sourceSize": 1315988,
+   "sourceMtimeMs": 1798307433974,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/03_peacocks/god/An Unexpected Vacancy.wav",
+   "url": "generated/audio/c9798889fea9ac62-32.mp3",
+   "durationMs": 31200,
+   "sourceHash": "c9798889fea9ac62a9ac27d0c4b4da02243ca08ee9277f2606908a8998734287",
+   "sourceSize": 1375964,
+   "sourceMtimeMs": 1798307434126,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/03_peacocks/god/In the Beginning There Was Discord.wav",
+   "url": "generated/audio/560ea1dc5f1e52e3-32.mp3",
+   "durationMs": 30660,
+   "sourceHash": "560ea1dc5f1e52e35859e9ca8e321fd2dfecd96426ac8137137c2454c3216e1e",
+   "sourceSize": 1352150,
+   "sourceMtimeMs": 1798307433928,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/03_peacocks/god/Leave No Trace.wav",
+   "url": "generated/audio/234eaac43603c545-32.mp3",
+   "durationMs": 27760,
+   "sourceHash": "234eaac43603c5451a1797e07c6170b17738481495de32b9c96dafbf763d538b",
+   "sourceSize": 1224260,
+   "sourceMtimeMs": 1798307433900,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/03_peacocks/god/Let There Be Light.wav",
+   "url": "generated/audio/ce4a8dc954417ba7-32.mp3",
+   "durationMs": 26800,
+   "sourceHash": "ce4a8dc954417ba7dda87b6bfa9dd2dfb7dc300dfbe3833eb01c2c30b21ea50f",
+   "sourceSize": 1181924,
+   "sourceMtimeMs": 1798307434064,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/03_peacocks/god/Original Sin.wav",
+   "url": "generated/audio/50d49d68a5ef1ba7-32.mp3",
+   "durationMs": 26480,
+   "sourceHash": "50d49d68a5ef1ba71fdbd40345ba7ab5a92dabe6c2f6f9762da184a1be0b657d",
+   "sourceSize": 1167812,
+   "sourceMtimeMs": 1798307434096,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/03_peacocks/god/The Department of Radical Self-Reliance.wav",
+   "url": "generated/audio/11e5b025fa62003e-32.mp3",
+   "durationMs": 36320,
+   "sourceHash": "11e5b025fa62003ea8133202f6a75c05866cb8df4015cdeabb604c636c28fb67",
+   "sourceSize": 1601756,
+   "sourceMtimeMs": 1798307434111,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/03_peacocks/god/The Eleventh Commandment.wav",
+   "url": "generated/audio/1e1b0c40d17ebcf6-32.mp3",
+   "durationMs": 35520,
+   "sourceHash": "1e1b0c40d17ebcf6b2c2ee92a52e85176036783aceb15784c0bca5396f3546f7",
+   "sourceSize": 1566476,
+   "sourceMtimeMs": 1798307433992,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/03_peacocks/god/The Emotional Support Animal.wav",
+   "url": "generated/audio/d6e181dfd8b07f9c-32.mp3",
+   "durationMs": 28160,
+   "sourceHash": "d6e181dfd8b07f9c4f6ae841414750a0719aeccbed04090d847406c67da1a2d8",
+   "sourceSize": 1241900,
+   "sourceMtimeMs": 1798307434021,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/03_peacocks/god/The Gift of Healing.wav",
+   "url": "generated/audio/3bb41892f3fbfbdc-32.mp3",
+   "durationMs": 31280,
+   "sourceHash": "3bb41892f3fbfbdc1e6d2a1f97739cb127b0443f612a04cb2ee91dc660811ecc",
+   "sourceSize": 1379492,
+   "sourceMtimeMs": 1798307433958,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/03_peacocks/god/The Grand Design.wav",
+   "url": "generated/audio/d72dc01da2b8c10b-32.mp3",
+   "durationMs": 26160,
+   "sourceHash": "d72dc01da2b8c10bcd4c632f5b82c915597b64e77cbe99d2d261e763a42e96ea",
+   "sourceSize": 1153700,
+   "sourceMtimeMs": 1798307433942,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/03_peacocks/god/The Last Man Standing.wav",
+   "url": "generated/audio/946245031cf8c560-32.mp3",
+   "durationMs": 26080,
+   "sourceHash": "946245031cf8c5602bce979617cbd15df25fe6f6d02a8c9270bcf97e369882d1",
+   "sourceSize": 1150172,
+   "sourceMtimeMs": 1798307434052,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/03_peacocks/god/The Lord Works in Mysterious Ways.wav",
+   "url": "generated/audio/f9da8f3c82597b81-32.mp3",
+   "durationMs": 25680,
+   "sourceHash": "f9da8f3c82597b81eba74071c66a19acf45bc425f7285bbf078c70ff3bc0c68e",
+   "sourceSize": 1132532,
+   "sourceMtimeMs": 1798307434006,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/03_peacocks/god/The Man Who Knew Too Much.wav",
+   "url": "generated/audio/71b1b74be2b62813-32.mp3",
+   "durationMs": 28480,
+   "sourceHash": "71b1b74be2b628133af36d083f5bb4f518c7f29bd628712fe7295ae89b0d35a1",
+   "sourceSize": 1256012,
+   "sourceMtimeMs": 1798307433879,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/03_peacocks/god/The Naming of Things.wav",
+   "url": "generated/audio/05d293352990cd1a-32.mp3",
+   "durationMs": 28280,
+   "sourceHash": "05d293352990cd1a478fcddc589c035f35390673bc5ee102691a17b07fc6c2cc",
+   "sourceSize": 1247192,
+   "sourceMtimeMs": 1798307434037,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/A Few Friends.wav",
+   "url": "generated/audio/3871f4b38035e321-32.mp3",
+   "durationMs": 52480,
+   "sourceHash": "3871f4b38035e3215b6047d330fce14052323a5dc1f8ef2720aaade46eead863",
+   "sourceSize": 2314412,
+   "sourceMtimeMs": 1798304618503,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/A First Burn.wav",
+   "url": "generated/audio/ff517a6ee3620837-32.mp3",
+   "durationMs": 55440,
+   "sourceHash": "ff517a6ee3620837f6da48a0eb04b5431548f818254ec3e39614c0025a1edddc",
+   "sourceSize": 2444948,
+   "sourceMtimeMs": 1798304618804,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/A Question of Headroom.wav",
+   "url": "generated/audio/e81d12bb6030b994-32.mp3",
+   "durationMs": 50000,
+   "sourceHash": "e81d12bb6030b994a8708c55e5901c57ea6e492534f7df4ebad46f542b8455c2",
+   "sourceSize": 2205044,
+   "sourceMtimeMs": 1798304618428,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/Dreamers - The First Offering.wav",
+   "url": "generated/audio/7eef1dde3e7cb65f-32.mp3",
+   "durationMs": 63120,
+   "sourceHash": "7eef1dde3e7cb65fb3e7b23767d03b6bb1af9982f98ddcc837f45df8da12e474",
+   "sourceSize": 2783670,
+   "sourceMtimeMs": 1798293791582,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/Learn to DJ.wav",
+   "url": "generated/audio/9321f041bece0e67-32.mp3",
+   "durationMs": 63760,
+   "sourceHash": "9321f041bece0e67f25da4bc04d62024a55d2b266551cf9e49b4197d3a67c662",
+   "sourceSize": 2811860,
+   "sourceMtimeMs": 1798310626397,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/Natural Selection.wav",
+   "url": "generated/audio/bdcc1a45ee6926ba-32.mp3",
+   "durationMs": 55840,
+   "sourceHash": "bdcc1a45ee6926ba39ee45a4cbe090cb273d37ffdf9a70053bd6d75be93c549e",
+   "sourceSize": 2462588,
+   "sourceMtimeMs": 1798304618402,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/Shucking and Sabrage.wav",
+   "url": "generated/audio/1a44cd0eacb4ea8a-32.mp3",
+   "durationMs": 55840,
+   "sourceHash": "1a44cd0eacb4ea8a010136c6a9b3afee91f3bac26bc5a7b6b1f8aa590a7bc1cc",
+   "sourceSize": 2462588,
+   "sourceMtimeMs": 1798310626457,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/Tash's Little Gathering.wav",
+   "url": "generated/audio/b529b0481137be25-32.mp3",
+   "durationMs": 59600,
+   "sourceHash": "b529b0481137be25973b33b4b01176ca10070059cc2ec4ddc2906bd3d006bec7",
+   "sourceSize": 2628404,
+   "sourceMtimeMs": 1798304618455,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The Baltic-Nordic Connection.wav",
+   "url": "generated/audio/03f210435d5584f6-32.mp3",
+   "durationMs": 40240,
+   "sourceHash": "03f210435d5584f685bafecaac07abd70587d86069b1b8b2edbdc6983c473e71",
+   "sourceSize": 1774662,
+   "sourceMtimeMs": 1798293792450,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The Breakfast Table.wav",
+   "url": "generated/audio/ea942ba26b987637-32.mp3",
+   "durationMs": 76720,
+   "sourceHash": "ea942ba26b987637d9cf12f902d042cd7e79a4650791900160657c7cdb359fe8",
+   "sourceSize": 3383430,
+   "sourceMtimeMs": 1798293791306,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The British Apology.wav",
+   "url": "generated/audio/26d7deb454d8d95f-32.mp3",
+   "durationMs": 44620,
+   "sourceHash": "26d7deb454d8d95ff40f56cf32700765402a2150d3e8157290d78097e9a95b04",
+   "sourceSize": 1967820,
+   "sourceMtimeMs": 1798293792231,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The Communal Piano.wav",
+   "url": "generated/audio/872b21598556fad6-32.mp3",
+   "durationMs": 37780,
+   "sourceHash": "872b21598556fad679cc227d58582e365aa83aeba0f6808da5f6ddf6843451e8",
+   "sourceSize": 1666176,
+   "sourceMtimeMs": 1798293791869,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The Disappearing Workshop Participant.wav",
+   "url": "generated/audio/28cbbc1473272690-32.mp3",
+   "durationMs": 45440,
+   "sourceHash": "28cbbc1473272690f40124a669ffe1907831d3a2a4f19af0004c92e8154f8485",
+   "sourceSize": 2003948,
+   "sourceMtimeMs": 1798310626363,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The Dutch Gift.wav",
+   "url": "generated/audio/eabe122646377ee4-32.mp3",
+   "durationMs": 39520,
+   "sourceHash": "eabe122646377ee436f55735899b27f6cfe47857ab954dc9335a4b64481ff25c",
+   "sourceSize": 1742910,
+   "sourceMtimeMs": 1798293792318,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The Effigy Committee.wav",
+   "url": "generated/audio/8026cdf3f5319714-32.mp3",
+   "durationMs": 57760,
+   "sourceHash": "8026cdf3f53197143aaa8d196c5799d73fb5e2c8c43c9e434cb8823a1e0a2cd3",
+   "sourceSize": 2547260,
+   "sourceMtimeMs": 1798312105126,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The European Dream.wav",
+   "url": "generated/audio/17c8db3254f2bf94-32.mp3",
+   "durationMs": 62320,
+   "sourceHash": "17c8db3254f2bf947fadcb9f214f30065959f4b2c0deb06ca84330d300ecf31f",
+   "sourceSize": 2748390,
+   "sourceMtimeMs": 1798293792469,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The European Jammer.wav",
+   "url": "generated/audio/3db42a9aeaca6495-32.mp3",
+   "durationMs": 52160,
+   "sourceHash": "3db42a9aeaca64951f7991d3a901d730c67db31fc967f072718a0a1f28b3e20f",
+   "sourceSize": 2300300,
+   "sourceMtimeMs": 1798304618528,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The Evolution of Tradition.wav",
+   "url": "generated/audio/b603da022b8d9041-32.mp3",
+   "durationMs": 38480,
+   "sourceHash": "b603da022b8d9041d216ac39067e9e9e6e2ec1105688d679d30e4c6c5d3e8772",
+   "sourceSize": 1697046,
+   "sourceMtimeMs": 1798293791942,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The Expanding Cuddle Puddle.wav",
+   "url": "generated/audio/28494b313bbd53a8-32.mp3",
+   "durationMs": 62560,
+   "sourceHash": "28494b313bbd53a853d8668a39df0196b4dda90aaf99421285f9dd68bf3f6bf0",
+   "sourceSize": 2758974,
+   "sourceMtimeMs": 1798293790980,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The Farewell Ceremony.wav",
+   "url": "generated/audio/2399b094fb32dd53-32.mp3",
+   "durationMs": 61360,
+   "sourceHash": "2399b094fb32dd53ca908edb6bc12b5459d025937145e6a08c24f8d1dbd42741",
+   "sourceSize": 2706054,
+   "sourceMtimeMs": 1798293790994,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The Founding Members.wav",
+   "url": "generated/audio/50a3b5047decb55a-32.mp3",
+   "durationMs": 47660,
+   "sourceHash": "50a3b5047decb55ad184feb716eca65b758fe5f7d937af566b235b2d06997caf",
+   "sourceSize": 2101850,
+   "sourceMtimeMs": 1798304618577,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The Four-Part Harmony.wav",
+   "url": "generated/audio/a5e3ae19ee532d0c-32.mp3",
+   "durationMs": 50160,
+   "sourceHash": "a5e3ae19ee532d0c832d0897c8dd50e46a015fcb7ed7ec92b5e5538bf953c086",
+   "sourceSize": 2212100,
+   "sourceMtimeMs": 1798312419753,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The French Contribution.wav",
+   "url": "generated/audio/1440973b812d7b7d-32.mp3",
+   "durationMs": 43280,
+   "sourceHash": "1440973b812d7b7da91e1ee64922436b068ba568eb056b28bca0d7cfc4094897",
+   "sourceSize": 1908726,
+   "sourceMtimeMs": 1798293792185,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The Frog.wav",
+   "url": "generated/audio/634dd7adb7afba4a-32.mp3",
+   "durationMs": 44240,
+   "sourceHash": "634dd7adb7afba4a82e27059d2c829fc312deca8fb91130f032944fda33335b6",
+   "sourceSize": 1951062,
+   "sourceMtimeMs": 1798293791842,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The Gift Economy (David).wav",
+   "url": "generated/audio/31ee120b9dbd4223-32.mp3",
+   "durationMs": 43920,
+   "sourceHash": "31ee120b9dbd4223a0a246f24d03ed60bdd187a72f4588c80b7b7d6daf0c3379",
+   "sourceSize": 1936916,
+   "sourceMtimeMs": 1798314172254,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The Great Copenhagen Expedition.wav",
+   "url": "generated/audio/430572b16068f33d-32.mp3",
+   "durationMs": 42960,
+   "sourceHash": "430572b16068f33d1b7c1ba34e5890400639dfd8a608dc8b299664711b3854f9",
+   "sourceSize": 1894614,
+   "sourceMtimeMs": 1798293792217,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The Great Indoor Migration.wav",
+   "url": "generated/audio/1a4609aa4d5d1d95-32.mp3",
+   "durationMs": 81120,
+   "sourceHash": "1a4609aa4d5d1d95f8012e62aaeb13819f8cded607e8e310d2085ea277ca4b3b",
+   "sourceSize": 3577470,
+   "sourceMtimeMs": 1798293790732,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The International Breeding Programme.wav",
+   "url": "generated/audio/af9fafbdea0ab1d7-32.mp3",
+   "durationMs": 54740,
+   "sourceHash": "af9fafbdea0ab1d7619efd1644b88047eae4bac3f1d23d728bcee7f3996fc6e2",
+   "sourceSize": 2414078,
+   "sourceMtimeMs": 1798312105055,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The Invisible Migration.wav",
+   "url": "generated/audio/8cf497abd3a1336e-32.mp3",
+   "durationMs": 51920,
+   "sourceHash": "8cf497abd3a1336ea0c7727bd314e839b0494d5a4177e98bebd6f4811f381fc7",
+   "sourceSize": 2289716,
+   "sourceMtimeMs": 1798312105102,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The Italian Humanitarian Crisis.wav",
+   "url": "generated/audio/4ac2e7563fa2c7c1-32.mp3",
+   "durationMs": 41520,
+   "sourceHash": "4ac2e7563fa2c7c1080e01b27947d77df72ff6f9c54ff6ad4599ccc86899b521",
+   "sourceSize": 1831110,
+   "sourceMtimeMs": 1798293792170,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The Jar.wav",
+   "url": "generated/audio/f043edaf81cccb32-32.mp3",
+   "durationMs": 59920,
+   "sourceHash": "f043edaf81cccb327fb7d20c037ca19bdc9abaa203ded3d80ba10d082704e6e7",
+   "sourceSize": 2642516,
+   "sourceMtimeMs": 1798313847784,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The Kitchen - The Longest Shift.wav",
+   "url": "generated/audio/af96833015be533b-32.mp3",
+   "durationMs": 64000,
+   "sourceHash": "af96833015be533bcb1ee9496d16961486b7ac3bff6ed57ad013139a63f7bf79",
+   "sourceSize": 2822478,
+   "sourceMtimeMs": 1798293791660,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The Membership Algorithm.wav",
+   "url": "generated/audio/9bbb9e5758521e75-32.mp3",
+   "durationMs": 67360,
+   "sourceHash": "9bbb9e5758521e75494e49ad5167213eaa5132cadcf5d3172621130292a5e450",
+   "sourceSize": 2970620,
+   "sourceMtimeMs": 1798314172284,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The Most Dangerous Sentence at a Burn.wav",
+   "url": "generated/audio/f4ce482ea75419ad-32.mp3",
+   "durationMs": 47840,
+   "sourceHash": "f4ce482ea75419adc2d530696f5dd346f82132b4fa5e747f7a6cd795981dce86",
+   "sourceSize": 2109788,
+   "sourceMtimeMs": 1798314172383,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The Newcomer's Contribution.wav",
+   "url": "generated/audio/e2fc5a14d66e9e8a-32.mp3",
+   "durationMs": 47200,
+   "sourceHash": "e2fc5a14d66e9e8a2752cf9a7cbb673a1d5ef483895ca91c815e898effe2944e",
+   "sourceSize": 2081598,
+   "sourceMtimeMs": 1798293792035,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The Norwegian Benefactor.wav",
+   "url": "generated/audio/6fb2c9df8f1187df-32.mp3",
+   "durationMs": 40320,
+   "sourceHash": "6fb2c9df8f1187dfcaf46eb5cc7966e3e60b9d93543876b3214331375af99a35",
+   "sourceSize": 1778190,
+   "sourceMtimeMs": 1798293792079,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The Pied Piper.wav",
+   "url": "generated/audio/138f9e14e3ce7291-32.mp3",
+   "durationMs": 39600,
+   "sourceHash": "138f9e14e3ce72915a5c477a52db9d2cb9f6e3dba1ed323d3f3a287c7460200b",
+   "sourceSize": 1746438,
+   "sourceMtimeMs": 1798293791703,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The Queer Seahorse's Final Moments.wav",
+   "url": "generated/audio/6c070997127d69d3-32.mp3",
+   "durationMs": 52560,
+   "sourceHash": "6c070997127d69d3b4aae5111ae29c32c2aecf309a1607411223b37b31f6d91c",
+   "sourceSize": 2317940,
+   "sourceMtimeMs": 1798314172333,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The Realizers - The Digital Awakening.wav",
+   "url": "generated/audio/7648470addfd15c6-32.mp3",
+   "durationMs": 67900,
+   "sourceHash": "7648470addfd15c66d2dc28281d18d2fdaf9f54a97b7f3840add7f5ca12c8b37",
+   "sourceSize": 2994468,
+   "sourceMtimeMs": 1798293791615,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The Scandinavian Consent Workshop.wav",
+   "url": "generated/audio/cd173ed76e657e44-32.mp3",
+   "durationMs": 46640,
+   "sourceHash": "cd173ed76e657e44b89576dfb718ac9b905f340890b88fa967c154f5cd22b506",
+   "sourceSize": 2056902,
+   "sourceMtimeMs": 1798293792439,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The Scandinavian Friendship Circle.wav",
+   "url": "generated/audio/0f3be5f9eb160f95-32.mp3",
+   "durationMs": 68480,
+   "sourceHash": "0f3be5f9eb160f950240db2d698aa264b7f416b55914d093f4a1971d2c2bef96",
+   "sourceSize": 3020046,
+   "sourceMtimeMs": 1798293790968,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The Spam Folder.wav",
+   "url": "generated/audio/3d73444339e30ff8-32.mp3",
+   "durationMs": 49520,
+   "sourceHash": "3d73444339e30ff88825bdfd54a2562e07d1e5e68feb0e9f3367d04ea8015394",
+   "sourceSize": 2183876,
+   "sourceMtimeMs": 1798314172309,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The Swedish Emergency.wav",
+   "url": "generated/audio/4d9903a38a42104d-32.mp3",
+   "durationMs": 41440,
+   "sourceHash": "4d9903a38a42104df0443f6b558fbadda5f64eb424126eedf43a2a3d6d6a91e8",
+   "sourceSize": 1827582,
+   "sourceMtimeMs": 1798293792061,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The Swedish Revolutionary.wav",
+   "url": "generated/audio/9df3b0d7d3e56d11-32.mp3",
+   "durationMs": 45760,
+   "sourceHash": "9df3b0d7d3e56d116d0104e8fad86ebbc1db2b2ec77b730adb723aff3e7c0139",
+   "sourceSize": 2018094,
+   "sourceMtimeMs": 1798293792262,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The Tenderbear.wav",
+   "url": "generated/audio/b4d874e9e58a723f-32.mp3",
+   "durationMs": 49360,
+   "sourceHash": "b4d874e9e58a723f3446b217b2d70d2c3f4f324a554db123a62f6aa9b424173d",
+   "sourceSize": 2176820,
+   "sourceMtimeMs": 1798304618854,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The Unlikely Qualifications.wav",
+   "url": "generated/audio/9e4a1ab122bb9f73-32.mp3",
+   "durationMs": 52240,
+   "sourceHash": "9e4a1ab122bb9f73c43aac33482c4842135d797f4fb0ab3e85be9a50da1b3db1",
+   "sourceSize": 2303828,
+   "sourceMtimeMs": 1798304618553,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The Unseen Artists.wav",
+   "url": "generated/audio/25762a56fe2228ed-32.mp3",
+   "durationMs": 50320,
+   "sourceHash": "25762a56fe2228edce621116b3c7a13f6c51d40bfd4f3a1c731387d387b18143",
+   "sourceSize": 2219156,
+   "sourceMtimeMs": 1798304618480,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The Volunteer Who Knows Where Everything Is.wav",
+   "url": "generated/audio/5165c82d3f108544-32.mp3",
+   "durationMs": 58720,
+   "sourceHash": "5165c82d3f1085448c71a1cfa33f30bc552f1f441ec6cfb166c98ce9ef95d0ea",
+   "sourceSize": 2589596,
+   "sourceMtimeMs": 1798314172437,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The Workers - Selective Amnesia.wav",
+   "url": "generated/audio/fa0a71fa3f0a72f8-32.mp3",
+   "durationMs": 58320,
+   "sourceHash": "fa0a71fa3f0a72f884238d142e9cc52ed5a58bfa869697d77ed359fde7c7184a",
+   "sourceSize": 2571990,
+   "sourceMtimeMs": 1798293791597,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The Workshop Collector.wav",
+   "url": "generated/audio/529cd3333c02916b-32.mp3",
+   "durationMs": 51120,
+   "sourceHash": "529cd3333c02916b9eac34ed41688ee0dcc77a234a71dd4ee4446a294c9cd7d2",
+   "sourceSize": 2254436,
+   "sourceMtimeMs": 1798310626502,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/The Workshop Facilitator.wav",
+   "url": "generated/audio/a362b3b823d8a627-32.mp3",
+   "durationMs": 52880,
+   "sourceHash": "a362b3b823d8a627177e9f8f5ad90ffaed2d250da4de927b370f7e6902725842",
+   "sourceSize": 2332052,
+   "sourceMtimeMs": 1798310626480,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/confusion_of_hippies.wav",
+   "url": "generated/audio/b25a1d3229b77d89-32.mp3",
+   "durationMs": 52912,
+   "sourceHash": "b25a1d3229b77d89a5636b68033a6a11b3b652e29ac3e75550032af656ea2eaa",
+   "sourceSize": 2333456,
+   "sourceMtimeMs": 1784772824000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/new-year/The Danish Leap_nye.wav",
+   "url": "generated/audio/0a6c98ed132acfa0-32.mp3",
+   "durationMs": 50160,
+   "sourceHash": "0a6c98ed132acfa0255e1173e5099f602ee739dd7226e3851be1a1ac337f3ad9",
+   "sourceSize": 2212100,
+   "sourceMtimeMs": 1798312419803,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/new-year/The First Stranger of the Year.wav",
+   "url": "generated/audio/d6826574d436ed89-32.mp3",
+   "durationMs": 78080,
+   "sourceHash": "d6826574d436ed893946fd97e379fede734b58b59e28dff8c883c5c7ddbb46f9",
+   "sourceSize": 3443406,
+   "sourceMtimeMs": 1798293791501,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/new-year/The Great Exchange.wav",
+   "url": "generated/audio/95f5e97359382dbe-32.mp3",
+   "durationMs": 70400,
+   "sourceHash": "95f5e97359382dbea6517f8033f49896a3bab7b4eb85d80d439727ef30342430",
+   "sourceSize": 3104718,
+   "sourceMtimeMs": 1798293791369,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/new-year/The Great Reintroduction.wav",
+   "url": "generated/audio/85c8a83e1406c075-32.mp3",
+   "durationMs": 74320,
+   "sourceHash": "85c8a83e1406c0750e2c9219aee5a676c42749f1880e7c28bb0c10d999b99462",
+   "sourceSize": 3277590,
+   "sourceMtimeMs": 1798293791321,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/new-year/The Man in the Jumper_nye.wav",
+   "url": "generated/audio/c23bfcb8c3988ebf-32.mp3",
+   "durationMs": 46240,
+   "sourceHash": "c23bfcb8c3988ebf79bb70b45683c5a201664d295f25af6adacf63e1351d5a99",
+   "sourceSize": 2039228,
+   "sourceMtimeMs": 1798312104990,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/new-year/The People Who Stay Behind_nye.wav",
+   "url": "generated/audio/88533dbca0bf790a-32.mp3",
+   "durationMs": 55740,
+   "sourceHash": "88533dbca0bf790a8a5f554983bed7069c0d3199b93bae69066d138f2222140a",
+   "sourceSize": 2458178,
+   "sourceMtimeMs": 1798312105079,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/new-years-eve/The Last Burn of the Year.wav",
+   "url": "generated/audio/ddf26526aef59131-32.mp3",
+   "durationMs": 61680,
+   "sourceHash": "ddf26526aef591313ed5145a0de25c5bbcfd537af1f5c1ef376dadda6e0f8726",
+   "sourceSize": 2720132,
+   "sourceMtimeMs": 1798312419781,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/new-years-eve/The bell drop.wav",
+   "url": "generated/audio/58b30ddd509d7386-32.mp3",
+   "durationMs": 34960,
+   "sourceHash": "58b30ddd509d73864d24d13bf9006e8e36e341a94f0cecb6c899f07f61d8b84b",
+   "sourceSize": 1541780,
+   "sourceMtimeMs": 1798304618875,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/05_naturalists/default/An Unacceptable Risk.wav",
+   "url": "generated/audio/72e90758fce8c98b-32.mp3",
+   "durationMs": 52960,
+   "sourceHash": "72e90758fce8c98b6d456b3433d4786232904ae5c494ae51883e0fa89995b65e",
+   "sourceSize": 2335580,
+   "sourceMtimeMs": 1798304618602,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/05_naturalists/default/Guttural Screaming.wav",
+   "url": "generated/audio/a53884ebcc688cf0-32.mp3",
+   "durationMs": 58160,
+   "sourceHash": "a53884ebcc688cf0ed1234efd21bf76f716fe0dc6d25bbab2d4bd825a35b1e5e",
+   "sourceSize": 2564900,
+   "sourceMtimeMs": 1798310626580,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/05_naturalists/default/Jam Camp - The Unsolicited Accompaniment.wav",
+   "url": "generated/audio/80a0d9f4f0390007-32.mp3",
+   "durationMs": 57760,
+   "sourceHash": "80a0d9f4f039000792433ddc2219aae94710234d2e20cd816994cf458651742b",
+   "sourceSize": 2547294,
+   "sourceMtimeMs": 1798293791677,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/05_naturalists/default/Tash's Accordion.wav",
+   "url": "generated/audio/dbc0e70bdc3f168a-32.mp3",
+   "durationMs": 47120,
+   "sourceHash": "dbc0e70bdc3f168a9512d238c25f39da3f2a0ac378ab867ec5dd6900944b13d2",
+   "sourceSize": 2078036,
+   "sourceMtimeMs": 1798304618828,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/05_naturalists/default/The Cacao Ceremony.wav",
+   "url": "generated/audio/5196252b7b4cc7a9-32.mp3",
+   "durationMs": 66360,
+   "sourceHash": "5196252b7b4cc7a9807253befeed76cefdf5684de04d94e46a07b15b0594e9a9",
+   "sourceSize": 2926554,
+   "sourceMtimeMs": 1798293791017,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/05_naturalists/default/The Conscious Connection.wav",
+   "url": "generated/audio/c98f9a0a3324a36f-32.mp3",
+   "durationMs": 65360,
+   "sourceHash": "c98f9a0a3324a36ff848c80661e6355bc8fb5e4f7cd25ce5bd88e2323f8689ba",
+   "sourceSize": 2882454,
+   "sourceMtimeMs": 1798293791029,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/05_naturalists/default/The Copenhagen Burner.wav",
+   "url": "generated/audio/0d99b1ca621c098f-32.mp3",
+   "durationMs": 43680,
+   "sourceHash": "0d99b1ca621c098fae62dd794efe9bd68720dc6d07205102910112f4b9f5e6be",
+   "sourceSize": 1926332,
+   "sourceMtimeMs": 1798306108831,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/05_naturalists/default/The Fire Spinner's Natural Enemy.wav",
+   "url": "generated/audio/c9ad8f6776e81377-32.mp3",
+   "durationMs": 49200,
+   "sourceHash": "c9ad8f6776e813771e8a452e31dbb5958ceddc9196a265b04917f4995e42475a",
+   "sourceSize": 2169764,
+   "sourceMtimeMs": 1798312419825,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/05_naturalists/default/The German Liberation.wav",
+   "url": "generated/audio/0119488a44315c08-32.mp3",
+   "durationMs": 47460,
+   "sourceHash": "0119488a44315c08e706dbb73064b2d71a6b16b09afc82de078a42877fa08275",
+   "sourceSize": 2093064,
+   "sourceMtimeMs": 1798293792111,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/05_naturalists/default/The Morning Workout.wav",
+   "url": "generated/audio/8435068caff823cf-32.mp3",
+   "durationMs": 73120,
+   "sourceHash": "8435068caff823cf9bc6d2316fe3f2d86a6ea668f47b5e34060fb890d381a787",
+   "sourceSize": 3224636,
+   "sourceMtimeMs": 1798310626532,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/05_naturalists/default/The Most Dangerous Workshop.wav",
+   "url": "generated/audio/7173bcbd7e33ec12-32.mp3",
+   "durationMs": 51480,
+   "sourceHash": "7173bcbd7e33ec12fc2a884f7aaea02495c5674cf01ced2c71cb6267f3ec8e90",
+   "sourceSize": 2270346,
+   "sourceMtimeMs": 1798293791990,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/05_naturalists/default/The Principles Workshop.wav",
+   "url": "generated/audio/096e12c186684c6e-32.mp3",
+   "durationMs": 53760,
+   "sourceHash": "096e12c186684c6e6773fd47da4f7126c51e353ab8206ecda0bf58edfaf6b401",
+   "sourceSize": 2370860,
+   "sourceMtimeMs": 1798310973905,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/05_naturalists/default/The Sacred Vessel 2.wav",
+   "url": "generated/audio/1b25261cbd20519d-32.mp3",
+   "durationMs": 42320,
+   "sourceHash": "1b25261cbd20519da6ad9374432f40a0dfe71ba18cc8434d061d72810c12896a",
+   "sourceSize": 1866390,
+   "sourceMtimeMs": 1798293791855,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/05_naturalists/default/The Sacred Vessel.wav",
+   "url": "generated/audio/ad6c8ee4e584619f-32.mp3",
+   "durationMs": 51120,
+   "sourceHash": "ad6c8ee4e584619fc60a93250f31c523cb3a48ea69c5d9de8d657d44e99bdb5a",
+   "sourceSize": 2254436,
+   "sourceMtimeMs": 1798304618626,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/05_naturalists/default/The Search for Enlightenment.wav",
+   "url": "generated/audio/738ae640914125c6-32.mp3",
+   "durationMs": 72800,
+   "sourceHash": "738ae640914125c63d07f55f8feb3fdbab3b07d4ee27a8a370d3ee6f200a6a9a",
+   "sourceSize": 3210558,
+   "sourceMtimeMs": 1798293790745,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/05_naturalists/default/The Shadow Dance Journey.wav",
+   "url": "generated/audio/3b22e1fdd5bd5b1a-32.mp3",
+   "durationMs": 51880,
+   "sourceHash": "3b22e1fdd5bd5b1a96424b5664ff164f1a5f137a12ae20403d11c809ffa5faa9",
+   "sourceSize": 2287952,
+   "sourceMtimeMs": 1798310626556,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/05_naturalists/default/The Sound of Silence.wav",
+   "url": "generated/audio/7c3fb1220c31a8ea-32.mp3",
+   "durationMs": 32900,
+   "sourceHash": "7c3fb1220c31a8eaa094c729cb5935f2cb0bbe338aa89d9cda1ab2616d6fe2d7",
+   "sourceSize": 1450968,
+   "sourceMtimeMs": 1798293791761,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/05_naturalists/default/The Spiritual Marketplace.wav",
+   "url": "generated/audio/879455202c41086f-32.mp3",
+   "durationMs": 66880,
+   "sourceHash": "879455202c41086f673339bbb9b0e2bff2be8c662a467ac8db36ccb11fa925ee",
+   "sourceSize": 2949486,
+   "sourceMtimeMs": 1798293791047,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/05_naturalists/default/The Unofficial Workshop.wav",
+   "url": "generated/audio/898fb4a7d34c2cac-32.mp3",
+   "durationMs": 64320,
+   "sourceHash": "898fb4a7d34c2cacbfcedd9d78107b1d8555c58ed4cc244eedf904ea19a50952",
+   "sourceSize": 2836556,
+   "sourceMtimeMs": 1798310973954,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/05_naturalists/default/The Unsolicited Spiritual Experience.wav",
+   "url": "generated/audio/29f51be710814533-32.mp3",
+   "durationMs": 54400,
+   "sourceHash": "29f51be710814533fca4aa785fa798cf1b7733a47924602ef58543b390f0c3c0",
+   "sourceSize": 2399084,
+   "sourceMtimeMs": 1798312419848,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/05_naturalists/default/The Workshop - An Unexpected Journey.wav",
+   "url": "generated/audio/47048119a7617a21-32.mp3",
+   "durationMs": 51640,
+   "sourceHash": "47048119a7617a2193c6a6e0d6f8b5634ba50de06675a119e3061a379f32f056",
+   "sourceSize": 2277402,
+   "sourceMtimeMs": 1798293791629,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/05_naturalists/default/Year Compass.wav",
+   "url": "generated/audio/bc71f7888d48f9f3-32.mp3",
+   "durationMs": 50160,
+   "sourceHash": "bc71f7888d48f9f35299a232c6df0d561fc128be5b6fbd56053f9bb904a1b078",
+   "sourceSize": 2212100,
+   "sourceMtimeMs": 1798310973927,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/05_naturalists/default/crystal_oracle.wav",
+   "url": "generated/audio/280f26d348cb84f5-32.mp3",
+   "durationMs": 71802,
+   "sourceHash": "280f26d348cb84f54e4a1be4ca529dde225ea7b4eebd8a98edf0199ff1f40791",
+   "sourceSize": 3166522,
+   "sourceMtimeMs": 1784782086000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/05_naturalists/default/earthy_hippy.wav",
+   "url": "generated/audio/62fc624134be6d8b-32.mp3",
+   "durationMs": 45420,
+   "sourceHash": "62fc624134be6d8b43b7c1d2e45a1d0f0cc5819c3bf139da17209d81e170b2fd",
+   "sourceSize": 2003066,
+   "sourceMtimeMs": 1784317758000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/05_naturalists/new-year/A Fresh Beginning_nye.wav",
+   "url": "generated/audio/e10d49957677049f-32.mp3",
+   "durationMs": 47200,
+   "sourceHash": "e10d49957677049f096d50b31734c03fceb57a2e31a2caf624aaa2b59d4424c6",
+   "sourceSize": 2081564,
+   "sourceMtimeMs": 1798312419869,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/05_naturalists/new-year/New Year, New Me.wav",
+   "url": "generated/audio/2e859d5e1a258ef9-32.mp3",
+   "durationMs": 78880,
+   "sourceHash": "2e859d5e1a258ef94588d17a5f741f86df41b5c647d4ea93114e9e75111a9aa0",
+   "sourceSize": 3478686,
+   "sourceMtimeMs": 1798293791339,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/05_naturalists/new-year/The Annual Release.wav",
+   "url": "generated/audio/592e74aaf453711c-32.mp3",
+   "durationMs": 71280,
+   "sourceHash": "592e74aaf453711ca4ec98e02b276dadabd5d6b109d79b542abab0f037c017aa",
+   "sourceSize": 3143526,
+   "sourceMtimeMs": 1798293791387,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/default/A Familiar Scent.wav",
+   "url": "generated/audio/a0c26c7cdc39b0d2-32.mp3",
+   "durationMs": 50720,
+   "sourceHash": "a0c26c7cdc39b0d25cc9cd21bde0ff19c34f6b0c71219bb5fb28cae16f229e0d",
+   "sourceSize": 2236796,
+   "sourceMtimeMs": 1798312708276,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/default/The Domesticated Beast.wav",
+   "url": "generated/audio/5566c79dc6c886b4-32.mp3",
+   "durationMs": 83840,
+   "sourceHash": "5566c79dc6c886b43a047c0499dbb828aa974e3aa04351912316790568251d7e",
+   "sourceSize": 3697422,
+   "sourceMtimeMs": 1798293790779,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/default/The Emotional Support Animal.wav",
+   "url": "generated/audio/16c839e883be4e7c-32.mp3",
+   "durationMs": 68240,
+   "sourceHash": "16c839e883be4e7cec46bb68afb9ad2ca4e32ac5db7a2a44fd4e0d92be2dd4b3",
+   "sourceSize": 3009462,
+   "sourceMtimeMs": 1798293791105,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/default/The Indoor Fox.wav",
+   "url": "generated/audio/55d99136f4579a4b-32.mp3",
+   "durationMs": 62520,
+   "sourceHash": "55d99136f4579a4b8f90e4d488c40a38d60ff4756e2994f9973939c43615fbb0",
+   "sourceSize": 2757210,
+   "sourceMtimeMs": 1798293791119,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/default/The Specimen Bag.wav",
+   "url": "generated/audio/b4e9fc9a5cf75d17-32.mp3",
+   "durationMs": 44720,
+   "sourceHash": "b4e9fc9a5cf75d17eb4e0655686875fac90a606e03cda3a36e6abf37a792e5c4",
+   "sourceSize": 1972230,
+   "sourceMtimeMs": 1798293792020,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/default/The Tail.wav",
+   "url": "generated/audio/0a7241e12bddac9e-32.mp3",
+   "durationMs": 63600,
+   "sourceHash": "0a7241e12bddac9eebb76de6888669e6606a18734a0fa9d2eff8a76a31df5bda",
+   "sourceSize": 2804838,
+   "sourceMtimeMs": 1798293791135,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/default/kitty_cat.wav",
+   "url": "generated/audio/b35575400bba8b71-32.mp3",
+   "durationMs": 29527,
+   "sourceHash": "b35575400bba8b714b22a9d379875b06a38516f50cc7fe58b4b275c63d2b62ab",
+   "sourceSize": 1302178,
+   "sourceMtimeMs": 1784314336000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/default/party_animals.wav",
+   "url": "generated/audio/1e57bc04cd08ba29-32.mp3",
+   "durationMs": 37576,
+   "sourceHash": "1e57bc04cd08ba29ba72e87a017ac4529ad9c243d0ffb8b5e90700f9029954a1",
+   "sourceSize": 1657148,
+   "sourceMtimeMs": 1784327014000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/default/youngling.wav",
+   "url": "generated/audio/0140811358591c03-32.mp3",
+   "durationMs": 62811,
+   "sourceHash": "0140811358591c034205b0661b6250474f182e7ebf6902226038d1771b091b76",
+   "sourceSize": 2769992,
+   "sourceMtimeMs": 1784324434000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/glados/A Beautiful Trail.wav",
+   "url": "generated/audio/a085d6a956efdf62-32.mp3",
+   "durationMs": 35440,
+   "sourceHash": "a085d6a956efdf62aecb3fc71239baeec6096102ea87ecb56ba95e2d22cb9a08",
+   "sourceSize": 1562948,
+   "sourceMtimeMs": 1798304686481,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/glados/A Very Good Boy.wav",
+   "url": "generated/audio/27a9f48ee5b463c6-32.mp3",
+   "durationMs": 42800,
+   "sourceHash": "27a9f48ee5b463c63fe7b45dc9cd7ac5e434be98b8ca235d50d9f7de6a3644f5",
+   "sourceSize": 1887524,
+   "sourceMtimeMs": 1798314387117,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/glados/A Very Inconvenient Discovery.wav",
+   "url": "generated/audio/c6eac4a737709f0f-32.mp3",
+   "durationMs": 29920,
+   "sourceHash": "c6eac4a737709f0fc14c53447b4373bb0b1c44b108556e854710e7a3600e269c",
+   "sourceSize": 1319516,
+   "sourceMtimeMs": 1798304686642,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/glados/Academic Requirements.wav",
+   "url": "generated/audio/e03c940034c561f0-32.mp3",
+   "durationMs": 33160,
+   "sourceHash": "e03c940034c561f0358b22938ac77dbd4f5a10413212c59500368128800b86f4",
+   "sourceSize": 1462400,
+   "sourceMtimeMs": 1798305868924,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/glados/Business Casual.wav",
+   "url": "generated/audio/1f3515d7d6c190d6-32.mp3",
+   "durationMs": 37200,
+   "sourceHash": "1f3515d7d6c190d60db395c4fd1c22dd42eb2acbb8e6ae26329d8dd695162303",
+   "sourceSize": 1640564,
+   "sourceMtimeMs": 1798304686456,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/glados/The Artificial Intelligence's First Kink.wav",
+   "url": "generated/audio/014fc731c8adcc1c-32.mp3",
+   "durationMs": 35000,
+   "sourceHash": "014fc731c8adcc1c1bac48d57e9705f9945c4e0ab3ed49f2ae5aec0ff7594979",
+   "sourceSize": 1543544,
+   "sourceMtimeMs": 1798314387081,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/glados/The BDSM Workshop.wav",
+   "url": "generated/audio/1a1d552c1d3fb3b7-32.mp3",
+   "durationMs": 36320,
+   "sourceHash": "1a1d552c1d3fb3b77c70a7f6c278a07a6c6c180cba2e008d6d7da9c1f68efefb",
+   "sourceSize": 1601756,
+   "sourceMtimeMs": 1798305270841,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/glados/The Degradation Workshop.wav",
+   "url": "generated/audio/a736620f80084629-32.mp3",
+   "durationMs": 35760,
+   "sourceHash": "a736620f80084629a08ff81aaa8e8b0db40f21fb02cbc8ae3aa163014e533d75",
+   "sourceSize": 1577060,
+   "sourceMtimeMs": 1798314387097,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/glados/The Erotic Writing Workshop.wav",
+   "url": "generated/audio/7a2605dda65bdb9c-32.mp3",
+   "durationMs": 26560,
+   "sourceHash": "7a2605dda65bdb9ce9645b3e1001b35229041e6006e47a363c2ce6bb6e525dc3",
+   "sourceSize": 1171340,
+   "sourceMtimeMs": 1798314387028,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/glados/The Experienced Dominant.wav",
+   "url": "generated/audio/61ec4ebc525e9bec-32.mp3",
+   "durationMs": 34320,
+   "sourceHash": "61ec4ebc525e9bec488a07b5b6e61cbb546ff3fca0f7fbd1fbc33be1049b4a92",
+   "sourceSize": 1513556,
+   "sourceMtimeMs": 1798314387013,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/glados/The Inspector.wav",
+   "url": "generated/audio/066860adfedcfb94-32.mp3",
+   "durationMs": 42480,
+   "sourceHash": "066860adfedcfb9461d4afc918846fc2ed4ec3959b6e48b0e9d6e9c0069f463e",
+   "sourceSize": 1873412,
+   "sourceMtimeMs": 1798314562783,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/glados/The Jam Room.wav",
+   "url": "generated/audio/66b4fbde74657755-32.mp3",
+   "durationMs": 34240,
+   "sourceHash": "66b4fbde746577552a64b40d6e4005e10ba3d3363affd43e91b2001fe3e49dd1",
+   "sourceSize": 1510028,
+   "sourceMtimeMs": 1798305868888,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/glados/The January First Experiment_nye.wav",
+   "url": "generated/audio/f32f2835bfb23cae-32.mp3",
+   "durationMs": 32880,
+   "sourceHash": "f32f2835bfb23caeb31fbf6b9ede0292cab0cfcede401a4e03ab7ba6eb42aa50",
+   "sourceSize": 1450052,
+   "sourceMtimeMs": 1798314387140,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/glados/The Metamour.wav",
+   "url": "generated/audio/4bd3cc62d7f177c5-32.mp3",
+   "durationMs": 35440,
+   "sourceHash": "4bd3cc62d7f177c52ccd65a1163d7f7f2bc2692cfa4843484d4958c8d85f7cc1",
+   "sourceSize": 1562948,
+   "sourceMtimeMs": 1798304686604,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/glados/The Miracle of Placement.wav",
+   "url": "generated/audio/824fbfa689f8d15b-32.mp3",
+   "durationMs": 32000,
+   "sourceHash": "824fbfa689f8d15b6a5c7a3111c5224c1f18e56a2736c27e5c00d0942da83d70",
+   "sourceSize": 1411244,
+   "sourceMtimeMs": 1798304686623,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/glados/The Nonverbal Speed Dating Experiment.wav",
+   "url": "generated/audio/d34f11b481df5f45-32.mp3",
+   "durationMs": 29760,
+   "sourceHash": "d34f11b481df5f45f58225b8b813200e55fff6056d7b944623ea8630ce3d491c",
+   "sourceSize": 1312460,
+   "sourceMtimeMs": 1798314387045,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/glados/The Playspace Feedback Form.wav",
+   "url": "generated/audio/723beb08f95b1dd2-32.mp3",
+   "durationMs": 34320,
+   "sourceHash": "723beb08f95b1dd2d639befb327ea2b93b068614c9e684dc526e54d7efe64db6",
+   "sourceSize": 1513556,
+   "sourceMtimeMs": 1798314387062,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/glados/The Polycule.wav",
+   "url": "generated/audio/cfc7b94faae82482-32.mp3",
+   "durationMs": 32320,
+   "sourceHash": "cfc7b94faae82482a5e14a3ab32bca7aa3add5a918fe82b9e42dfa9d8bc38904",
+   "sourceSize": 1425356,
+   "sourceMtimeMs": 1798304686564,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/glados/The Quartermistress.wav",
+   "url": "generated/audio/7637d9ac6f10caa0-32.mp3",
+   "durationMs": 33600,
+   "sourceHash": "7637d9ac6f10caa0ec6726d8f392377bc5b7fc084ea0353c3685c6463bb58026",
+   "sourceSize": 1481804,
+   "sourceMtimeMs": 1798304686501,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/glados/The Real Kink.wav",
+   "url": "generated/audio/2963b239a996e28d-32.mp3",
+   "durationMs": 26220,
+   "sourceHash": "2963b239a996e28de91ae39a179ceeca441d8140df67a64487abe58bed3b8c89",
+   "sourceSize": 1156346,
+   "sourceMtimeMs": 1798305270860,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/glados/The Ride Home.wav",
+   "url": "generated/audio/ac6f40ccbca930e6-32.mp3",
+   "durationMs": 45600,
+   "sourceHash": "ac6f40ccbca930e6dad969d9f8b539a2719dd014d691215c2332c6e2cf54763a",
+   "sourceSize": 2011004,
+   "sourceMtimeMs": 1798305868867,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/glados/The Rope Workshop.wav",
+   "url": "generated/audio/64d3c76e710b04d3-32.mp3",
+   "durationMs": 29920,
+   "sourceHash": "64d3c76e710b04d3722c071e30dd459e2ce733bf50be659b908b1ff2d2ed94e2",
+   "sourceSize": 1319516,
+   "sourceMtimeMs": 1798305270897,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/glados/The Safe Word.wav",
+   "url": "generated/audio/3ed9db159518fa39-32.mp3",
+   "durationMs": 31200,
+   "sourceHash": "3ed9db159518fa395e68d51bc02d8b4aec6b04c4b82a84d22177934cd5647c71",
+   "sourceSize": 1375964,
+   "sourceMtimeMs": 1798305270879,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/glados/The Sauna Etiquette Committee.wav",
+   "url": "generated/audio/e3c1370abe67e169-32.mp3",
+   "durationMs": 39040,
+   "sourceHash": "e3c1370abe67e1699e73be9bcf45247b1660a031111bf061b010538c02bb21a4",
+   "sourceSize": 1721708,
+   "sourceMtimeMs": 1798314562760,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/glados/The Sound Bath.wav",
+   "url": "generated/audio/4281ce0c3c4a57d1-32.mp3",
+   "durationMs": 34240,
+   "sourceHash": "4281ce0c3c4a57d12fc0baadff954500b5aa00bbfa0d5101b3f0038dd041efd0",
+   "sourceSize": 1510028,
+   "sourceMtimeMs": 1798305868905,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/glados/The Walk of Shame.wav",
+   "url": "generated/audio/3b1123dca8cb1ec6-32.mp3",
+   "durationMs": 42240,
+   "sourceHash": "3b1123dca8cb1ec64d99314fecd4bcad3ac2199e261904298bea97cd7c29f22d",
+   "sourceSize": 1862828,
+   "sourceMtimeMs": 1798314562738,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/glados/Your Primary Partner.wav",
+   "url": "generated/audio/9ea55a745bf34e52-32.mp3",
+   "durationMs": 31080,
+   "sourceHash": "9ea55a745bf34e521e98cbfee6fd1ead79c59b7344e9cb60f9c397936f822c7e",
+   "sourceSize": 1370672,
+   "sourceMtimeMs": 1798304686583,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/07_silly_absurd/default/The Cold Plunge.wav",
+   "url": "generated/audio/fd81a0c442c5be53-32.mp3",
+   "durationMs": 55680,
+   "sourceHash": "fd81a0c442c5be53ccbef6e12ec531e18f5fa13e61811a5855ea7e8f3a7ac137",
+   "sourceSize": 2455566,
+   "sourceMtimeMs": 1798293791221,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/07_silly_absurd/default/The Courtship of the Northern European.wav",
+   "url": "generated/audio/8dcdbf68d98bea1a-32.mp3",
+   "durationMs": 46400,
+   "sourceHash": "8dcdbf68d98bea1a46f0539d49b7a6f88ced04adc43dacd831ecbe55f8ace5ef",
+   "sourceSize": 2046284,
+   "sourceMtimeMs": 1798313062719,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/07_silly_absurd/default/The Finnish Connection.wav",
+   "url": "generated/audio/2dcb458e21c9d84e-32.mp3",
+   "durationMs": 41760,
+   "sourceHash": "2dcb458e21c9d84e9347351398145a026a6a98f8678125493ce78734a975c022",
+   "sourceSize": 1841694,
+   "sourceMtimeMs": 1798293792093,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/07_silly_absurd/default/The Finnish Facilitator.wav",
+   "url": "generated/audio/d6b686b83aaca682-32.mp3",
+   "durationMs": 44000,
+   "sourceHash": "d6b686b83aaca682d1ffd8e15928dfe5aa0fa5a79f843492b50649d75f44d005",
+   "sourceSize": 1940478,
+   "sourceMtimeMs": 1798293792291,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/07_silly_absurd/default/The Forgotten Towel.wav",
+   "url": "generated/audio/fbd35b1a09452d80-32.mp3",
+   "durationMs": 64240,
+   "sourceHash": "fbd35b1a09452d80e91209734ffb963e58be44dc0d395d73bec2302362e7626d",
+   "sourceSize": 2833062,
+   "sourceMtimeMs": 1798293791211,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/07_silly_absurd/default/The Great Equalizer.wav",
+   "url": "generated/audio/dd1b77a8e40f0c98-32.mp3",
+   "durationMs": 59600,
+   "sourceHash": "dd1b77a8e40f0c98714a21999cb59ede7f4549ced3975b7c2f1a1a2c1285b6df",
+   "sourceSize": 2628438,
+   "sourceMtimeMs": 1798293791191,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/07_silly_absurd/default/The Life Drawing Workshop.wav",
+   "url": "generated/audio/0a5159278fd5e33a-32.mp3",
+   "durationMs": 43220,
+   "sourceHash": "0a5159278fd5e33ab59635eb3a6e3332d83c8571cd49e1f051eedc40c8f88a6a",
+   "sourceSize": 1906080,
+   "sourceMtimeMs": 1798293791794,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/07_silly_absurd/default/The Norwegian Gift Economy.wav",
+   "url": "generated/audio/33412f3b5ecdc50b-32.mp3",
+   "durationMs": 38720,
+   "sourceHash": "33412f3b5ecdc50b426c8e8f261b67b2f00ec50d69b8b14c6472c0584f4cff3e",
+   "sourceSize": 1707630,
+   "sourceMtimeMs": 1798293792273,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/07_silly_absurd/default/The Recognition Problem.wav",
+   "url": "generated/audio/45e0ec9b8862888a-32.mp3",
+   "durationMs": 45360,
+   "sourceHash": "45e0ec9b8862888a5d240d05588580865bd998c80a5ffc6d0ce5d852ac0e1c4d",
+   "sourceSize": 2000420,
+   "sourceMtimeMs": 1798313062746,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/07_silly_absurd/default/The Scandinavian Amphibian.wav",
+   "url": "generated/audio/3aed04c2d1714c6c-32.mp3",
+   "durationMs": 80480,
+   "sourceHash": "3aed04c2d1714c6c1f8cf8170ac9955cb146089a0337f48748a5cfe36aa98f5d",
+   "sourceSize": 3549246,
+   "sourceMtimeMs": 1798293790815,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/07_silly_absurd/default/The Spa - The Advancement of Civilization.wav",
+   "url": "generated/audio/194effeadc5a6b56-32.mp3",
+   "durationMs": 61920,
+   "sourceHash": "194effeadc5a6b569c432543b2c6587fbdde09dcf63c6724910153ab97a7493f",
+   "sourceSize": 2730750,
+   "sourceMtimeMs": 1798293791693,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/07_silly_absurd/default/naturist_nude.wav",
+   "url": "generated/audio/5457de9f2a7846f9-32.mp3",
+   "durationMs": 53327,
+   "sourceHash": "5457de9f2a7846f983ed628e50f3254e1de724d8e73188f741f85aba42b87aa4",
+   "sourceSize": 2351752,
+   "sourceMtimeMs": 1784783634000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/07_silly_absurd/default/wet_one.wav",
+   "url": "generated/audio/520edb070254ce8d-32.mp3",
+   "durationMs": 25086,
+   "sourceHash": "520edb070254ce8d5d44078b318ed39d026f6c8aaddd68ec71ae215dc205f11e",
+   "sourceSize": 1106356,
+   "sourceMtimeMs": 1784772002000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/07_silly_absurd/new-year/A Fresh Start.wav",
+   "url": "generated/audio/84e77ab0d17e143b-32.mp3",
+   "durationMs": 61040,
+   "sourceHash": "84e77ab0d17e143ba89f3d319d34864e875641dd7223a94768488005efbaf44f",
+   "sourceSize": 2691942,
+   "sourceMtimeMs": 1798293791455,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/07_silly_absurd/new-year/The First Foot_nye.wav",
+   "url": "generated/audio/7f0ae28f74774bec-32.mp3",
+   "durationMs": 48000,
+   "sourceHash": "7f0ae28f74774bec98d9a51894425f1dd32c03418f48b05c325b722680f8ead6",
+   "sourceSize": 2116844,
+   "sourceMtimeMs": 1798313062775,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/08_nocturnal/default/A Nocturnal Duet.wav",
+   "url": "generated/audio/0211275131ec48b7-32.mp3",
+   "durationMs": 40160,
+   "sourceHash": "0211275131ec48b78224da26401a6f6a2dd84df0897c67e42e7cd2c8157aa511",
+   "sourceSize": 1771100,
+   "sourceMtimeMs": 1798304618670,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/08_nocturnal/default/The Audiophile.wav",
+   "url": "generated/audio/ed5a1df0971a04d1-32.mp3",
+   "durationMs": 53780,
+   "sourceHash": "ed5a1df0971a04d10d85e57abb7ceb0d2affdcbb3a46095be980c4fc2dc0e4f1",
+   "sourceSize": 2371742,
+   "sourceMtimeMs": 1798313847807,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/08_nocturnal/default/The Domesticated Raver.wav",
+   "url": "generated/audio/0c818931a93e0eeb-32.mp3",
+   "durationMs": 36960,
+   "sourceHash": "0c818931a93e0eeb828484ee873600291b4e098d9c3ec80618969448c7feec0a",
+   "sourceSize": 1630014,
+   "sourceMtimeMs": 1798293791930,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/08_nocturnal/default/The Dutch Observation.wav",
+   "url": "generated/audio/3d5f91b5124874d9-32.mp3",
+   "durationMs": 40480,
+   "sourceHash": "3d5f91b5124874d9361e03d27420ad0c4b8a6c3fb0487f65901ec9362501aee8",
+   "sourceSize": 1785246,
+   "sourceMtimeMs": 1798293792122,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/08_nocturnal/default/The Final Track.wav",
+   "url": "generated/audio/11d948d1d3896346-32.mp3",
+   "durationMs": 53120,
+   "sourceHash": "11d948d1d38963468d0511087f5f8c3885df065f2fde780733e3a00268e8b5bb",
+   "sourceSize": 2342670,
+   "sourceMtimeMs": 1798293791147,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/08_nocturnal/default/The Last Dancer.wav",
+   "url": "generated/audio/ee5e0641e75734bf-32.mp3",
+   "durationMs": 73680,
+   "sourceHash": "ee5e0641e75734bfd0fd0ff8360101e2d6807fb20063cd9ca4c44f40a3bb6e45",
+   "sourceSize": 3249366,
+   "sourceMtimeMs": 1798293790798,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/08_nocturnal/default/The Long Journey Home.wav",
+   "url": "generated/audio/ca19a53dff7f2b24-32.mp3",
+   "durationMs": 64640,
+   "sourceHash": "ca19a53dff7f2b242cc067c34853036df1d768b3dd8bd46a2b601fca47c555f4",
+   "sourceSize": 2850702,
+   "sourceMtimeMs": 1798293791180,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/08_nocturnal/default/The Morning Encounter.wav",
+   "url": "generated/audio/84bc3f4d32871c7f-32.mp3",
+   "durationMs": 71200,
+   "sourceHash": "84bc3f4d32871c7f93903b62183deb1c223d0da8ce434cd27cc595dea3d537e3",
+   "sourceSize": 3139998,
+   "sourceMtimeMs": 1798293791166,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/08_nocturnal/default/The Sound Engineer.wav",
+   "url": "generated/audio/d3a01076c70b94c5-32.mp3",
+   "durationMs": 50640,
+   "sourceHash": "d3a01076c70b94c53011e7037c784750003cc4bb4b742cf4a0ac4aedd5aaf9b1",
+   "sourceSize": 2233268,
+   "sourceMtimeMs": 1798313062571,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/08_nocturnal/default/zombie.wav",
+   "url": "generated/audio/a81ba18914d5e2c0-32.mp3",
+   "durationMs": 55559,
+   "sourceHash": "a81ba18914d5e2c0485e945090d1547ffb1d59c328e04cae2cd29d03c3c5b91d",
+   "sourceSize": 2450200,
+   "sourceMtimeMs": 1784784848000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/08_nocturnal/new-year/A Matter of Terminology_nye.wav",
+   "url": "generated/audio/aca93535cb90bbaf-32.mp3",
+   "durationMs": 47760,
+   "sourceHash": "aca93535cb90bbaf12f80b2f6f347c39b06cdc8e3531a9306e620319c3b4e86f",
+   "sourceSize": 2106260,
+   "sourceMtimeMs": 1798313062690,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/08_nocturnal/new-year/A Remarkable Achievement.wav",
+   "url": "generated/audio/b303ad03aedffe4d-32.mp3",
+   "durationMs": 70960,
+   "sourceHash": "b303ad03aedffe4d42474f3bbccf57609e482e3e8a65ed571a17c5e63f3b67fd",
+   "sourceSize": 3129414,
+   "sourceMtimeMs": 1798293791441,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/08_nocturnal/new-year/An Annual Tradition_nye.wav",
+   "url": "generated/audio/5d70549438931a37-32.mp3",
+   "durationMs": 44240,
+   "sourceHash": "5d70549438931a374e3d19b213733abbdfac91b65e6d42e0caffc90721f2ea20",
+   "sourceSize": 1951028,
+   "sourceMtimeMs": 1798313498708,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/08_nocturnal/new-year/The Frightened Animal_nye.wav",
+   "url": "generated/audio/8c410f626c8a859b-32.mp3",
+   "durationMs": 46320,
+   "sourceHash": "8c410f626c8a859bcdf2743a9b3f17e21479c07dbb97594d3a4e3288d9be19ba",
+   "sourceSize": 2042756,
+   "sourceMtimeMs": 1798312708302,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/08_nocturnal/new-year/The Responsible Adult_nye.wav",
+   "url": "generated/audio/d51e1583357481f6-32.mp3",
+   "durationMs": 56080,
+   "sourceHash": "d51e1583357481f61827060803af0e036c1bef29752beb0b43d6b6bd689a1a3a",
+   "sourceSize": 2473172,
+   "sourceMtimeMs": 1798313062608,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/08_nocturnal/new-years-eve/The Countdown.wav",
+   "url": "generated/audio/8b8f65c7c81f3d69-32.mp3",
+   "durationMs": 70080,
+   "sourceHash": "8b8f65c7c81f3d69294e88f76d1bd6a294cf97baddbecfb229348c9fd712550c",
+   "sourceSize": 3090606,
+   "sourceMtimeMs": 1798293791288,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/08_nocturnal/new-years-eve/The Spanish Biological Clock.wav",
+   "url": "generated/audio/911726f8e3053bf6-32.mp3",
+   "durationMs": 44240,
+   "sourceHash": "911726f8e3053bf6f7f8136003800e99ed5494b85145aa49516d1c00f0cc0f5c",
+   "sourceSize": 1951062,
+   "sourceMtimeMs": 1798293792244,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/09_naughty/default/An Introduction to Electrical Stimulation.wav",
+   "url": "generated/audio/9e8ab7c88206325b-32.mp3",
+   "durationMs": 55680,
+   "sourceHash": "9e8ab7c88206325b07043e59b189d4822331ffc5b761e171b8eb6614981efd3a",
+   "sourceSize": 2455532,
+   "sourceMtimeMs": 1798310974004,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/09_naughty/default/How to Use a Cane.wav",
+   "url": "generated/audio/7e0a555ba9f1757c-32.mp3",
+   "durationMs": 54160,
+   "sourceHash": "7e0a555ba9f1757cc21e91092cd1be1a06ce785abe24783629852341d0b062cb",
+   "sourceSize": 2388500,
+   "sourceMtimeMs": 1798310974098,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/09_naughty/default/Orgy Croquis.wav",
+   "url": "generated/audio/100fd688588edf9f-32.mp3",
+   "durationMs": 51860,
+   "sourceHash": "100fd688588edf9f7442122fcca411dd1a71a0fa6dac9a17dd67f37ef7a803a4",
+   "sourceSize": 2287070,
+   "sourceMtimeMs": 1798311153953,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/09_naughty/default/Syrup & Sin.wav",
+   "url": "generated/audio/cc82f8e019d4a4b1-32.mp3",
+   "durationMs": 57600,
+   "sourceHash": "cc82f8e019d4a4b179b6cc3c85b0dda1a0028721542ba677e64897c1a2465925",
+   "sourceSize": 2540204,
+   "sourceMtimeMs": 1798311153931,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/09_naughty/default/The Accidental Monogamist.wav",
+   "url": "generated/audio/332c8df277a49712-32.mp3",
+   "durationMs": 39520,
+   "sourceHash": "332c8df277a497120016736c4bdc7bab7e59f29809373dc097f3b9ed19e055b1",
+   "sourceSize": 1742910,
+   "sourceMtimeMs": 1798293791526,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/09_naughty/default/The Age of the Collar.wav",
+   "url": "generated/audio/9304b5e2c66b5ae1-32.mp3",
+   "durationMs": 60720,
+   "sourceHash": "9304b5e2c66b5ae1e14ae88e075bc026c03291170aab343cae9ca70cbcaf0e96",
+   "sourceSize": 2677796,
+   "sourceMtimeMs": 1798306108708,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/09_naughty/default/The Artist.wav",
+   "url": "generated/audio/50d894023f854f6c-32.mp3",
+   "durationMs": 54380,
+   "sourceHash": "50d894023f854f6ce35164e302f5136d4b12acecf1efd2b05eb06ad9e50de838",
+   "sourceSize": 2398202,
+   "sourceMtimeMs": 1798312419971,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/09_naughty/default/The Career Change.wav",
+   "url": "generated/audio/3efcfd9d08c7c2ae-32.mp3",
+   "durationMs": 49760,
+   "sourceHash": "3efcfd9d08c7c2ae85358561860b1e3fdd9b258bda4d815d4fd3d3287b83a2f2",
+   "sourceSize": 2194460,
+   "sourceMtimeMs": 1798312419947,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/09_naughty/default/The Complexities of Courtship.wav",
+   "url": "generated/audio/ec3fcb7d1792ee08-32.mp3",
+   "durationMs": 77880,
+   "sourceHash": "ec3fcb7d1792ee0892b5e300655365cd5c848c62e12be5b9324b88a8967505a6",
+   "sourceSize": 3434586,
+   "sourceMtimeMs": 1798293790764,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/09_naughty/default/The Emergency Contact.wav",
+   "url": "generated/audio/5b43f48bdf727539-32.mp3",
+   "durationMs": 41920,
+   "sourceHash": "5b43f48bdf727539deb9dabd108abef626072f29b9a43d805adf5c9e0de8b1f7",
+   "sourceSize": 1848750,
+   "sourceMtimeMs": 1798293791560,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/09_naughty/default/The Erotic Story Writing Workshop.wav",
+   "url": "generated/audio/7eceea79aa8d7679-32.mp3",
+   "durationMs": 52120,
+   "sourceHash": "7eceea79aa8d7679477a38cf9659c995bbe6dc539237d0377725e8ab7ab6358c",
+   "sourceSize": 2298536,
+   "sourceMtimeMs": 1798310974122,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/09_naughty/default/The Estonian Courtship Ritual.wav",
+   "url": "generated/audio/c5439fc080bd8154-32.mp3",
+   "durationMs": 40980,
+   "sourceHash": "c5439fc080bd815407e008996e7332b26b4fed7cc97ac6999366d1791103d228",
+   "sourceSize": 1807296,
+   "sourceMtimeMs": 1798293792139,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/09_naughty/default/The French Relationship Anarchist.wav",
+   "url": "generated/audio/900fb8009163efbd-32.mp3",
+   "durationMs": 45760,
+   "sourceHash": "900fb8009163efbd970f6babc0708ba13968f6b83ae7114631d8693cbb5ff9ad",
+   "sourceSize": 2018094,
+   "sourceMtimeMs": 1798293792381,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/09_naughty/default/The Highly Efficient Hunter.wav",
+   "url": "generated/audio/9c50c15912be8ec1-32.mp3",
+   "durationMs": 41380,
+   "sourceHash": "9c50c15912be8ec194acc8d7b7cfd2555fdb19a3007ae564d3f730abeea65ca3",
+   "sourceSize": 1824936,
+   "sourceMtimeMs": 1798293791884,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/09_naughty/default/The Local Gene Pool.wav",
+   "url": "generated/audio/d894ed996436ca25-32.mp3",
+   "durationMs": 39760,
+   "sourceHash": "d894ed996436ca257460805bd9ef716176623f539e6f65533074a849d4dd342f",
+   "sourceSize": 1753494,
+   "sourceMtimeMs": 1798293791498,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/09_naughty/default/The Massage Workshop.wav",
+   "url": "generated/audio/16b001f26f64f327-32.mp3",
+   "durationMs": 52100,
+   "sourceHash": "16b001f26f64f327929f4c1f39f1d913166457686e8caa16b47df44b6b01f829",
+   "sourceSize": 2297654,
+   "sourceMtimeMs": 1798311153905,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/09_naughty/default/The Missing Microphone Holders.wav",
+   "url": "generated/audio/a3c5e0c8275d8b58-32.mp3",
+   "durationMs": 60700,
+   "sourceHash": "a3c5e0c8275d8b582a08782e8a02b84c1a058fcadf802a2fda1e9474b6a4a14f",
+   "sourceSize": 2676914,
+   "sourceMtimeMs": 1798314172410,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/09_naughty/default/The Morning After.wav",
+   "url": "generated/audio/4d022a9237c16672-32.mp3",
+   "durationMs": 59520,
+   "sourceHash": "4d022a9237c16672e21604b4b56cc8c4d4fb8f2f2a364541659cc9479d47148b",
+   "sourceSize": 2624876,
+   "sourceMtimeMs": 1798312708137,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/09_naughty/default/The Negotiation.wav",
+   "url": "generated/audio/2ec4fbf9121f3197-32.mp3",
+   "durationMs": 70960,
+   "sourceHash": "2ec4fbf9121f319739faab9f33c09ab0f97ccda9978fa50f5cf3512211ef9c26",
+   "sourceSize": 3129414,
+   "sourceMtimeMs": 1798293791060,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/09_naughty/default/The Practical Examination.wav",
+   "url": "generated/audio/4ff2ce2214efe219-32.mp3",
+   "durationMs": 50400,
+   "sourceHash": "4ff2ce2214efe219eaa0f6b49e9ddbbf2ac318471ad3e30fc046b1b0d48c9fc9",
+   "sourceSize": 2222684,
+   "sourceMtimeMs": 1798304618649,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/09_naughty/default/The Sacred Geometry.wav",
+   "url": "generated/audio/31ff15da64b9ddaf-32.mp3",
+   "durationMs": 46880,
+   "sourceHash": "31ff15da64b9ddaf65338cfd71ceed4b0af83fff0ef4a2c1dfc6de4ba47a8799",
+   "sourceSize": 2067486,
+   "sourceMtimeMs": 1798293791546,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/09_naughty/default/The Scoutmaster.wav",
+   "url": "generated/audio/0c2faca757fb7868-32.mp3",
+   "durationMs": 37040,
+   "sourceHash": "0c2faca757fb7868c59b521fd5c402263daa0bf8c5ee1e7251f20598b45ef5c6",
+   "sourceSize": 1633542,
+   "sourceMtimeMs": 1798293791515,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/09_naughty/default/The Three Levels of Consent.wav",
+   "url": "generated/audio/36fb18306dd43493-32.mp3",
+   "durationMs": 49720,
+   "sourceHash": "36fb18306dd434933535c53efce6d8ffed652e623f44a0ea4ea137eb077efb18",
+   "sourceSize": 2192696,
+   "sourceMtimeMs": 1798312708221,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/09_naughty/default/The Time Sluts.wav",
+   "url": "generated/audio/727d7b23afaae6f2-32.mp3",
+   "durationMs": 65600,
+   "sourceHash": "727d7b23afaae6f2907cfc4ad703d1d45dd9c046859479e85bf496b256b0383d",
+   "sourceSize": 2893004,
+   "sourceMtimeMs": 1798312708170,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/09_naughty/default/The Transfer of Power.wav",
+   "url": "generated/audio/d7211377281e9650-32.mp3",
+   "durationMs": 50280,
+   "sourceHash": "d7211377281e9650b31bbdc6d8969a4a63942061ea2d1255fe13bb5bc9d7dabc",
+   "sourceSize": 2217392,
+   "sourceMtimeMs": 1798312708248,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/09_naughty/default/The Twerkshop.wav",
+   "url": "generated/audio/853d07e8677a3470-32.mp3",
+   "durationMs": 56540,
+   "sourceHash": "853d07e8677a3470cab7ca21f9d68c925d20f0a899d5cbcea53c80cfa4f5dbbf",
+   "sourceSize": 2493458,
+   "sourceMtimeMs": 1798310973980,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/09_naughty/default/The Unfortunate Scheduling Conflict.wav",
+   "url": "generated/audio/8addcacf4a7a4258-32.mp3",
+   "durationMs": 61280,
+   "sourceHash": "8addcacf4a7a4258994b71ba98583562a82dbfb9009223717f61df420126a353",
+   "sourceSize": 2702492,
+   "sourceMtimeMs": 1798312708109,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/09_naughty/default/The Vulva Immersion Workshop.wav",
+   "url": "generated/audio/ab90b567dbc688b3-32.mp3",
+   "durationMs": 57840,
+   "sourceHash": "ab90b567dbc688b338f4f8817274475db2c3bf91101ba14787ec56bf2cad302d",
+   "sourceSize": 2550788,
+   "sourceMtimeMs": 1798310974075,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/09_naughty/default/The Washing Machine.wav",
+   "url": "generated/audio/1346456a26fc3cbf-32.mp3",
+   "durationMs": 57680,
+   "sourceHash": "1346456a26fc3cbf96a9d52508bfb3c0ff55d5bd7aeaec8af7028be59708cc4f",
+   "sourceSize": 2543732,
+   "sourceMtimeMs": 1798312708196,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/09_naughty/default/The Winter Courtship.wav",
+   "url": "generated/audio/764762a13d407f61-32.mp3",
+   "durationMs": 23680,
+   "sourceHash": "764762a13d407f61f6ae7c1b8860ea46fe2b6395f1cff4882c406f494a71fd1d",
+   "sourceSize": 1044366,
+   "sourceMtimeMs": 1798293791969,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/09_naughty/default/kinkster.wav",
+   "url": "generated/audio/ce2097b80f213d48-32.mp3",
+   "durationMs": 65800,
+   "sourceHash": "ce2097b80f213d482a638779594789386439d8daefa1702caec478bf679c0fa9",
+   "sourceSize": 2901846,
+   "sourceMtimeMs": 1784786980000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/09_naughty/default/naughty_hippy.wav",
+   "url": "generated/audio/7842b4d42536db5f-32.mp3",
+   "durationMs": 19633,
+   "sourceHash": "7842b4d42536db5f40d44af6e9c96f5ebe20915e489cd70e9c31eefbd114144c",
+   "sourceSize": 865872,
+   "sourceMtimeMs": 1784788394000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/09_naughty/new-year/A Trail of Affection_nye.wav",
+   "url": "generated/audio/22b4d3505e6ca5f1-32.mp3",
+   "durationMs": 50080,
+   "sourceHash": "22b4d3505e6ca5f161d481bd0d2a5191a583800d91a8c4925ba029a9271a0194",
+   "sourceSize": 2208572,
+   "sourceMtimeMs": 1798312105033,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/09_naughty/new-year/The First Kiss.wav",
+   "url": "generated/audio/3c173da82b89193d-32.mp3",
+   "durationMs": 71120,
+   "sourceHash": "3c173da82b89193dea6557aabb70e60ad2bcde98e92df2a3dae9557f4c462d0a",
+   "sourceSize": 3136470,
+   "sourceMtimeMs": 1798293791402,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/09_naughty/new-years-eve/The Midnight Kiss.wav",
+   "url": "generated/audio/5ca55d5bc4a72194-32.mp3",
+   "durationMs": 52880,
+   "sourceHash": "5ca55d5bc4a721945dc340fa7f23898b809876f07c34f444331044ac1cca4ac7",
+   "sourceSize": 2332086,
+   "sourceMtimeMs": 1798293791086,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/10_costume_party/default/Make Your Own Fairy Wings.wav",
+   "url": "generated/audio/e36b9b819a13f5b3-32.mp3",
+   "durationMs": 55040,
+   "sourceHash": "e36b9b819a13f5b328ce1b68b4f6617cb912b91664e5a4be0fc2055ce27754e4",
+   "sourceSize": 2427308,
+   "sourceMtimeMs": 1798311153978,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/10_costume_party/default/The Accidental Authority.wav",
+   "url": "generated/audio/a6e0608d2c082f92-32.mp3",
+   "durationMs": 63440,
+   "sourceHash": "a6e0608d2c082f92e43159f5e9e2abb7b8b67c1a100d75a7cfadd9399e4cfdf0",
+   "sourceSize": 2797782,
+   "sourceMtimeMs": 1798293791239,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/10_costume_party/default/The Art of Becoming.wav",
+   "url": "generated/audio/afc2e55df788b72a-32.mp3",
+   "durationMs": 85680,
+   "sourceHash": "afc2e55df788b72a7686c5e03e9358268730376f90f872c2b3aaf378a8c856e0",
+   "sourceSize": 3778566,
+   "sourceMtimeMs": 1798293790837,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/10_costume_party/default/The Centaur.wav",
+   "url": "generated/audio/ced4bdf5b1744f77-32.mp3",
+   "durationMs": 51600,
+   "sourceHash": "ced4bdf5b1744f777c2716f0deda40a685cf1a089d1d98977cf0c10f70f9fda8",
+   "sourceSize": 2275604,
+   "sourceMtimeMs": 1798304618696,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/10_costume_party/default/The Headpiece Workshop.wav",
+   "url": "generated/audio/8bb0b60019f79f82-32.mp3",
+   "durationMs": 53200,
+   "sourceHash": "8bb0b60019f79f82b908baf8c8d69d410e985cca7dabee3fe9c75b618d5abfc5",
+   "sourceSize": 2346164,
+   "sourceMtimeMs": 1798311154001,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/10_costume_party/default/The Method Actor.wav",
+   "url": "generated/audio/01f0b1a33821ed99-32.mp3",
+   "durationMs": 68400,
+   "sourceHash": "01f0b1a33821ed99e43538b01ececa3796364b95982d8577f607e6bae1ec71f9",
+   "sourceSize": 3016518,
+   "sourceMtimeMs": 1798293791255,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/10_costume_party/default/The Peculiar Case of Nicole.wav",
+   "url": "generated/audio/46120a6909f48360-32.mp3",
+   "durationMs": 54340,
+   "sourceHash": "46120a6909f4836016e4a70bf43ba735c0adaf07775a584e371f46ebc70690d0",
+   "sourceSize": 2396438,
+   "sourceMtimeMs": 1798313062809,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/10_costume_party/default/The Recognition Problem.wav",
+   "url": "generated/audio/7cdafdb5f0280a00-32.mp3",
+   "durationMs": 67600,
+   "sourceHash": "7cdafdb5f0280a00747acecb370602ab43260b389fd94a1a38ea759ef51136e5",
+   "sourceSize": 2981238,
+   "sourceMtimeMs": 1798293791271,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/10_costume_party/default/The Scientific Classification.wav",
+   "url": "generated/audio/0574a10a0bfb6d6a-32.mp3",
+   "durationMs": 54800,
+   "sourceHash": "0574a10a0bfb6d6aeb958aea16ecf93877f972ca0414a07898b362f9ec23f543",
+   "sourceSize": 2416758,
+   "sourceMtimeMs": 1798293791813,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/10_costume_party/default/costume_placeholder.wav",
+   "url": "generated/audio/1399911079248034-32.mp3",
+   "durationMs": 7993,
+   "sourceHash": "13999110792480348df3a3c9def77d0a218114d0547f98b43919dc793740b016",
+   "sourceSize": 352556,
+   "sourceMtimeMs": 1784788644000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/10_costume_party/new-year/An Unfortunate Continuity Error_nye.wav",
+   "url": "generated/audio/9aa292761bb5012e-32.mp3",
+   "durationMs": 53840,
+   "sourceHash": "9aa292761bb5012e21e463ffb181912ffb740a142146341d0d925180022fe580",
+   "sourceSize": 2374388,
+   "sourceMtimeMs": 1798313498611,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/10_costume_party/new-year/Becoming Your Best Self.wav",
+   "url": "generated/audio/cd9af424a6cb5a0b-32.mp3",
+   "durationMs": 74240,
+   "sourceHash": "cd9af424a6cb5a0b6761c02d52681de40124ab3e58d5725890efeb205a4bc58d",
+   "sourceSize": 3274062,
+   "sourceMtimeMs": 1798293791471,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/10_costume_party/new-year/The Fireworks.wav",
+   "url": "generated/audio/c93092723ffa2e9b-32.mp3",
+   "durationMs": 61040,
+   "sourceHash": "c93092723ffa2e9b0bb120cc97843c999170d87cc38f04c06a2a6acbbc6db711",
+   "sourceSize": 2691908,
+   "sourceMtimeMs": 1798306108751,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/10_costume_party/new-year/The First Signs of Decay.wav",
+   "url": "generated/audio/b0da1a8f8d794517-32.mp3",
+   "durationMs": 70000,
+   "sourceHash": "b0da1a8f8d7945171de285675afda9cdf8250476be0b4026d788f2af79a263df",
+   "sourceSize": 3087078,
+   "sourceMtimeMs": 1798293791353,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/10_costume_party/new-year/The Sober Morning Discovery_nye.wav",
+   "url": "generated/audio/2c323a321385f680-32.mp3",
+   "durationMs": 52160,
+   "sourceHash": "2c323a321385f68096ef581b19577ac290a86e0ff8f8e9a3a6f0d9d801b1f1bf",
+   "sourceSize": 2300300,
+   "sourceMtimeMs": 1798313062842,
+   "encoding": "mp3-32"
+  }
+ ],
+ "files": [
+  {
+   "path": "/audio/types/01_intro/borderland-fridays/config.json",
+   "text": "{\n  \"priority\": 1,\n  \"timeWindows\": [\n    {\n      \"startDateTime\": \"2027-07-02T07:00:00Z\",\n      \"endDateTime\": \"2027-07-03T06:00:00Z\"\n    },\n    {\n      \"startDateTime\": \"2027-07-09T07:00:00Z\",\n      \"endDateTime\": \"2027-07-10T06:00:00Z\"\n    },\n    {\n      \"startDateTime\": \"2027-07-16T07:00:00Z\",\n      \"endDateTime\": \"2027-07-17T06:00:00Z\"\n    },\n    {\n      \"startDateTime\": \"2027-07-23T07:00:00Z\",\n      \"endDateTime\": \"2027-07-24T06:00:00Z\"\n    },\n    {\n      \"startDateTime\": \"2027-07-30T07:00:00Z\",\n      \"endDateTime\": \"2027-07-31T06:00:00Z\"\n    },\n    {\n      \"startDateTime\": \"2027-08-06T07:00:00Z\",\n      \"endDateTime\": \"2027-08-07T06:00:00Z\"\n    },\n    {\n      \"startDateTime\": \"2027-08-13T07:00:00Z\",\n      \"endDateTime\": \"2027-08-14T06:00:00Z\"\n    },\n    {\n      \"startDateTime\": \"2027-08-20T07:00:00Z\",\n      \"endDateTime\": \"2027-08-21T06:00:00Z\"\n    },\n    {\n      \"startDateTime\": \"2027-08-27T07:00:00Z\",\n      \"endDateTime\": \"2027-08-28T06:00:00Z\"\n    }\n  ]\n}\n"
+  },
+  {
+   "path": "/audio/types/01_intro/new-year/config.json",
+   "text": "{\n  \"priority\": 10,\n  \"timeWindows\": [\n    {\n      \"startDateTime\": \"2027-01-01T00:00:00Z\",\n      \"endDateTime\": \"2027-01-02T23:59:59Z\"\n    }\n  ]\n}\n"
+  },
+  {
+   "path": "/audio/types/02_plainClothes/steve/config.json",
+   "text": "{\n  \"priority\": 10,\n  \"timeWindows\": [\n    {\n      \"startDateTime\": \"2027-01-01T00:00:00Z\",\n      \"endDateTime\": \"2027-12-31T23:59:59Z\"\n    }\n  ]\n}\n"
+  },
+  {
+   "path": "/audio/types/03_peacocks/god/config.json",
+   "text": "{\n  \"priority\": 10,\n  \"timeWindows\": [\n    {\n      \"startDateTime\": \"2027-01-01T00:00:00Z\",\n      \"endDateTime\": \"2027-12-31T23:59:59Z\"\n    }\n  ]\n}\n"
+  },
+  {
+   "path": "/audio/types/04_groups/new-year/config.json",
+   "text": "{\n  \"prepend\": true,\n  \"timeWindows\": [\n    {\n      \"startDateTime\": \"2027-01-01T00:00:00Z\",\n      \"endDateTime\": \"2027-01-02T23:59:59Z\"\n    }\n  ]\n}\n"
+  },
+  {
+   "path": "/audio/types/04_groups/new-years-eve/config.json",
+   "text": "{\n  \"prepend\": true,\n  \"timeWindows\": [\n    {\n      \"startDateTime\": \"2026-12-31T00:00:00Z\",\n      \"endDateTime\": \"2026-12-31T23:59:59Z\"\n    }\n  ]\n}\n"
+  },
+  {
+   "path": "/audio/types/05_naturalists/new-year/config.json",
+   "text": "{\n  \"prepend\": true,\n  \"timeWindows\": [\n    {\n      \"startDateTime\": \"2027-01-01T00:00:00Z\",\n      \"endDateTime\": \"2027-01-02T23:59:59Z\"\n    }\n  ]\n}\n"
+  },
+  {
+   "path": "/audio/types/06_animals/glados/config.json",
+   "text": "{\n  \"priority\": 10,\n  \"timeWindows\": [\n    {\n      \"startDateTime\": \"2027-01-01T00:00:00Z\",\n      \"endDateTime\": \"2027-12-31T23:59:59Z\"\n    }\n  ]\n}\n"
+  },
+  {
+   "path": "/audio/types/07_silly_absurd/new-year/config.json",
+   "text": "{\n  \"prepend\": true,\n  \"timeWindows\": [\n    {\n      \"startDateTime\": \"2027-01-01T00:00:00Z\",\n      \"endDateTime\": \"2027-01-02T23:59:59Z\"\n    }\n  ]\n}\n"
+  },
+  {
+   "path": "/audio/types/08_nocturnal/new-year/config.json",
+   "text": "{\n  \"prepend\": true,\n  \"timeWindows\": [\n    {\n      \"startDateTime\": \"2027-01-01T00:00:00Z\",\n      \"endDateTime\": \"2027-01-02T23:59:59Z\"\n    }\n  ]\n}\n"
+  },
+  {
+   "path": "/audio/types/08_nocturnal/new-years-eve/config.json",
+   "text": "{\n  \"prepend\": true,\n  \"timeWindows\": [\n    {\n      \"startDateTime\": \"2026-12-31T00:00:00Z\",\n      \"endDateTime\": \"2026-12-31T23:59:59Z\"\n    }\n  ]\n}\n"
+  },
+  {
+   "path": "/audio/types/09_naughty/new-year/config.json",
+   "text": "{\n  \"prepend\": true,\n  \"timeWindows\": [\n    {\n      \"startDateTime\": \"2027-01-01T00:00:00Z\",\n      \"endDateTime\": \"2027-01-02T23:59:59Z\"\n    }\n  ]\n}\n"
+  },
+  {
+   "path": "/audio/types/09_naughty/new-years-eve/config.json",
+   "text": "{\n  \"prepend\": true,\n  \"timeWindows\": [\n    {\n      \"startDateTime\": \"2026-12-31T00:00:00Z\",\n      \"endDateTime\": \"2026-12-31T23:59:59Z\"\n    }\n  ]\n}\n"
+  },
+  {
+   "path": "/audio/types/10_costume_party/new-year/config.json",
+   "text": "{\n  \"prepend\": true,\n  \"timeWindows\": [\n    {\n      \"startDateTime\": \"2027-01-01T00:00:00Z\",\n      \"endDateTime\": \"2027-01-02T23:59:59Z\"\n    }\n  ]\n}\n"
+  },
+  {
+   "path": "/safari-conf.json",
+   "text": "{\n  \"buttonDebounceMs\": 50,\n  \"buttonClickMaxHoldMs\": 1000,\n\n  \"eventHistoryWindowMs\": 3000,\n  \"patternCooldownMs\": 1500,\n  \"maxTapHoldMs\": 200,\n  \"loopResetMs\": 300000,\n\n  \"sweepWindowMs\": 2000,\n  \"sweepMinStepGapMs\": 30,\n  \"sosWindowMs\": 5000,\n  \"sosTapThreshold\": 7,\n  \"hammerWindowMs\": 3000,\n  \"hammerTapThreshold\": 7,\n  \"teamEffortWindowMs\": 150,\n  \"fastClickPairWindowMs\": 150,\n  \"longHoldMs\": 3000,\n  \"multiHoldMs\": 3000,\n  \"multiHoldJoinWindowMs\": 1000,\n  \"allButtonsHeldMs\": 5000,\n  \"allButtonsJoinWindowMs\": 1000,\n  \"chaosBurstWindowMs\": 3000,\n  \"chaosBurstThreshold\": 10,\n  \"multiClickWindowMs\": 2000,\n  \"multiClickThreshold\": 4\n}\n"
+  }
+ ]
+}

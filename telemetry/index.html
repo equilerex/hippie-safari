@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hippy Safari analytics</title>
+<style>
+  :root {
+    --page: #f9f9f9; --surface: #ffffff; --text: #191919; --muted: #666666;
+    --grid: #e7e7e7; --axis: #c2c2c2;
+    --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600;
+    --series-1-soft: #84b9f3; --none: #c9c9c9; --critical: #dc3c3d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #0b0b0b; --surface: #191919; --text: #efefef; --muted: #9c9c9c;
+      --grid: #303030; --axis: #474747;
+      --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05;
+      --series-1-soft: #1757ac; --none: #4a4a4a;
+    }
+  }
+  [hidden] { display: none !important; }
+  a { color: var(--series-1); }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--page); color: var(--text); line-height: 1.5; }
+  main { max-width: 1200px; margin: 0 auto; padding: 1.5rem 1rem; }
+  h1 { font-size: 1.4rem; margin-bottom: 1rem; }
+  h2 { font-size: 1.05rem; margin-bottom: 0.25rem; }
+  .note, #status { color: var(--muted); font-size: 0.85rem; }
+  .controls { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; margin-bottom: 0.75rem; }
+  .controls label { display: flex; flex-direction: column; font-size: 0.75rem; color: var(--muted); gap: 0.25rem; }
+  input, button { font: inherit; font-size: 0.85rem; background: var(--surface); color: var(--text); border: 1px solid var(--axis); border-radius: 4px; padding: 0.35rem 0.6rem; }
+  input[type="number"] { width: 7rem; }
+  button { cursor: pointer; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; margin: 1rem 0; }
+  .tile, section { background: var(--surface); border: 1px solid var(--grid); border-radius: 8px; padding: 1rem; }
+  .tile b { display: block; font-size: 1.6rem; }
+  .tile span { color: var(--muted); font-size: 0.8rem; }
+  section { margin-bottom: 1.5rem; }
+  .scroll { max-height: 420px; overflow: auto; margin-top: 0.5rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 0.35rem 0.6rem; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+  th { position: sticky; top: 0; background: var(--surface); color: var(--muted); font-weight: 600; }
+  .tag { border: 1px solid var(--axis); border-radius: 3px; padding: 0 0.35rem; margin-right: 0.25rem; }
+  .empty { color: var(--muted); padding: 2rem 0; text-align: center; font-size: 0.85rem; }
+</style>
+<script src="./highcharts.js"></script>
+<script src="./heatmap.js"></script>
+</head>
+<body>
+<main>
+  <a id="back" hidden>Back to the box</a>
+  <h1>Hippy Safari analytics</h1>
+  <div class="controls">
+    <label>Log files <input type="file" id="files" multiple accept=".json"></label>
+    <label>New session after (seconds without a press) <input type="number" id="sessionGapSec" value="90" min="10" step="10"></label>
+    <label>Skip counts from (ms listened) <input type="number" id="minListenMs" value="2000" min="0" step="500"></label>
+    <button id="export">Export sessions CSV</button>
+  </div>
+  <div id="status">Select log files to begin.</div>
+  <div class="tiles" id="tiles"></div>
+
+  <section>
+    <h2>Button popularity</h2>
+    <p class="note">Column height is presses. Blue segments are listens to the end, one per clip. Grey is every other press.</p>
+    <div id="popularity"></div>
+  </section>
+  <section>
+    <h2>Most skipped clips</h2>
+    <p class="note">A skip is a clip cut off by a press or an egg after at least the listen threshold.</p>
+    <div id="skips"></div>
+  </section>
+  <section>
+    <h2>What people press next</h2>
+    <p class="note">Row is the button pressed, column the next press in the same session. The diagonal is the next clip of the same button.</p>
+    <div id="next"></div>
+  </section>
+  <section>
+    <h2>Sessions</h2>
+    <p class="note">Sequence score: share of clip changes that stay on a button, or move to the next button after hearing all its clips.</p>
+    <div class="scroll" id="sessions"></div>
+  </section>
+  <section>
+    <h2>Easter eggs</h2>
+    <p class="note">Times found, split by what completed the gesture.</p>
+    <div id="eggs"></div>
+    <div class="scroll" id="eggTable"></div>
+  </section>
+  <section class="boxOnly">
+    <h2>Uptime and activity</h2>
+    <p class="note">Presses per 15 minutes. Shaded: no heartbeat for over 65 minutes (box off or logging down). Lines: boots. Drag to zoom.</p>
+    <div id="uptime"></div>
+  </section>
+  <section class="boxOnly">
+    <h2>Health</h2>
+    <div class="tiles" id="healthTiles"></div>
+    <div class="scroll" id="health"></div>
+  </section>
+</main>
+
+<script>
+const EVT = { STARTED: 2, ENDED: 3, SD_ERROR: 5, SD_RECOVERED: 6, CONFIG_ERROR: 7,
+  EGG: 11, PRESS: 13, FALLBACK: 14, BOOT: 15, HEARTBEAT: 16 };
+const EGG_NAMES = { 1: 'SECRET_BUTTON', 2: 'ASCENDING_SWEEP', 3: 'SOS_MORSE', 4: 'HAMMER_SINGLE', 5: 'TEAM_EFFORT',
+  6: 'FAST_CLICK_PAIR', 7: 'LONG_HOLD_SUSTAINED', 8: 'MULTI_HOLD', 9: 'ALL_BUTTONS_HELD', 10: 'CHAOS_BURST',
+  11: 'MULTI_CLICK', 12: 'DESCENDING_SWEEP' };
+const SECRET_BUTTON = 255;
+const HEARTBEAT_LIMIT_S = 65 * 60;
+const CLOCK_SET_TS = 1577836800;  // 2020-01-01, anything earlier means the clock was unset
+const NEEDS_NEW = 'Needs logs from the current firmware.';
+
+let events = [];
+let skippedLines = 0;
+let sessionRows = [];
+
+const $ = id => document.getElementById(id);
+const escapeHtml = text => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const baseName = path => String(path || '').split('/').pop().replace(/\.(wav|mp3)$/i, '');
+// Folder kept unless it is default/: friday/01 and 01 are different clips
+const clipName = path => {
+  const folder = String(path || '').split('/').slice(-2, -1)[0];
+  return (folder && folder !== 'default' ? folder + '/' : '') + baseName(path);
+};
+const shortType = name => String(name).replace(/^\d+_/, '');
+const addTo = (map, key, by = 1) => map.set(key, (map.get(key) || 0) + by);
+const percent = (part, whole) => whole ? Math.round(100 * part / whole) + '%' : '-';
+// ts is the box's wall clock stored as UTC, so show it as UTC
+const when = ts => ts > CLOCK_SET_TS ? new Date(ts * 1000).toISOString().replace('T', ' ').slice(0, 19) : 'clock not set';
+
+// ---------------------------------------------------------------- loading
+
+function parseLog(text) {
+  const lines = [];
+  for (const raw of text.split('\n')) {
+    const line = raw.trim();
+    if (!line) continue;
+    // Old logs have lines split by a full buffer
+    if (!line.startsWith('{') && lines.length) lines[lines.length - 1] += line;
+    else lines.push(line);
+  }
+  for (const line of lines) {
+    try { events.push(JSON.parse(line)); }
+    catch (error) { skippedLines++; }
+  }
+}
+
+async function loadTexts(names, read) {
+  events = [];
+  skippedLines = 0;
+  for (const name of names) {
+    try { parseLog(await read(name)); }
+    catch (error) { console.warn('Could not load', name, error); }
+  }
+  events.sort((a, b) => a.ts - b.ts || (a.up || 0) - (b.up || 0));
+  render();
+}
+
+function loadPicked(fileList) {
+  const files = Array.from(fileList).filter(f => f.name !== 'keymap.json').sort((a, b) => a.name.localeCompare(b.name));
+  return loadTexts(files, file => file.text());
+}
+
+// Served by the box itself: fetch the log list
+async function loadFromDevice() {
+  try {
+    const names = await (await fetch('/logs/list')).json();
+    await loadTexts(names.sort(), async name => (await fetch('/' + name)).text());
+  } catch (error) {
+    $('status').textContent = 'No device log list. Select log files.';
+  }
+}
+
+// Opened from the web version: ?event= names whose visits to show
+async function loadFromWeb(event) {
+  document.querySelectorAll('.boxOnly').forEach(node => { node.hidden = true; });
+  $('back').href = '../index.html?event=' + encodeURIComponent(event);
+  $('back').hidden = false;
+  try {
+    const { api } = (await import('../config.js')).default;
+    if (!api) throw new Error('no server');
+    const response = await fetch(`${api}telemetry?event=${encodeURIComponent(event)}`);
+    if (!response.ok) throw new Error(response.status);
+    await loadTexts([event], () => response.text());
+    $('status').textContent = `Visits to the web version, ${event}: ${$('status').textContent}`;
+  } catch (error) {
+    $('status').textContent = 'Telemetry is not available right now. You can still select log files.';
+  }
+}
+
+// ---------------------------------------------------------------- model
+
+// Raw events -> presses, clip starts and clip ends, for both log formats
+function buildModel() {
+  const isNew = events.some(e => (e.evt === EVT.PRESS && e.btn !== undefined) || e.evt === EVT.HEARTBEAT || e.evt === EVT.BOOT);
+  // Which folder a button plays can change with the card, so map it per boot. In web
+  // logs every visit (sid) is its own box, and visits overlap.
+  const typesNow = new Map();  // sid -> button -> type since the last boot
+  const typesOf = new Map();   // event -> that map
+  const buttonOrder = new Map();
+  for (const e of events) {
+    if (e.evt === EVT.BOOT || !typesNow.has(e.sid)) typesNow.set(e.sid, new Map());
+    typesOf.set(e, typesNow.get(e.sid));
+    if (e.evt === EVT.STARTED && e.btn !== undefined) {
+      typesOf.get(e).set(e.btn, e.type);
+      buttonOrder.set(e.type, e.btn);
+    }
+  }
+  const buttonName = e => typesOf.get(e).get(e.btn) || 'button ' + (e.btn + 1);
+  const isOldClip = e => e.btn === undefined && e.type && !String(e.type).startsWith('EGG_');
+
+  const model = { isNew, buttonOrder, presses: [], starts: [], ends: [], timeline: [] };
+  for (const e of events) {
+    let item = null;
+    if (e.evt === EVT.PRESS && e.btn !== undefined && e.btn !== SECRET_BUTTON && !e.lock) {
+      item = { kind: 'press', ts: e.ts, button: buttonName(e) };
+      model.presses.push(item);
+    } else if (e.evt === EVT.STARTED && (e.btn !== undefined || isOldClip(e))) {
+      item = { kind: 'start', ts: e.ts, button: e.type || buttonName(e), clip: clipName(e.var), mode: e.mode || '' };
+      model.starts.push(item);
+      if (e.btn === undefined) {
+        // Old logs have no raw presses: a started clip stands in for one
+        const press = { kind: 'press', ts: e.ts, button: item.button, sid: e.sid };
+        model.presses.push(press);
+        model.timeline.push(press);
+      }
+    } else if (e.evt === EVT.ENDED && (e.end !== undefined || isOldClip(e))) {
+      item = { kind: 'end', ts: e.ts, button: e.btn !== undefined ? buttonName(e) : e.type, clip: clipName(e.var),
+        end: e.end || (e.complete ? 'done' : 'unknown'), played: e.played !== undefined ? e.played : e.actDur || 0, len: e.len || 0 };
+      model.ends.push(item);
+    } else if (e.evt === EVT.EGG) {
+      item = { kind: 'egg', ts: e.ts, egg: e.egg, at: e.at };
+    } else if (e.evt === EVT.STARTED && String(e.type).startsWith('EGG_')) {
+      // Old ids don't match today's: the folder in the file path does
+      const folder = String(e.var).split('/easter-egg/')[1]?.split('/')[0];
+      const id = Object.keys(EGG_NAMES).find(key => EGG_NAMES[key] === folder);
+      item = { kind: 'egg', ts: e.ts, egg: Number(id ?? String(e.type).slice(4)), at: 'old log' };
+    }
+    if (item) model.timeline.push(Object.assign(item, { sid: e.sid }));
+  }
+  return model;
+}
+
+// The only place that knows how sessions are cut. Today: a gap without presses.
+// A presence sensor would become a second strategy here.
+function buildSessions(timeline, strategy) {
+  const sessions = [];
+  const open = new Map();  // sid -> its session. One entry for the real box, which has no sid
+  for (const item of timeline) {
+    let current = open.get(item.sid) ?? null;
+    if (item.kind === 'press' && (!current || item.ts - current.lastPress > strategy.gapSec)) {
+      current = { start: item.ts, end: item.ts, lastPress: item.ts, items: [] };
+      sessions.push(current);
+      open.set(item.sid, current);
+    }
+    if (!current) continue;
+    if (item.kind === 'press') current.lastPress = item.ts;
+    // What happens long after the last press is left out
+    if (item.ts - current.lastPress <= strategy.gapSec) {
+      current.end = item.ts;
+      current.items.push(item);
+    }
+  }
+  return sessions;
+}
+
+function describeSession(session, model, clipsPerButtonMode) {
+  const of = kind => session.items.filter(i => i.kind === kind);
+  const starts = of('start');
+  const heard = new Map();
+  let inSequence = 0;
+  starts.forEach((start, i) => {
+    const previous = starts[i - 1];
+    if (previous) {
+      const stays = start.button === previous.button;
+      const clips = clipsPerButtonMode.get(`${previous.button}\n${previous.mode}`);
+      const finished = Array.from(clips).every(clip => heard.get(previous.button)?.has(clip));
+      const nextButton = model.buttonOrder.get(start.button) === model.buttonOrder.get(previous.button) + 1;
+      if (stays || (finished && nextButton)) inSequence++;
+    }
+    if (!heard.has(start.button)) heard.set(start.button, new Set());
+    heard.get(start.button).add(start.clip);
+  });
+
+  const row = {
+    start: session.start,
+    duration: session.end - session.start,
+    presses: of('press').length,
+    completed: of('end').filter(i => i.end === 'done').length,
+    distinct: Array.from(heard.values()).reduce((sum, clips) => sum + clips.size, 0),
+    buttons: new Set(of('press').map(i => i.button)).size,
+    eggs: of('egg').length,
+    score: starts.length > 1 ? inSequence / (starts.length - 1) : null,
+    tags: []
+  };
+  if (row.distinct >= 6) row.tags.push(row.score >= 0.7 ? 'Systematic explorer' : 'Shuffle explorer');
+  if (row.completed >= 2 && row.presses <= 5) row.tags.push('Listener');
+  return row;
+}
+
+// ---------------------------------------------------------------- views
+
+function chart(id, options) {
+  const axis = { gridLineColor: cssVar('--grid'), lineColor: cssVar('--axis'), tickColor: cssVar('--axis'),
+    labels: { style: { color: cssVar('--muted') } }, title: { style: { color: cssVar('--muted') } } };
+  $(id).innerHTML = '';
+  return Highcharts.chart(id, Highcharts.merge({
+    chart: { backgroundColor: 'transparent' },
+    title: { text: null },
+    credits: { enabled: false },
+    accessibility: { enabled: false },
+    legend: { itemStyle: { color: cssVar('--text') }, itemHoverStyle: { color: cssVar('--series-1') } }
+  }, options, { xAxis: Highcharts.merge(axis, options.xAxis), yAxis: Highcharts.merge(axis, options.yAxis) }));
+}
+
+function empty(id, text) {
+  $(id).innerHTML = `<div class="empty">${escapeHtml(text)}</div>`;
+}
+
+// Cells are HTML: escape anything that came from a log
+function table(id, headers, rows) {
+  if (!rows.length) return empty(id, 'Nothing recorded.');
+  $(id).innerHTML = `<table><thead><tr>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead>` +
+    `<tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+
+function tiles(id, entries) {
+  $(id).innerHTML = entries.map(([label, value]) => `<div class="tile"><b>${escapeHtml(value)}</b><span>${escapeHtml(label)}</span></div>`).join('');
+}
+
+function sortedButtons(model, names) {
+  return Array.from(names).sort((a, b) =>
+    (model.buttonOrder.get(a) ?? 99) - (model.buttonOrder.get(b) ?? 99) || String(a).localeCompare(String(b)));
+}
+
+function renderPopularity(model) {
+  const presses = new Map();
+  model.presses.forEach(p => addTo(presses, p.button));
+  const buttons = sortedButtons(model, presses.keys());
+  if (!buttons.length) return empty('popularity', 'No presses in these logs.');
+
+  const clips = new Map();  // button -> clip -> { starts, done }
+  const clipStats = (button, clip) => {
+    if (!clips.has(button)) clips.set(button, new Map());
+    if (!clips.get(button).has(clip)) clips.get(button).set(clip, { starts: 0, done: 0 });
+    return clips.get(button).get(clip);
+  };
+  model.starts.forEach(s => clipStats(s.button, s.clip).starts++);
+  model.ends.filter(e => e.end === 'done').forEach(e => clipStats(e.button, e.clip).done++);
+
+  const notFinished = buttons.map((button, x) => {
+    const done = Array.from((clips.get(button) || new Map()).values()).reduce((sum, c) => sum + c.done, 0);
+    return { x, y: Math.max(0, presses.get(button) - done), custom: `${presses.get(button)} presses, ${done} finished` };
+  });
+  const series = [];
+  buttons.forEach((button, x) => {
+    Array.from(clips.get(button) || []).sort((a, b) => a[0].localeCompare(b[0])).forEach(([clip, stats], i) => {
+      if (!stats.done) return;
+      // Two shades of one hue: neighbours stay apart, the tooltip names the clip
+      series.push({ name: escapeHtml(clip), color: cssVar(i % 2 ? '--series-1-soft' : '--series-1'), data: [{ x, y: stats.done,
+        custom: `${stats.starts} starts, ${stats.done} finished (${percent(stats.done, stats.starts)})` }] });
+    });
+  });
+
+  // Last series = top of the stack (reversedStacks: false)
+  series.push({ name: 'Not finished', color: cssVar('--none'), data: notFinished });
+
+  chart('popularity', {
+    chart: { type: 'column' },
+    xAxis: { categories: buttons.map(b => escapeHtml(shortType(b))) },
+    yAxis: { title: { text: 'Presses' }, allowDecimals: false, reversedStacks: false,
+      stackLabels: { enabled: true, style: { color: cssVar('--text'), textOutline: 'none' } } },
+    legend: { enabled: false },
+    plotOptions: { column: { stacking: 'normal', borderWidth: 1, borderColor: cssVar('--surface'), maxPointWidth: 80 } },
+    tooltip: { formatter() { return `<b>${this.series.name}</b><br>${this.options.custom}`; } },
+    series
+  });
+}
+
+function renderSkips(model, minListenMs) {
+  if (!model.isNew) return empty('skips', NEEDS_NEW);
+  const stats = new Map();
+  const clip = item => {
+    const key = `${shortType(item.button)} / ${item.clip}`;
+    if (!stats.has(key)) stats.set(key, { name: key, starts: 0, skips: 0, played: 0, share: 0, shares: 0 });
+    return stats.get(key);
+  };
+  model.starts.forEach(s => clip(s).starts++);
+  model.ends.filter(e => (e.end === 'click' || e.end === 'egg') && e.played >= minListenMs).forEach(e => {
+    const s = clip(e);
+    s.skips++;
+    s.played += e.played;
+    if (e.len) { s.share += e.played / e.len; s.shares++; }
+  });
+  const rows = Array.from(stats.values()).filter(s => s.skips).sort((a, b) => b.skips - a.skips).slice(0, 15);
+  if (!rows.length) return empty('skips', 'No skips at this threshold.');
+
+  chart('skips', {
+    chart: { type: 'bar', height: 90 + rows.length * 34 },
+    xAxis: { categories: rows.map(r => escapeHtml(r.name)) },
+    yAxis: { title: { text: 'Skips' }, allowDecimals: false, maxPadding: 0.45 },
+    legend: { enabled: false },
+    tooltip: { formatter() { const r = rows[this.index]; return `<b>${escapeHtml(r.name)}</b><br>${r.skips} skips of ${r.starts} starts`; } },
+    series: [{ name: 'Skips', color: cssVar('--series-1'), borderRadius: 4, maxPointWidth: 22, data: rows.map(r => r.skips),
+      dataLabels: { enabled: true, inside: false, crop: false, overflow: 'allow', style: { color: cssVar('--text'), fontWeight: 'normal', textOutline: 'none' },
+        formatter() {
+          const r = rows[this.index];
+          const share = r.shares ? ` (${Math.round(100 * r.share / r.shares)}%)` : '';
+          return `${percent(r.skips, r.starts)} skipped, after ${(r.played / r.skips / 1000).toFixed(1)} s${share}`;
+        } } }]
+  });
+}
+
+function renderNext(model, sessions) {
+  if (!model.isNew) return empty('next', NEEDS_NEW);
+  const transitions = new Map();
+  sessions.forEach(session => {
+    const presses = session.items.filter(i => i.kind === 'press');
+    for (let i = 1; i < presses.length; i++) addTo(transitions, `${presses[i - 1].button}\n${presses[i].button}`);
+  });
+  if (!transitions.size) return empty('next', 'No session with two presses.');
+  const buttons = sortedButtons(model, new Set(model.presses.map(p => p.button)));
+  const names = buttons.map(b => escapeHtml(shortType(b)));
+  const data = [];
+  buttons.forEach((from, y) => buttons.forEach((to, x) => data.push([x, y, transitions.get(`${from}\n${to}`) || 0])));
+
+  chart('next', {
+    chart: { type: 'heatmap', height: 120 + buttons.length * 44 },
+    xAxis: { categories: names, title: { text: 'Next press' } },
+    yAxis: { categories: names, title: { text: 'Pressed' }, reversed: true },
+    colorAxis: { min: 0, minColor: cssVar('--surface'), maxColor: cssVar('--series-1') },
+    legend: { enabled: false },
+    tooltip: { formatter() { return `${names[this.y]} then ${names[this.x]}: <b>${this.options.value}</b>`; } },
+    series: [{ data, borderWidth: 2, borderColor: cssVar('--surface'), dataLabels: { enabled: true } }]
+  });
+}
+
+function renderSessions(rows) {
+  table('sessions', ['Start', 'Duration', 'Presses', 'Heard to the end', 'Distinct clips', 'Buttons', 'Eggs', 'Sequence', 'Tags'],
+    rows.slice().reverse().map(r => [when(r.start), r.duration + ' s', r.presses, r.completed, r.distinct, r.buttons, r.eggs,
+      r.score === null ? '-' : r.score.toFixed(2), r.tags.map(t => `<span class="tag">${t}</span>`).join('')]));
+}
+
+function renderEggs(model) {
+  const eggs = model.timeline.filter(i => i.kind === 'egg');
+  const moments = ['press', 'release', 'settle', 'hold'];
+  if (eggs.some(i => i.at === 'old log')) moments.push('old log');
+  const colors = ['--series-1', '--series-2', '--series-3', '--series-4', '--none'];
+  const ids = Object.keys(EGG_NAMES).map(Number);
+  const found = new Map();
+  eggs.forEach(i => addTo(found, `${i.egg} ${i.at}`));
+
+  chart('eggs', {
+    chart: { type: 'bar', height: 460 },
+    xAxis: { categories: ids.map(id => EGG_NAMES[id]) },
+    yAxis: { title: { text: 'Times found' }, allowDecimals: false, reversedStacks: false },
+    plotOptions: { series: { stacking: 'normal', borderWidth: 1, borderColor: cssVar('--surface'), maxPointWidth: 22 } },
+    series: moments.map((at, i) => ({ name: at, color: cssVar(colors[i]), data: ids.map(id => found.get(`${id} ${at}`) || 0) }))
+  });
+  table('eggTable', ['Egg', 'Found', ...moments], ids.map(id => {
+    const counts = moments.map(at => found.get(`${id} ${at}`) || 0);
+    return [EGG_NAMES[id], counts.reduce((a, b) => a + b, 0), ...counts];
+  }));
+}
+
+function renderUptime(model) {
+  if (!model.isNew) return empty('uptime', NEEDS_NEW);
+  // Start at the first boot or heartbeat: unset clocks and old logs would stretch the axis
+  const clocked = events.filter(e => e.ts > CLOCK_SET_TS);
+  const start = clocked.findIndex(e => e.evt === EVT.HEARTBEAT || e.evt === EVT.BOOT);
+  if (start < 0) return empty('uptime', 'No boot or heartbeat with a set clock.');
+  const synced = clocked.slice(start);
+
+  const bucketS = 15 * 60;
+  const buckets = new Map();
+  model.presses.filter(p => p.ts >= synced[0].ts).forEach(p => addTo(buckets, Math.floor(p.ts / bucketS) * bucketS));
+
+  const alive = synced.filter(e => e.evt === EVT.HEARTBEAT || e.evt === EVT.BOOT).map(e => e.ts);
+  const first = synced[0].ts;
+  const last = synced[synced.length - 1].ts;
+  const marks = [first, ...alive, last];
+  const bands = [];
+  for (let i = 1; i < marks.length; i++) {
+    if (marks[i] - marks[i - 1] > HEARTBEAT_LIMIT_S) {
+      bands.push({ from: marks[i - 1] * 1000, to: marks[i] * 1000, color: cssVar('--critical') + '2e',
+        label: { text: 'no heartbeat', style: { color: cssVar('--muted') } } });
+    }
+  }
+  const boots = synced.filter(e => e.evt === EVT.BOOT).map(e => ({ value: e.ts * 1000, width: 1, color: cssVar('--text'), zIndex: 3,
+    label: { text: 'boot: ' + escapeHtml(e.reason || '?'), style: { color: cssVar('--muted') } } }));
+
+  chart('uptime', {
+    chart: { type: 'column', zooming: { type: 'x' } },
+    xAxis: { type: 'datetime', min: first * 1000, max: last * 1000, plotBands: bands, plotLines: boots },
+    yAxis: { title: { text: 'Presses' }, allowDecimals: false },
+    legend: { enabled: false },
+    series: [{ name: 'Presses', color: cssVar('--series-1'), pointRange: bucketS * 1000, pointPlacement: 'between',
+      data: Array.from(buckets).sort((a, b) => a[0] - b[0]).map(([ts, n]) => [ts * 1000, n]) }]
+  });
+}
+
+function renderHealth(model) {
+  const countOf = evt => events.filter(e => e.evt === evt).length;
+  const heartbeats = events.filter(e => e.evt === EVT.HEARTBEAT);
+  // fails counts from boot, so add up the highest value of each boot
+  const totalOverBoots = field => {
+    let total = 0, highest = 0;
+    events.forEach(e => {
+      if (e.evt === EVT.BOOT) { total += highest; highest = 0; }
+      if (e.evt === EVT.HEARTBEAT) highest = Math.max(highest, e[field] || 0);
+    });
+    return total + highest;
+  };
+  tiles('healthTiles', [
+    ['Write failures', model.isNew ? totalOverBoots('fails') : '-'],
+    ['Events dropped, queue full', model.isNew ? totalOverBoots('dropped') : '-'],
+    ['Highest queue size at a heartbeat', heartbeats.length ? Math.max(...heartbeats.map(h => h.q)) : '-'],
+    ['SD errors', countOf(EVT.SD_ERROR)],
+    ['Config errors', countOf(EVT.CONFIG_ERROR)],
+    ['Mode fallbacks', countOf(EVT.FALLBACK)]
+  ]);
+
+  const rows = [];
+  let open = null;
+  events.forEach(e => {
+    if (e.evt === EVT.SD_ERROR && !open) open = e;
+    if (e.evt === EVT.SD_RECOVERED && open) {
+      rows.push([when(open.ts), when(e.ts), open.ts > CLOCK_SET_TS ? e.ts - open.ts + ' s' : '-', escapeHtml(open.msg || '')]);
+      open = null;
+    }
+  });
+  if (open) rows.push([when(open.ts), 'not recovered', '-', escapeHtml(open.msg || '')]);
+  table('health', ['SD error', 'Recovered', 'Lasted', 'Message'], rows);
+}
+
+function render() {
+  const sessionGapSec = Number($('sessionGapSec').value) || 90;
+  const minListenMs = Number($('minListenMs').value) || 0;
+  const model = buildModel();
+
+  const clipsPerButtonMode = new Map();
+  model.starts.forEach(s => {
+    const key = `${s.button}\n${s.mode}`;
+    if (!clipsPerButtonMode.has(key)) clipsPerButtonMode.set(key, new Set());
+    clipsPerButtonMode.get(key).add(s.clip);
+  });
+  const sessions = buildSessions(model.timeline, { gapSec: sessionGapSec });
+  sessionRows = sessions.map(s => describeSession(s, model, clipsPerButtonMode));
+
+  tiles('tiles', [
+    ['Presses', model.presses.length],
+    ['Sessions', sessionRows.length],
+    ['Clips heard to the end', model.ends.filter(e => e.end === 'done').length],
+    ['Eggs found', model.timeline.filter(i => i.kind === 'egg').length]
+  ]);
+  renderPopularity(model);
+  renderSkips(model, minListenMs);
+  renderNext(model, sessions);
+  renderSessions(sessionRows);
+  renderEggs(model);
+  renderUptime(model);
+  renderHealth(model);
+
+  $('status').textContent = `${events.length} events loaded` + (skippedLines ? `, ${skippedLines} unreadable lines skipped` : '') +
+    (model.isNew ? '' : '. Old log format: some views need logs from the current firmware.');
+}
+
+function exportCsv() {
+  const header = 'start,durationS,presses,completed,distinctClips,buttons,eggs,sequenceScore,tags';
+  const lines = sessionRows.map(r => [when(r.start), r.duration, r.presses, r.completed, r.distinct, r.buttons, r.eggs,
+    r.score === null ? '' : r.score.toFixed(2), `"${r.tags.join(', ')}"`].join(','));
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([[header, ...lines].join('\n')], { type: 'text/csv' }));
+  link.download = 'sessions.csv';
+  link.click();
+}
+
+$('files').addEventListener('change', e => loadPicked(e.target.files));
+$('sessionGapSec').addEventListener('change', () => events.length && render());
+$('minListenMs').addEventListener('change', () => events.length && render());
+$('export').addEventListener('click', exportCsv);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => events.length && render());
+const webEvent = new URLSearchParams(location.search).get('event');
+if (webEvent) loadFromWeb(webEvent);
+else if (location.protocol.startsWith('http')) loadFromDevice();
+</script>
+</body>
+</html>
