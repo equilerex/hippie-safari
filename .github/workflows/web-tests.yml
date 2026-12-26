@@ -1,0 +1,78 @@
+name: Web version tests
+
+# Builds the firmware to WebAssembly and tests it, so a firmware change that
+# breaks the web version shows up. A push to main also publishes the page. The clips
+# are not in git, so it keeps the ones already published. New clips are published from
+# the owner's computer: npm run web:sync, then npm run web:publish.
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  web-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-web-${{ hashFiles('platformio.ini') }}
+      - uses: actions/cache@v4
+        with:
+          path: .tools/emsdk
+          key: emsdk-${{ runner.os }}-${{ hashFiles('scripts/web/emscripten-version.txt') }}
+      # For ArduinoJson
+      - run: pip install platformio && pio pkg install -e native
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: npm run setup:wasm
+      - run: npm run wasm
+      - run: npm run test:web
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-build
+          path: web/build
+          retention-days: 3
+
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: web-tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pages: write
+    concurrency: publish-web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-build
+          path: web/build
+      # Fails until the first npm run web:publish from the owner's computer
+      - name: Take the published clips
+        run: |
+          git fetch --depth 1 origin gh-pages
+          git archive FETCH_HEAD generated | tar -x -C web
+      - name: Publish
+        env:
+          PUBLISH_REMOTE: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          npm run web:publish
+      # A push with the workflow's own token does not start a Pages build by itself
+      - name: Start the Pages build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api --method POST "repos/${{ github.repository }}/pages/builds"

@@ -80,6 +80,28 @@ npm run test:watch   # rerun on every change
 
 Tests run on your computer and need `gcc` on the PATH.
 
+## Web version
+
+The same firmware code runs in a browser, behind a photo of the box: <https://safari.jookoi.com>.
+
+**`npm run safari`** walks you through updating, publishing, adding an event and checking it. It explains each step. The same help to read: [docs/web-guide.md](docs/web-guide.md).
+
+The single commands behind it, for scripts. Needs Node 22 or newer, `ffmpeg` on the PATH and `pio pkg install -e native` once.
+
+```powershell
+npm run setup:wasm              # once: Emscripten
+npm run wasm                    # compile the firmware
+npm run web:sync                # every event in web/events.json to small MP3s
+npm run web:sync -- "E:\" --event melting-point-2026   # one event, straight from its SD card
+npm run web                     # local server, also reachable from a phone on the same network
+npm run test:web                # tests against the built wasm
+npm run web:votes               # likes and dislikes per clip, most disliked first
+npm run web:publish -- --dry-run  # check the GitHub Pages bundle
+npm run web:publish             # push it to the gh-pages branch
+```
+
+Keys `1` to `0` are the buttons from left to right `E` is the secret one and `S` stops the clip or plays it again. Link to an event with `?event=borderland-2026`. Special events, above the little screen, changes the box's time. It turns blue when that is not the real time. The page is published at `safari.jookoi.com` (GitHub Pages). Code pushed to `main` is published by GitHub itself with the clips already online. New clips need `web:sync` and `web:publish` from the computer that has them. Publishing makes every clip publicly downloadable. Details: [web/CONTEXT.md](web/CONTEXT.md).
+
 ## Dashboard
 
 Join the box's `hippySafari` Wi-Fi network and open `http://192.168.4.1`. The password is set in [`WebServerManagerImpl.cpp`](src/WebServerManagerImpl.cpp). Change it before you put the box in public.

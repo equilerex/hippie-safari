@@ -17,12 +17,22 @@
     "ai:sync": "npm run agents:sync && npm run serena:sync && npm run graph:update",
     "--- init ---": "sets up python venv and installs dependencies",
     "init": "node -e \"const { spawnSync } = require('child_process'); spawnSync('python', ['-m', 'venv', '.venv'], { stdio: 'inherit' }); const pip = require('fs').existsSync('.venv/Scripts/pip.exe') ? '.venv/Scripts/pip.exe' : require('fs').existsSync('.venv/bin/pip') ? '.venv/bin/pip' : 'pip'; spawnSync(pip, ['install', '-r', 'requirements.txt'], { stdio: 'inherit' });\"",
+    "--- web ---": "browser version of the box: the firmware compiled to WebAssembly (web/CONTEXT.md)",
+    "safari": "node scripts/web/guide.mjs",
+    "setup:wasm": "node scripts/web/setup-emscripten.mjs",
+    "wasm": "node scripts/web/build-wasm.mjs",
+    "web": "node scripts/web/serve.mjs",
+    "web:sync": "node scripts/web/sync.mjs",
+    "web:votes": "node scripts/web/votes-report.mjs",
+    "web:publish": "node scripts/web/publish.mjs",
+    "test:web": "node --test \"scripts/web/tests/*.test.mjs\"",
     "--- test ---": "native unit tests for firmware logic (no board needed)",
     "test": "pio test -e native",
     "test:watch": "node scripts/test-watch.js",
     "prepare": "husky"
   },
   "devDependencies": {
+    "@clack/prompts": "^1.9.0",
     "husky": "^9.1.7"
   }
 }

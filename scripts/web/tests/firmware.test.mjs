@@ -1,0 +1,221 @@
+// The built wasm, driven through the same bridge as the page, on a made-up card.
+// Run: npm run wasm, then npm run test:web.
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import test from 'node:test';
+import { fileURLToPath } from 'node:url';
+import { bootFirmware, SECRET_BUTTON } from '../../../web/js/firmware.js';
+import { createHolds } from '../../../web/js/controls.js';
+import { buildShortcuts, replacedTitles } from '../../../web/js/time-panel.js';
+import { epochFromInput, wallEpoch } from '../../../web/js/wallclock.js';
+
+const build = new URL('../../../web/build/firmware.mjs', import.meta.url);
+assert.ok(fs.existsSync(build), 'Not built. Run: npm run wasm');
+const { default: createModule } = await import(build);
+
+const at = (text) => epochFromInput(text);
+const window_ = (start, end) => ({ startDateTime: `${start}:00Z`, endDateTime: `${end}:00Z` });
+
+function card() {
+  const clips = [
+    'types/01_alpha/default/A1.wav', 'types/01_alpha/default/A2.wav',
+    'types/02_beta/default/B1.mp3', 'types/02_beta/default/B2.wav',
+    'types/02_beta/new-year/BN.wav',
+    'types/03_gamma/default/C1.wav', 'types/03_gamma/special/CS.wav', 'types/03_gamma/friday/CF.wav',
+    'types/03_gamma/friday/ignored.ogg',
+    'easter-egg/FAST_CLICK_PAIR/PAIR.wav', 'easter-egg/SECRET_BUTTON/SECRET.mp3',
+  ].map((relative) => ({ path: `/audio/${relative}`, url: `generated/audio/${relative}`, durationMs: 1500 }));
+  const config = (folder, json) => ({ path: `/audio/types/${folder}/config.json`, text: JSON.stringify(json) });
+  return {
+    clips,
+    files: [
+      config('02_beta/new-year', { prepend: true, timeWindows: [window_('2027-01-01T00:00', '2027-01-02T23:59')] }),
+      // No clips in this one: it falls back to the default clips
+      config('01_alpha/new-year', { priority: 10, timeWindows: [window_('2027-01-01T00:00', '2027-01-02T23:59')] }),
+      config('03_gamma/special', { priority: 10, timeWindows: [window_('2027-03-01T00:00', '2027-03-01T23:59')] }),
+      config('03_gamma/friday', { timeWindows: [{ days: ['friday'], startTime: '22:00', endTime: '23:00' }] }),
+    ],
+  };
+}
+
+async function boot(start = at('2026-06-01T12:00')) {
+  const box = { millis: 100000, epoch: start, played: [], display: [], log: [], playId: 0 };
+  box.firmware = await bootFirmware({
+    createModule,
+    manifest: card(),
+    millis: () => box.millis,
+    epoch: () => box.epoch,
+    player: {
+      play: (clip, id) => {
+        box.played.push(clip.path.split('/').pop());
+        box.playId = id;
+      },
+      stop: () => {},
+    },
+    onLog: (line) => box.log.push(JSON.parse(line)),
+    onDisplay: (line1, line2) => box.display.push(`${line1}|${line2}`),
+  });
+  box.wait = (ms) => {
+    for (let passed = 0; passed < ms; passed += 10) {
+      box.millis += 10;
+      box.firmware.update();
+    }
+  };
+  box.click = (button) => {
+    box.firmware.button(button, true);
+    box.wait(80);
+    box.firmware.button(button, false);
+    box.wait(400);
+  };
+  return box;
+}
+
+test('boots with mp3 and wav clips of every folder', async () => {
+  const box = await boot();
+  assert.deepEqual(box.firmware.types, ['01_alpha', '02_beta', '03_gamma']);
+  assert.equal(box.display.at(-1), 'Hippy Safari|');
+  box.click(1);
+  box.click(1);
+  box.click(1);
+  assert.deepEqual(box.played, ['B1.mp3', 'B2.wav', 'B1.mp3']);
+});
+
+test('A, B, A plays A1, B1, A2', async () => {
+  const box = await boot();
+  box.click(0);
+  box.click(1);
+  box.click(0);
+  assert.deepEqual(box.played, ['A1.wav', 'B1.mp3', 'A2.wav']);
+  assert.equal(box.display.at(-1), 'Playing:|A2');
+});
+
+test('clip end returns to standby, a stale end is ignored', async () => {
+  const box = await boot();
+  box.click(0);
+  const first = box.playId;
+  box.click(1);
+  box.firmware.clipEnded(first);
+  assert.equal(box.display.at(-1), 'Playing:|B1');
+  box.firmware.clipEnded(box.playId);
+  assert.equal(box.display.at(-1), 'Hippy Safari|');
+});
+
+test('a clip that fails to load does not play forever', async () => {
+  const box = await boot();
+  box.click(0);
+  box.firmware.clipFailed(box.playId);
+  box.wait(100);
+  assert.equal(box.display.at(-1), 'Hippy Safari|');
+  box.click(0);
+  assert.equal(box.played.at(-1), 'A2.wav');
+});
+
+test('two buttons together fire an easter egg', async () => {
+  const box = await boot();
+  box.firmware.button(0, true);
+  box.millis += 20;
+  box.firmware.button(1, true);
+  box.wait(80);
+  box.firmware.button(0, false);
+  box.firmware.button(1, false);
+  box.wait(1000);
+  assert.equal(box.played.at(-1), 'PAIR.wav');
+  assert.equal(box.display.at(-1), 'Naughty <3:|PAIR');
+});
+
+test('the secret button plays its egg', async () => {
+  const box = await boot();
+  box.click(SECRET_BUTTON);
+  assert.equal(box.played.at(-1), 'SECRET.mp3');
+});
+
+test('jumping into a prepend window, a replacing window and back', async () => {
+  const box = await boot();
+  box.click(1);
+  box.epoch = at('2027-01-01T00:01');
+  box.click(1);
+  box.click(1);
+  assert.deepEqual(box.played.slice(-2), ['BN.wav', 'B1.mp3']);
+  box.epoch = at('2027-03-01T00:01');
+  box.click(2);
+  box.click(2);
+  assert.deepEqual(box.played.slice(-2), ['CS.wav', 'CS.wav']);
+  box.epoch = at('2026-06-01T12:00');
+  box.click(2);
+  box.click(1);
+  assert.deepEqual(box.played.slice(-2), ['C1.wav', 'B1.mp3']);
+});
+
+test('shortcuts come from the card and skip buttons without clips', async () => {
+  const box = await boot();
+  const shortcuts = buildShortcuts(box.firmware.windows(box.epoch), box.firmware.selection);
+  assert.deepEqual(shortcuts.map((s) => s.mode).sort(), ['friday', 'new-year', 'special']);
+  assert.deepEqual(shortcuts.find((s) => s.mode === 'new-year').affected, [1]);
+  // 2026-06-01 is a Monday: the next opening is Friday the 5th at 22:00
+  assert.equal(shortcuts.find((s) => s.mode === 'friday').dates[0].start, at('2026-06-05T22:00'));
+});
+
+test('only a fully replaced button gets a new title', () => {
+  const type = (index, mode, extra) => ({ index, folder: '01_a', mode, prepend: false, hasClips: true, ...extra });
+  const files = [{ path: '/audio/types/01_a/glados/config.json', text: '{"title":"GLaDOS"}' }];
+  const titles = replacedTitles([type(0, 'default'), type(1, 'new-year', { prepend: true }),
+    type(2, 'borderland-fridays'), type(3, 'glados'), type(4, 'empty', { hasClips: false })], files);
+  assert.deepEqual([...titles], [[2, 'Borderland fridays'], [3, 'GLaDOS']]);
+});
+
+test('a button stays down until its last holder lets go', () => {
+  const events = [];
+  const holds = createHolds((button, down) => events.push([button, down]));
+  holds.press(1, 'finger');
+  holds.press(1, 'key');
+  holds.release(1, 'finger');
+  assert.deepEqual(events, [[1, true]]);
+  holds.releaseAll();
+  holds.release(1, 'key');
+  assert.deepEqual(events, [[1, true], [1, false]]);
+});
+
+// Day windows go through localtime(): they must follow the wall clock the page
+// sends, whatever timezone the browser is in.
+async function checkTimezone() {
+  const friday = new Date(2027, 0, 8, 22, 30);  // 22:30 on the visitor's clock
+  assert.equal(wallEpoch(friday), at('2027-01-08T22:30'));
+  const box = await boot(wallEpoch(friday));
+  box.click(2);
+  assert.equal(box.played.at(-1), 'CF.wav');
+  box.epoch = at('2027-01-08T21:59');
+  box.click(2);
+  assert.equal(box.played.at(-1), 'C1.wav');
+}
+
+if (process.env.TIMEZONE_CHILD) {
+  test(`wall clock in ${process.env.TZ}`, checkTimezone);
+} else {
+  test('windows follow the wall clock in every timezone', () => {
+    for (const TZ of ['Pacific/Kiritimati', 'America/Anchorage', 'UTC']) {
+      const env = { ...process.env, TZ, TIMEZONE_CHILD: '1' };
+      delete env.NODE_TEST_CONTEXT;
+      const output = execFileSync(process.execPath,
+        ['--test-reporter=tap', '--test-name-pattern=wall clock', fileURLToPath(import.meta.url)],
+        { env, encoding: 'utf8' });
+      assert.match(output, /# pass 1\b/, `the check did not run for ${TZ}`);
+    }
+  });
+}
+
+test('the page stop is logged as a cut off clip and the order goes on', async () => {
+  const box = await boot();
+  box.click(1);
+  box.wait(3000);
+  box.firmware.stop();
+  box.wait(20);
+  box.click(1);
+  assert.equal(box.played.length, 2);
+  assert.notEqual(box.played[0], box.played[1]);
+  box.firmware.flushLog();
+  const ends = box.log.filter((line) => line.evt === 3);
+  assert.deepEqual(ends.map((line) => line.end), ['click']);
+  assert.ok(ends[0].played >= 3000);
+  assert.equal(box.log.filter((line) => line.evt === 2).length, 2);
+});

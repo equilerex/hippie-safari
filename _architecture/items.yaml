@@ -124,7 +124,7 @@ items:
     ts_touched: 2026-12-19T04:15:22Z
   z762:
     title: Volume control with a potentiometer
-    status: parked
+    status: backlog
     priority: 9000
     body: '`AudioPlayerImpl::setVolume()` exists and is fixed at 0.8. Nothing calls it at runtime. No GPIO is free, so the potentiometer needs an I2C ADC on the external bus (SDA 18, SCL 23).'
     ts_created: 2026-12-23T14:13:24Z
@@ -133,7 +133,7 @@ items:
     ts_touched: 2026-12-23T14:13:24Z
   mm4y:
     title: Update the OLED without blocking audio
-    status: parked
+    status: backlog
     priority: 10000
     body: 'The OLED is on bit-banged I2C, so a redraw blocks the CPU and it is drawn once per clip. Options to try: hardware I2C on the external bus, or drawing from a FreeRTOS task on the second core. Only worth it if animations or progress are wanted.'
     ts_created: 2026-12-23T14:13:24Z
@@ -149,3 +149,56 @@ items:
     ts_started: 2026-12-23T14:14:09Z
     ts_done: 2026-12-23T14:16:15Z
     ts_touched: 2026-12-23T14:16:15Z
+  pz88:
+    title: Implement web version running the firmware code
+    status: now
+    priority: 12000
+    body: |-
+      Plan: plans/2026-12-26-web-version-running-the-firmware-code.md (approved 2026-12-26).
+      Firmware C++ compiled to WASM behind a photo of the box. MP3 default in web, WAV supported, board stays WAV.
+      Open with user: is the sixth physical button wired to 06_animals or 07_silly_absurd (web follows the paper labels), and may the clips be public (local only until answered).
+
+      Added 2026-12-26: like/dislike per clip, saved by the local web server (web-votes/votes.jsonl). Public hosting needs a vote endpoint, Cloudflare Worker + D1 recommended, user has not decided.
+
+      Votes keyed by SD folder + file name, plus source content hash. Log is append-only, healing happens on read (missing kept, renamed followed by hash, re-recorded marked), because clip files change over time (user 2026-12-26).
+
+      Decided 2026-12-26: photo buttons left to right = SD type folder order (index 0 = 01_intro). Supersedes the paper-label mapping and closes the sixth-button question. Papers 6 and 7 on the photo describe each other's folder.
+
+      Decided 2026-12-26: publish on GitHub Pages (gh-pages branch, npm run web:publish from this computer, audio stays out of main), so clips become public. Vote buttons are hidden there until a vote endpoint exists. Next after the build: review, run locally, publish, enable Pages.
+
+      2026-12-26: converter is one command, npm run web:sync (replaces web:audio). Mirrors the SD folder, 24 kbps mono MP3 default, stops if the card is missing or over half the clips would go.
+
+      Bitrate decided 2026-12-26: 32 kbps mono, 22050 Hz. At 24 and below LAME drops everything above 7 kHz and most detail at 5 to 7 kHz, heard as a boxy echo. Encoder settings checked, not an export mistake. Order: run locally for the user to test first, then publish to Pages.
+
+      2026-12-26: built and reviewed, uncommitted. 24 web and 109 native tests pass, board builds. Waiting on user: test the local page (npm run web), then publish to Pages and enable it. Vote counting became people + taps (a repeat press adds a tap, does not undo): confirm with user.
+
+      2026-12-26 later: events (web/events.json, one SD folder per event, MP3s shared by content hash, ?event= link), About page + gallery, brass secret button, Stop button (S), paper titles change when a mode replaces a button. 28 web tests pass. Assumed: melting-point-2026 = _jookoi-new-sd. Still waiting on user: OK to publish, vote undo or taps, OK to show the visitor's face in night-visitor.webp.
+
+      2026-12-26 evening: Play again (page only), telemetry saved in box format + Telemetry button, total plays per clip. 30 web tests pass. Public storage: plans/2026-12-26-shared-data-service-for-github-pages-projects.md (draft, supersedes the Cloudflare idea). Contract: docs/web-api.md. Server not touched.
+
+      2026-12-26: Plausible page views (shared equilerex.github.io id, published host only), copyright line and GitHub link on both pages. A. H. S. stays initials only, never write out the name.
+
+      2026-12-26, decided by user: melting-point-2026 = _jookoi-new-sd for now (folder may be renamed, then change web/events.json). Visitor in night-visitor.webp is OK with being public. Likes stay unique people + total taps. Watchers line removed from About. Clock button sits above the OLED, top bar on portrait phones. Open: phone test, publish.
+
+      2026-12-26: domain safari.jookoi.com as GitHub Pages custom domain (CNAME file in the bundle), DNS CNAME safari -> equilerex.github.io still to be added by owner BEFORE the first publish. web-tests.yml publishes on push to main and reuses the clips on gh-pages. Offline notice via GET status (docs/web-api.md). Workflow has never run.
+
+      2026-12-26 night: npm run safari (Clack guide, help = docs/web-guide.md) combines sync and publish. Button renamed Special events, egg clips titled 'Easter egg - type - name'. Owner approved commit, merge to main and publish; clips are still being generated, so more updates follow.
+    ts_created: 2026-12-26T18:55:36Z
+    ts_started: 2026-12-26T18:55:36Z
+    ts_done: null
+    ts_touched: 2026-12-26T19:58:46Z
+  p36q:
+    title: Build the shared data service for GitHub Pages projects
+    status: now
+    priority: 13000
+    body: |-
+      Plan: plans/2026-12-26-shared-data-service-for-github-pages-projects.md (draft). PocketBase at data.jookoi.com, new repo jookoi-pages-data. Hippie Safari votes and telemetry are the first user.
+      Next: owner approves plan and name, then step 1.
+
+      2026-12-26: PocketBase approved. Built and tested locally in D:/repos/Serenity/jookoi-pages-data (5 test groups, plus the real page in Chrome). Next: owner DNS record + server access, then deploy (steps 3 to 9). Nothing committed or deployed.
+
+      2026-12-26: owner added DNS A/AAAA for data.jookoi.com. Added npm run server:check (read only, owner runs it, agent has no server access). Next: read its output, then plan maintenance (OS security updates, PocketBase release check, off-server backups) and install.
+    ts_created: 2026-12-26T19:33:55Z
+    ts_started: 2026-12-26T19:39:20Z
+    ts_done: null
+    ts_touched: 2026-12-26T19:49:02Z

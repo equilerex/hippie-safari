@@ -75,5 +75,11 @@ bool parseModeConfigJson(const char* json, const char* modeName, ModeConfig& out
 bool isClipFileName(const char* fileName) {
   if (!fileName) return false;
   size_t length = strlen(fileName);
-  return length > 4 && strcasecmp(fileName + length - 4, ".wav") == 0;
+  if (length <= 4) return false;
+  const char* extension = fileName + length - 4;
+#ifdef HIPPIE_WEB_BUILD
+  // The browser decodes MP3. The board cannot, so it must keep rejecting it.
+  if (strcasecmp(extension, ".mp3") == 0) return true;
+#endif
+  return strcasecmp(extension, ".wav") == 0;
 }

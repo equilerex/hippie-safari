@@ -293,13 +293,12 @@ bool ContentManagerImpl::discoverEasterEggs() {
     }
 
     if (pattern != EasterEggPattern::NONE) {
-      // Scan for .wav files in this folder
+      // Scan for clips in this folder
       std::vector<std::string> variants;
       File variantFile;
       while (variantFile = patternFolder.openNextFile()) {
         const char* fileName = variantFile.name();
-        int len = strlen(fileName);
-        if (len > 4 && strcasecmp(fileName + len - 4, ".wav") == 0) {
+        if (isClipFileName(fileName)) {
           variants.push_back(fileName);
         }
         variantFile.close();

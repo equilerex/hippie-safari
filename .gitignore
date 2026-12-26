@@ -31,3 +31,11 @@
 /node_modules/husky/package.json
 /node_modules/husky/README.md
 /node_modules/.package-lock.json
+
+# Web version: compiled firmware, generated clips, local SDK, publish bundle and visitor votes
+/web/build/
+/web/generated/
+/.tools/
+/web-publish/
+/web-votes/
+/node_modules/

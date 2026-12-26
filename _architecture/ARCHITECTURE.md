@@ -54,6 +54,17 @@ Interfaces are in `include/`, implementations in `src/`.
 | `DisplayManagerImpl` | OLED screens |
 | `WebServerManagerImpl` | Wi-Fi access point, dashboard files, `/logs/list`, `/health` |
 | `RuntimeTuning` | Gesture and button timings, overridden by `/safari-conf.json` |
+| `ButtonPinMap` | Button index to chip and port, shared with the web build |
+
+## Web version
+
+`web/firmware/web_firmware.cpp` compiles the content, config, playback, logger, egg, edge and coordinator modules to WebAssembly and wires them like `SystemManagerImpl` does. It replaces only the hardware: buttons become port bits from the page, the SD card is an in-memory tree from a manifest, and audio, display, clock and log sink have web versions. Details and gotchas: [web/CONTEXT.md](../web/CONTEXT.md).
+
+For firmware changes:
+
+- A new module used after boot must be added to `scripts/web/build-wasm.mjs`, and new SD or Arduino calls to the stand-ins.
+- The web build sets `HIPPIE_WEB_BUILD`, whose only effect is that `.mp3` counts as a clip.
+- `npm run test:web` and its GitHub Actions job catch a change that breaks the web version.
 
 ## Boot order
 
