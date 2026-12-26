@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { playCounter } from './plays.mjs';
-import { appendVote, manifestFiles, manifestReader, rating, votesReader, VOTES } from './vote-store.mjs';
+import { appendVote, byRecording, manifestFiles, manifestReader, rating, votesReader, VOTES } from './vote-store.mjs';
 
 const ID = /^[0-9a-f]{32}$/;
 const MAX_VOTE_BODY = 2048;
@@ -156,6 +156,7 @@ export function createApi({ generated, votesFile, telemetryDir }) {
     const { origin, host } = req.headers;
     const known = origin === `http://${host}` || origin === `https://${host}`;
     if (route === 'status') return reply(res, 200, { ok: true });
+    if (route === 'recordings') return reply(res, 200, { recordings: byRecording(votes()) });
     if (route !== 'votes' && route !== 'telemetry') return reply(res, 404, { error: 'not found' });
     if (req.method === 'POST') {
       if (!known) return reply(res, 403, { error: 'same origin only' });

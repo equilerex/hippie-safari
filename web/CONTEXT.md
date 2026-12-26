@@ -10,6 +10,7 @@ The box in a browser. The firmware's own C++ runs as WebAssembly behind a photo.
 | `js/` | Page. `firmware.js` is the only bridge to wasm, and the tests use it too |
 | `hotspots.json` | Button positions in percent, left to right = firmware type 0, 1, 2 ... `?edit=1` moves them |
 | `events.json` | Events and the SD folder each one mirrors. The last one is the default |
+| `tracks/` | Page that lists every clip with its text and votes. **Built** by `npm run listen` in `jookoi-text-to-voice`, change it there. Reads `events.json`, `generated/` and `config.js` of this site |
 | `about.html` | Project page and gallery. A new photo also goes in the list in `scripts/web/publish.mjs` |
 | `config.js` | Address of the server for votes and telemetry. Empty hides both. The published site uses `config.public.js` |
 | `build/`, `generated/` | Compiled wasm, and clips plus one `<event>.json` manifest per event from `web:sync`. Gitignored |
@@ -58,7 +59,7 @@ When a mode fully replaces a button's clips, a new paper covers its title in the
 
 ## Votes
 
-Only with `npm run web`. GitHub Pages has no server, so the published page shows no ratings and no vote buttons.
+The published page saves them at `data.jookoi.com` (`config.public.js`), `npm run web` in the files below.
 
 - The page shows each clip's rating as `people · taps`. People: one per browser, its latest choice. Taps: every press, so hammering dislike shows.
 - "One browser" is a random id in localStorage. A private window or another device counts as another person.

@@ -8,6 +8,7 @@ Any server has to accept requests from the page's origin (CORS, including the `O
 |---|---|---|
 | `GET status` | | 200 when votes and telemetry can be saved. Anything else, or no answer, shows the offline notice |
 | `GET votes?clip=<key>` | | `{ likes: {people, taps}, dislikes: {people, taps}, plays }`. 404 for an unknown clip |
+| `GET recordings` | | `{ recordings: { <hash>: { likes: {people, taps}, dislikes: {people, taps} } } }`, every vote at once for `tracks/` |
 | `POST votes` (JSON) | `{ clip, hash, vote, visitor }`, vote is `like` or `dislike` | Same as GET, after saving |
 | `POST telemetry` (text/plain holding JSON) | `{ event, session, up, lines }`, up to 100 log lines | `{ saved }` |
 | `GET telemetry?event=<id>` | | Log lines, one JSON object per line, oldest first, newest days up to 8 MB |

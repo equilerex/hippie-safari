@@ -139,7 +139,7 @@ test('the publish bundle works under /hippie-safari/', options, async (t) => {
   tone(path.join(s.folder, `${awkward}.wav`), 300);
   await s.sync();
   // The real page and build around the test clips
-  for (const entry of ['index.html', 'about.html', 'css', 'js', 'assets', 'hotspots.json', 'config.js', 'config.public.js', 'build']) {
+  for (const entry of ['index.html', 'about.html', 'css', 'js', 'assets', 'hotspots.json', 'config.js', 'config.public.js', 'build', 'tracks']) {
     fs.cpSync(path.join(repoRoot, 'web', entry), path.join(s.webRoot, entry), { recursive: true });
   }
   fs.writeFileSync(path.join(s.webRoot, 'events.json'), '[{"id":"card","name":"Test","folder":"_private"}]');
@@ -149,6 +149,7 @@ test('the publish bundle works under /hippie-safari/', options, async (t) => {
   assert.equal(result.clips, 1);
   assert.ok(fs.existsSync(path.join(bundle, '.nojekyll')));
   assert.ok(!fs.existsSync(path.join(bundle, '.env')));
+  assert.ok(fs.existsSync(path.join(bundle, 'tracks', 'index.html')));
   assert.match(fs.readFileSync(path.join(bundle, 'config.js'), 'utf8'), /api: 'https:\/\/data\.jookoi\.com\//);
 
   const server = createServer({ webRoot: bundle, base: '/hippie-safari/' });

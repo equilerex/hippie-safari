@@ -42,6 +42,8 @@ export function assembleBundle({ webRoot, bundle }) {
   };
 
   SITE_FILES.forEach(copy);
+  // The page that lists every clip, built by jookoi-text-to-voice
+  for (const file of walk(path.join(webRoot, 'tracks'))) copy(path.relative(webRoot, file));
   // Source folders are ours, not the visitor's
   const events = JSON.parse(fs.readFileSync(path.join(webRoot, 'events.json'), 'utf8')).map(({ id, name }) => ({ id, name }));
   fs.writeFileSync(path.join(bundle, 'events.json'), JSON.stringify(events));

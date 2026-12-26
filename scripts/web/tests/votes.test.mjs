@@ -94,6 +94,8 @@ test('the page can read a clip rating, and gets it back after voting', async (t)
   assert.deepEqual(saved.dislikes, { people: 1, taps: 1 });
   assert.deepEqual(await read(ONE), saved);
   assert.equal((await fetch(`${s.url}/api/votes?clip=nothing`)).status, 404);
+  const { recordings } = await (await fetch(`${s.url}/api/recordings`)).json();
+  assert.deepEqual(recordings.h1, { likes: { people: 0, taps: 0 }, dislikes: { people: 1, taps: 1 } });
 });
 
 test('a cut off last line is survived', async (t) => {

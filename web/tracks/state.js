@@ -1,0 +1,74 @@
+// The published page's own state. It has the names that the shared components of app/ use, and only listening and voting.
+import { computed, markRaw, reactive, watch } from 'vue'
+import { canVote, readClips, readStored, readTexts, readVotes, sendVote, visitorId, writeStored } from './api.js'
+import { describeDocuments } from './scripts.js'
+
+const STORED = { open: 'listen.open', mine: 'hippie.votes' } // hippie.votes belongs to the page with the box too
+const NONE = { likes: { people: 0, taps: 0 }, dislikes: { people: 0, taps: 0 } }
+
+export const state = reactive({
+  loaded: [], // one entry per voice, in the shape of the workshop's documents
+  loading: true,
+  error: '',
+  offline: '', // votes cannot be saved now
+  canVote,
+  open: readStored(STORED.open, ''),
+  playing: null, // { title, voice, file, made, hash, keys }
+  mine: readStored(STORED.mine, {}), // path of a clip on the box -> 'like' or 'dislike', the latest one
+  votes: {}, // hash of a clip -> { likes: { people, taps }, dislikes: { people, taps } }
+
+  documents: computed(() => describeDocuments(state.loaded, {})),
+  recordings: computed(() => state.loaded.flatMap(({ scripts }) => scripts.map(({ title, tracks }) => ({ ...tracks[0], title })))),
+})
+watch(() => state.open, (open) => writeStored(STORED.open, open))
+
+export const countsOf = (hash) => state.votes[hash] ?? NONE
+export const myVote = ({ keys }) => keys.map((key) => state.mine[key]).find(Boolean)
+
+const visitor = visitorId()
+const OFFLINE = 'Votes cannot be saved right now. The clips still play.'
+let sending = Promise.resolve() // one at a time, so the last press is the last one saved
+let waiting = 0
+
+async function refreshVotes() {
+  if (!canVote) return
+  try { state.votes = await readVotes(); state.offline = '' } catch { state.offline = OFFLINE }
+}
+// Every press counts as a tap. The latest press is what the person thinks.
+export function vote({ hash, keys }, choice) {
+  waiting++
+  sending = sending.then(async () => {
+    try {
+      await sendVote({ clip: keys[0], hash, vote: choice, visitor })
+      // Read again first: the page with the box may be open too.
+      state.mine = { ...readStored(STORED.mine, {}), ...Object.fromEntries(keys.map((key) => [key, choice])) }
+      writeStored(STORED.mine, state.mine)
+      if (--waiting === 0) await refreshVotes()
+    } catch { waiting = Math.max(0, waiting - 1); state.offline = 'Your vote was not saved. Try again in a moment.' }
+  })
+}
+
+export const play = (title, voice, track) => { state.playing = { ...track, title, voice } }
+// The next one in the order of the list.
+export function playNext() {
+  const scripts = state.documents.find(({ document }) => document === state.open)?.scripts ?? []
+  const list = [...Map.groupBy(scripts, ({ group }) => group).values()].flat()
+  const next = list[list.findIndex(({ name }) => name === state.playing?.hash) + 1]
+  if (next) play(next.title, next.voice, next.tracks[0])
+}
+
+function describe({ hash, keys, url }, texts) {
+  const { title = keys[0].split('/').at(-1), voice = 'Other', group = '', text = '' } = texts[hash] ?? {}
+  const track = { voice: voice || 'Other', file: url, made: 0, change: '', hash, keys }
+  return { name: hash, title, group, text, direction: '', voice: track.voice, tracks: [track], versions: [track] }
+}
+export async function start() {
+  try {
+    const [clips, texts] = await Promise.all([readClips(), readTexts()])
+    const scripts = clips.map((clip) => describe(clip, texts))
+    state.loaded = markRaw([...Map.groupBy(scripts, ({ voice }) => voice)].map(([document, own]) => ({ document, scripts: own.map((script) => ({ ...script, document })) })).sort((a, b) => b.scripts.length - a.scripts.length))
+    if (!state.loaded.some(({ document }) => document === state.open)) state.open = state.loaded[0]?.document ?? ''
+  } catch { state.error = 'The clips could not be loaded. Reload the page to try again.' }
+  state.loading = false
+  refreshVotes()
+}

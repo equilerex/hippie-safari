@@ -1,0 +1,64 @@
+/* Colours, type and shape of the front page (JooKoi-frontpage-to-the-open-web, src/styles/design-tokens.css).
+   Only what this page uses. styles.css takes every colour from here. */
+@font-face { font-family: 'Chakra Petch'; font-weight: 600; font-display: swap; src: url('fonts/chakra-petch-600.woff2') format('woff2'); }
+@font-face { font-family: 'Chakra Petch'; font-weight: 700; font-display: swap; src: url('fonts/chakra-petch-700.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 400; font-display: swap; src: url('fonts/inter-400.woff2') format('woff2'); }
+@font-face { font-family: 'Inter'; font-weight: 600; font-display: swap; src: url('fonts/inter-600.woff2') format('woff2'); }
+
+:root {
+  color-scheme: dark;
+
+  /* Ground and surfaces */
+  --bg-page: #07060d;
+  --surface-inset: #07060d;
+  --surface-readout: #0c0b16;
+  --surface-panel: #110f1e;
+  --surface-hover: #171529;
+  --surface-chrome: linear-gradient(180deg, #221f38, #171529);
+  --border-panel: #2e2a4a;
+  --border-subtle: #221f38;
+
+  /* Text */
+  --text-primary: #eceaf7;
+  --text-muted: #9a94bd;
+  --text-accent: #8af7ff;
+  --text-warn: #ffcb7a;
+  --text-bad: #ff8d9a;
+  --text-on-neon: #07060d;
+
+  /* Keys */
+  --key-top: #2e2a4a;
+  --key-base: #221f38;
+  --key-rim: #423d63;
+  --key-edge: #000;
+  --key-hot-top: #ff7cc3;
+  --key-hot-base: #ff3ea5;
+  --key-hot-edge: #b0176a;
+
+  /* Lights */
+  --led-off: #423d63;
+  --led-cyan: #3df2ff;
+  --led-magenta: #ff3ea5;
+  --led-amber: #ffb547;
+  --led-green: #5cffa8;
+  --led-violet: #a47bff;
+  --led-red: #ff5468;
+
+  --glow-cyan: rgb(61 242 255 / .35);
+  --glow-magenta: rgb(255 62 165 / .4);
+  --shadow-deep: rgb(0 0 0 / .65);
+
+  --radius-panel: 10px;
+  --radius-key: 8px;
+  --radius-chip: 6px;
+
+  --font-display: 'Chakra Petch', 'Segoe UI', system-ui, sans-serif;
+  --font-read: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --text-xs: .8125rem;
+  --text-sm: .875rem;
+  --text-md: .9375rem;
+  --text-xl: 1.5rem;
+
+  --key-travel: 3px;
+  --press: 70ms ease-out;
+}

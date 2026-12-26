@@ -141,6 +141,21 @@ export function tally(votes, clips) {
   };
 }
 
+// All votes by source hash, whatever the path was: what tracks/ shows
+export function byRecording(votes) {
+  const found = {};
+  const choices = new Map();  // hash -> visitor -> latest choice
+  for (const { hash, visitor, vote } of votes) {
+    if (!hash) continue;
+    found[hash] ??= { likes: { people: 0, taps: 0 }, dislikes: { people: 0, taps: 0 } };
+    found[hash][`${vote}s`].taps++;
+    if (!choices.has(hash)) choices.set(hash, new Map());
+    choices.get(hash).set(visitor, vote);
+  }
+  for (const [hash, visitors] of choices) for (const vote of visitors.values()) found[hash][`${vote}s`].people++;
+  return found;
+}
+
 // What the page shows for one clip
 export function rating(votes, clips, key) {
   const row = tally(votes, clips).clips.find((entry) => entry.clip === key);
