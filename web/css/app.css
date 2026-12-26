@@ -41,6 +41,13 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 .hotspot:disabled { cursor: default; background: rgb(0 0 0 / 45%); }
+/* Only where there is a mouse. On touch a hover would stay after the press. */
+@media (hover: hover) {
+  .hotspot { transition: background-color 120ms, box-shadow 120ms; }
+  .hotspot:not(.secret, .down):hover:enabled { background: rgb(255 214 120 / 18%); box-shadow: 0 0 0 0.25cqw rgb(255 214 120 / 85%), 0 0 1.6cqw 0.4cqw rgb(255 190 80 / 60%); }
+  .hotspot.secret:not(.down):hover:enabled { filter: drop-shadow(0 0 0.9cqw rgb(255 190 80 / 70%)) brightness(1.12); }
+  :is(footer, aside) button:hover:enabled, nav > :hover { border-color: #ffd678; filter: brightness(1.15); }
+}
 .hotspot.down { background: rgb(255 214 120 / 35%); box-shadow: 0 0 2cqw 0.6cqw rgb(255 190 80 / 75%); }
 .hotspot.secret {
   min-width: 44px;
