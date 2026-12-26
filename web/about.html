@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>About Hippy Safari</title>
+  <meta name="description" content="A festival installation that narrates the crowd like a nature documentary.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/about.css">
+  <script type="module" src="js/analytics.js"></script>
+  <script type="module" src="js/about.js"></script>
+</head>
+<body>
+  <main>
+    <a class="back" href="index.html">Back to the box</a>
+    <h1>Hippy Safari</h1>
+    <p class="lead">A festival installation that narrates the crowd like a nature documentary.</p>
+    <p>Sit down in the observation post, pick up the binoculars and press a button. A naturalist tells you about the species walking past: the off-duty hippie, the sparkle pony, the glitter mule and many more.</p>
+
+    <h2>The real thing</h2>
+    <div class="gallery">
+      <a href="assets/gallery/field.webp" data-caption="The observation post at dusk"><img src="assets/gallery/field-small.webp" width="480" height="480" loading="lazy" alt="The observation post in the field at dusk, under a canvas awning"></a>
+      <a href="assets/gallery/setup.webp" data-caption="The box and the brass secret button"><img src="assets/gallery/setup-small.webp" width="480" height="480" loading="lazy" alt="The button box on its table with a lamp, binoculars, a leather journal and the brass secret button"></a>
+      <a href="assets/gallery/table.webp" data-caption="Looking out over the field"><img src="assets/gallery/table-small.webp" width="480" height="480" loading="lazy" alt="The table under the awning, looking out over the field"></a>
+      <a href="assets/gallery/camp.webp" data-caption="Chairs, binoculars and hats for the observers"><img src="assets/gallery/camp-small.webp" width="480" height="480" loading="lazy" alt="Chairs, a trunk with binoculars and safari hats under the awning"></a>
+      <a href="assets/gallery/lounge.webp" data-caption="The seating side"><img src="assets/gallery/lounge-small.webp" width="480" height="480" loading="lazy" alt="The post seen from the seating side, with hats on a wooden crate"></a>
+      <a href="assets/gallery/night.webp" data-caption="After dark"><img src="assets/gallery/night-small.webp" width="480" height="480" loading="lazy" alt="The box at night, lit red and blue, with binoculars and a journal"></a>
+      <a href="assets/gallery/night-table.webp" data-caption="Lamp light and buttons"><img src="assets/gallery/night-table-small.webp" width="480" height="480" loading="lazy" alt="The lit lamp and the box at night"></a>
+      <a href="assets/gallery/night-visitor.webp" data-caption="A visitor at work"><img src="assets/gallery/night-visitor-small.webp" width="480" height="480" loading="lazy" alt="A visitor in a green fur coat at the box at night"></a>
+    </div>
+
+    <h2>How to use it</h2>
+    <ul>
+      <li>Each button is one group of species. Press it again for the next clip.</li>
+      <li>There is a brass button that is not on the board. Why not?</li>
+      <li>Twelve easter eggs are hidden in how you press. Try holding, sweeping, hammering, or bringing friends.</li>
+      <li>Some clips only play at certain times. Press Special events above the little screen to go there.</li>
+      <li>Pick an event to hear the clips that were on the box there.</li>
+    </ul>
+
+    <h2>How it works</h2>
+    <p>The box is an ESP32 audio board with ten buttons, a small screen, a clock and a speaker. All clips are on an SD card, so new species need no new code. It runs unattended for a whole event.</p>
+    <p>This page runs the same code as the box, compiled for the browser. The buttons, the easter eggs and the clip order behave like the real one.</p>
+    <p>Button presses and votes on this page are saved to see which clips people like. No names or addresses, only random ids. Visits are counted without cookies, on our own server.</p>
+    <p><a href="https://github.com/equilerex/hippie-safari">Source code on GitHub</a></p>
+    <p class="credit">&copy; 2026 Joosep Kõivistik &amp; A. H. S. &middot; <a href="https://github.com/equilerex">GitHub</a></p>
+  </main>
+
+  <dialog id="viewer" aria-label="Photo">
+    <img alt="">
+    <p></p>
+    <div>
+      <button type="button" data-step="-1">Previous</button>
+      <button type="button" data-step="1">Next</button>
+      <button type="button" data-close>Close</button>
+    </div>
+  </dialog>
+</body>
+</html>

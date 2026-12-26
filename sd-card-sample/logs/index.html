@@ -19,6 +19,8 @@
       --series-1-soft: #1757ac; --none: #4a4a4a;
     }
   }
+  [hidden] { display: none !important; }
+  a { color: var(--series-1); }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--page); color: var(--text); line-height: 1.5; }
   main { max-width: 1200px; margin: 0 auto; padding: 1.5rem 1rem; }
@@ -47,6 +49,7 @@
 </head>
 <body>
 <main>
+  <a id="back" hidden>Back to the box</a>
   <h1>Hippy Safari analytics</h1>
   <div class="controls">
     <label>Log files <input type="file" id="files" multiple accept=".json"></label>
@@ -83,12 +86,12 @@
     <div id="eggs"></div>
     <div class="scroll" id="eggTable"></div>
   </section>
-  <section>
+  <section class="boxOnly">
     <h2>Uptime and activity</h2>
     <p class="note">Presses per 15 minutes. Shaded: no heartbeat for over 65 minutes (box off or logging down). Lines: boots. Drag to zoom.</p>
     <div id="uptime"></div>
   </section>
-  <section>
+  <section class="boxOnly">
     <h2>Health</h2>
     <div class="tiles" id="healthTiles"></div>
     <div class="scroll" id="health"></div>
@@ -113,7 +116,7 @@ let sessionRows = [];
 const $ = id => document.getElementById(id);
 const escapeHtml = text => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-const baseName = path => String(path || '').split('/').pop().replace(/\.wav$/i, '');
+const baseName = path => String(path || '').split('/').pop().replace(/\.(wav|mp3)$/i, '');
 // Folder kept unless it is default/: friday/01 and 01 are different clips
 const clipName = path => {
   const folder = String(path || '').split('/').slice(-2, -1)[0];
@@ -168,24 +171,42 @@ async function loadFromDevice() {
   }
 }
 
+// Opened from the web version: ?event= names whose visits to show
+async function loadFromWeb(event) {
+  document.querySelectorAll('.boxOnly').forEach(node => { node.hidden = true; });
+  $('back').href = '../index.html?event=' + encodeURIComponent(event);
+  $('back').hidden = false;
+  try {
+    const { api } = (await import('../config.js')).default;
+    if (!api) throw new Error('no server');
+    const response = await fetch(`${api}telemetry?event=${encodeURIComponent(event)}`);
+    if (!response.ok) throw new Error(response.status);
+    await loadTexts([event], () => response.text());
+    $('status').textContent = `Visits to the web version, ${event}: ${$('status').textContent}`;
+  } catch (error) {
+    $('status').textContent = 'Telemetry is not available right now. You can still select log files.';
+  }
+}
+
 // ---------------------------------------------------------------- model
 
 // Raw events -> presses, clip starts and clip ends, for both log formats
 function buildModel() {
   const isNew = events.some(e => (e.evt === EVT.PRESS && e.btn !== undefined) || e.evt === EVT.HEARTBEAT || e.evt === EVT.BOOT);
-  // Which folder a button plays can change with the card, so map it per boot
-  const bootTypes = [new Map()];
-  const bootOf = new Map();
+  // Which folder a button plays can change with the card, so map it per boot. In web
+  // logs every visit (sid) is its own box, and visits overlap.
+  const typesNow = new Map();  // sid -> button -> type since the last boot
+  const typesOf = new Map();   // event -> that map
   const buttonOrder = new Map();
   for (const e of events) {
-    if (e.evt === EVT.BOOT) bootTypes.push(new Map());
-    bootOf.set(e, bootTypes.length - 1);
+    if (e.evt === EVT.BOOT || !typesNow.has(e.sid)) typesNow.set(e.sid, new Map());
+    typesOf.set(e, typesNow.get(e.sid));
     if (e.evt === EVT.STARTED && e.btn !== undefined) {
-      bootTypes[bootTypes.length - 1].set(e.btn, e.type);
+      typesOf.get(e).set(e.btn, e.type);
       buttonOrder.set(e.type, e.btn);
     }
   }
-  const buttonName = e => bootTypes[bootOf.get(e)].get(e.btn) || 'button ' + (e.btn + 1);
+  const buttonName = e => typesOf.get(e).get(e.btn) || 'button ' + (e.btn + 1);
   const isOldClip = e => e.btn === undefined && e.type && !String(e.type).startsWith('EGG_');
 
   const model = { isNew, buttonOrder, presses: [], starts: [], ends: [], timeline: [] };
@@ -199,7 +220,7 @@ function buildModel() {
       model.starts.push(item);
       if (e.btn === undefined) {
         // Old logs have no raw presses: a started clip stands in for one
-        const press = { kind: 'press', ts: e.ts, button: item.button };
+        const press = { kind: 'press', ts: e.ts, button: item.button, sid: e.sid };
         model.presses.push(press);
         model.timeline.push(press);
       }
@@ -215,7 +236,7 @@ function buildModel() {
       const id = Object.keys(EGG_NAMES).find(key => EGG_NAMES[key] === folder);
       item = { kind: 'egg', ts: e.ts, egg: Number(id ?? String(e.type).slice(4)), at: 'old log' };
     }
-    if (item) model.timeline.push(item);
+    if (item) model.timeline.push(Object.assign(item, { sid: e.sid }));
   }
   return model;
 }
@@ -224,11 +245,13 @@ function buildModel() {
 // A presence sensor would become a second strategy here.
 function buildSessions(timeline, strategy) {
   const sessions = [];
-  let current = null;
+  const open = new Map();  // sid -> its session. One entry for the real box, which has no sid
   for (const item of timeline) {
+    let current = open.get(item.sid) ?? null;
     if (item.kind === 'press' && (!current || item.ts - current.lastPress > strategy.gapSec)) {
       current = { start: item.ts, end: item.ts, lastPress: item.ts, items: [] };
       sessions.push(current);
+      open.set(item.sid, current);
     }
     if (!current) continue;
     if (item.kind === 'press') current.lastPress = item.ts;
@@ -557,7 +580,9 @@ $('sessionGapSec').addEventListener('change', () => events.length && render());
 $('minListenMs').addEventListener('change', () => events.length && render());
 $('export').addEventListener('click', exportCsv);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => events.length && render());
-if (location.protocol.startsWith('http')) loadFromDevice();
+const webEvent = new URLSearchParams(location.search).get('event');
+if (webEvent) loadFromWeb(webEvent);
+else if (location.protocol.startsWith('http')) loadFromDevice();
 </script>
 </body>
 </html>

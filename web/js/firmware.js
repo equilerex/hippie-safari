@@ -1,0 +1,63 @@
+// The only bridge to the compiled firmware. Used by the page and by the tests.
+// createModule: the factory from build/firmware.mjs. millis() and epoch() are the
+// two clocks: millis never jumps, epoch is wall time written as a UTC epoch.
+const MAX_TEXT = 16000;  // ccall copies strings to the wasm stack. The firmware ignores files over 8 KB.
+
+export async function bootFirmware({ createModule, manifest, millis, epoch, player, onDisplay, onClip, onLog }) {
+  const clips = new Map(manifest.clips.map((clip) => [clip.path, clip]));
+  const module = await createModule({
+    hooks: {
+      playClip(path, playId) {
+        const clip = clips.get(path);
+        if (!clip) return -1;
+        try {
+          onClip?.(clip);
+          player.play(clip, playId);
+        } catch (error) {
+          console.warn(error);
+          return -1;
+        }
+        return clip.durationMs || 0;
+      },
+      log: (line) => onLog?.(line.trim()),
+      stopClip: () => player.stop(),
+      display: (line1, line2) => onDisplay?.(line1, line2),
+    },
+  });
+  const call = (name, returns, ...args) => module.ccall(
+    name, returns, args.map((arg) => (typeof arg === 'string' ? 'string' : 'number')), args);
+  const now = () => millis() >>> 0;
+
+  for (const clip of manifest.clips) call('fw_sd_add', null, clip.path, '');
+  for (const file of manifest.files ?? []) call('fw_sd_add', null, file.path, file.text.slice(0, MAX_TEXT));
+  const typeCount = call('fw_boot', 'number', now(), epoch());
+
+  const update = () => call('fw_update', null, now(), epoch());
+  const selection = (at) => JSON.parse(call('fw_selection_json', 'string', at));
+  return {
+    typeCount,
+    types: typeCount ? selection(0).map((type) => type.folder) : [],
+    button(index, down) {
+      call('fw_button', null, index, down ? 1 : 0);
+      update();
+    },
+    update,
+    clipEnded(playId) {
+      call('fw_clip_ended', null, playId);
+      update();
+    },
+    stop() {
+      call('fw_stop', null);
+      update();
+    },
+    flushLog: () => call('fw_flush_log', null),
+    clipFailed(playId) {
+      call('fw_clip_failed', null, playId);
+      update();
+    },
+    selection,
+    windows: (at) => JSON.parse(call('fw_windows_json', 'string', at)),
+  };
+}
+
+export const SECRET_BUTTON = 255;  // PIN_EASTER_EGG

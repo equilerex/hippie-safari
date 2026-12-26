@@ -1,0 +1,172 @@
+// Votes and telemetry over HTTP, for the local web version. The public server has to
+// offer the same two routes (docs/web-api.md). Saved as plain append-only files: votes.jsonl, and
+// telemetry/<event>/<day>.json in the log format of the box. No addresses are kept.
+import fs from 'node:fs';
+import path from 'node:path';
+import { playCounter } from './plays.mjs';
+import { appendVote, manifestFiles, manifestReader, rating, votesReader, VOTES } from './vote-store.mjs';
+
+const ID = /^[0-9a-f]{32}$/;
+const MAX_VOTE_BODY = 2048;
+const MAX_LOG_BODY = 64 * 1024;
+const MAX_LINES = 100;
+const MAX_VOTES_FILE = 10e6;
+const MAX_TELEMETRY = 200e6;     // Per event
+const MAX_DASHBOARD = 8e6;       // Newest days sent to the dashboard
+const WRITES_PER_MINUTE = 120;   // Per address
+
+export const reply = (res, status, body) => {
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(JSON.stringify(body));
+};
+
+function readBody(req, res, limit, use) {
+  let body = '';
+  let tooLarge = false;
+  req.setEncoding('utf8');
+  req.on('data', (chunk) => {
+    if (tooLarge) return;
+    body += chunk;
+    if (body.length > limit) {
+      tooLarge = true;
+      reply(res, 413, { error: 'body too large' });
+    }
+  });
+  req.on('end', () => {
+    if (tooLarge) return undefined;
+    let request;
+    try {
+      request = JSON.parse(body);
+    } catch {
+      return reply(res, 400, { error: 'bad JSON' });
+    }
+    try {
+      return use(request ?? {});
+    } catch (error) {
+      console.error(`Not saved: ${error.message}`);
+      return reply(res, 500, { error: 'not saved' });
+    }
+  });
+}
+
+// Events a visitor causes, and the fields docs/telemetry.md lists for them
+const LOG_FIELDS = {
+  2: ['btn', 'type', 'clip', 'var', 'mode', 'len'],
+  3: ['btn', 'clip', 'var', 'played', 'len', 'end'],
+  4: ['type', 'mode'],
+  11: ['egg', 'clip', 'var', 'at'],
+  12: ['egg', 'played', 'end'],
+  13: ['btn', 'hold', 'lock'],
+  14: ['type', 'mode'],
+};
+
+// Anyone can post here: rebuild each line from known fields instead of storing it
+export function cleanLine(line, { up, session, nowMs }) {
+  let entry;
+  try {
+    entry = JSON.parse(line);
+  } catch {
+    return null;
+  }
+  const fields = Object.hasOwn(LOG_FIELDS, entry?.evt) ? LOG_FIELDS[entry.evt] : null;
+  if (!fields || !Number.isFinite(entry.up)) return null;
+  // The box's clock can be moved, so ts is the real time. ago: it waited in a queue
+  const ago = Math.min(Math.max(up - entry.up, 0), 3600e3);
+  const clean = { ts: Math.floor((nowMs - ago) / 1000), up: Math.floor(entry.up), evt: Number(entry.evt), sid: session };
+  for (const field of fields) {
+    const value = entry[field];
+    if (Number.isFinite(value) || typeof value === 'boolean') clean[field] = value;
+    else if (typeof value === 'string') clean[field] = value.replace(/[<>&"\u0000-\u001f]/g, '').slice(0, 160);
+  }
+  if (Number.isFinite(entry.ts) && Math.abs(entry.ts - clean.ts) > 86400) clean.boxTs = entry.ts;
+  return JSON.stringify(clean);
+}
+
+export function createApi({ generated, votesFile, telemetryDir }) {
+  const clips = manifestReader(generated);
+  const votes = votesReader(votesFile);
+  const plays = playCounter(telemetryDir);
+  const summary = (current, clip) => ({ ...rating(votes(), current, clip), plays: plays.of(clip) });
+  clips();
+  const eventIds = () => manifestFiles(generated).map((file) => path.basename(file, '.json'));
+
+  let writes = new Map();
+  setInterval(() => { writes = new Map(); }, 60e3).unref();
+  const tooMany = (req) => {
+    const address = req.socket.remoteAddress;
+    writes.set(address, (writes.get(address) ?? 0) + 1);
+    return writes.get(address) > WRITES_PER_MINUTE;
+  };
+
+  function takeVote(req, res) {
+    if (!/^application\/json\s*(;|$)/i.test(req.headers['content-type'] ?? '')) return reply(res, 415, { error: 'JSON only' });
+    return readBody(req, res, MAX_VOTE_BODY, ({ clip, vote, visitor, hash }) => {
+      if (!VOTES.includes(vote)) return reply(res, 400, { error: 'unknown vote' });
+      if (typeof visitor !== 'string' || !ID.test(visitor)) return reply(res, 400, { error: 'bad visitor id' });
+      const current = clips();
+      if (typeof clip !== 'string' || !current.has(clip)) return reply(res, 404, { error: 'unknown clip' });
+      if (fs.existsSync(votesFile) && fs.statSync(votesFile).size > MAX_VOTES_FILE) throw new Error('votes file is full');
+      // The page names the recording it played. Only one we know is stored.
+      const hashes = current.get(clip);
+      const played = hashes.includes(hash) ? hash : hashes[0];
+      appendVote(votesFile, { time: new Date().toISOString(), visitor, clip, vote, hash: played });
+      return reply(res, 200, summary(current, clip));
+    });
+  }
+
+  const days = (event) => {
+    const folder = path.join(telemetryDir, event);
+    if (!fs.existsSync(folder)) return [];
+    return fs.readdirSync(folder).filter((name) => /^[\d-]+\.json$/.test(name)).sort()
+      .map((name) => ({ file: path.join(folder, name), size: fs.statSync(path.join(folder, name)).size }));
+  };
+
+  function takeTelemetry(req, res) {
+    return readBody(req, res, MAX_LOG_BODY, ({ event, session, up, lines }) => {
+      if (!eventIds().includes(event)) return reply(res, 404, { error: 'unknown event' });
+      if (typeof session !== 'string' || !ID.test(session) || !Number.isFinite(up) || !Array.isArray(lines)
+        || lines.length > MAX_LINES) return reply(res, 400, { error: 'bad request' });
+      const nowMs = Date.now();
+      const clean = lines.map((line) => cleanLine(line, { up, session, nowMs })).filter(Boolean);
+      if (clean.length) {
+        if (days(event).reduce((sum, day) => sum + day.size, 0) > MAX_TELEMETRY) throw new Error('telemetry is full');
+        const folder = path.join(telemetryDir, event);
+        fs.mkdirSync(folder, { recursive: true });
+        fs.appendFileSync(path.join(folder, `${new Date(nowMs).toISOString().slice(0, 10)}.json`), `${clean.join('\n')}\n`);
+        plays.add(clean);
+      }
+      return reply(res, 200, { saved: clean.length });
+    });
+  }
+
+  function sendTelemetry(res, event) {
+    if (!eventIds().includes(event)) return reply(res, 404, { error: 'unknown event' });
+    const chosen = [];
+    let size = 0;
+    for (const day of days(event).reverse()) {
+      size += day.size;
+      if (chosen.length && size > MAX_DASHBOARD) break;
+      chosen.unshift(day.file);
+    }
+    res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
+    return res.end(chosen.map((file) => fs.readFileSync(file, 'utf8')).join(''));
+  }
+
+  return (req, res, route) => {
+    const { origin, host } = req.headers;
+    const known = origin === `http://${host}` || origin === `https://${host}`;
+    if (route === 'status') return reply(res, 200, { ok: true });
+    if (route !== 'votes' && route !== 'telemetry') return reply(res, 404, { error: 'not found' });
+    if (req.method === 'POST') {
+      if (!known) return reply(res, 403, { error: 'same origin only' });
+      if (tooMany(req)) return reply(res, 429, { error: 'too many requests' });
+      return route === 'votes' ? takeVote(req, res) : takeTelemetry(req, res);
+    }
+    if (req.method !== 'GET') return reply(res, 405, { error: 'GET or POST' });
+    const query = new URLSearchParams(req.url.split('?')[1] ?? '');
+    if (route === 'telemetry') return sendTelemetry(res, query.get('event'));
+    const current = clips();
+    if (!current.has(query.get('clip'))) return reply(res, 404, { error: 'unknown clip' });
+    return reply(res, 200, summary(current, query.get('clip')));
+  };
+}
