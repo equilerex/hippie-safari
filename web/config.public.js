@@ -1,3 +1,3 @@
-// The published site's config.js. GitHub Pages cannot save anything, so this has
-// to be the address of our own server, e.g. 'https://example.com/hippie-safari/api/'.
-export default { api: '' };
+// The published site's config.js. GitHub Pages cannot save anything, so votes and
+// telemetry go to our own server (repo jookoi-pages-data). Empty: no vote buttons.
+export default { api: 'https://data.jookoi.com/api/p/hippie-safari/' };

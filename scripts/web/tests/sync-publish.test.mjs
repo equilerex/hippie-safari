@@ -149,7 +149,7 @@ test('the publish bundle works under /hippie-safari/', options, async (t) => {
   assert.equal(result.clips, 1);
   assert.ok(fs.existsSync(path.join(bundle, '.nojekyll')));
   assert.ok(!fs.existsSync(path.join(bundle, '.env')));
-  assert.match(fs.readFileSync(path.join(bundle, 'config.js'), 'utf8'), /api: ''/);
+  assert.match(fs.readFileSync(path.join(bundle, 'config.js'), 'utf8'), /api: 'https:\/\/data\.jookoi\.com\//);
 
   const server = createServer({ webRoot: bundle, base: '/hippie-safari/' });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
