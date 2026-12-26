@@ -48,6 +48,10 @@ Build, sync, serve, test and publish scripts are in `scripts/web/`.
 - Page views go to Plausible (`js/analytics.js`), from the published address only. Separate from telemetry.
 - Saved locally in `web-votes/`. What a public server must offer: [docs/web-api.md](../docs/web-api.md).
 
+## Special events
+
+One entry per moment the box changes. Windows that start together are one entry, named after the mode most buttons switch to. Later moments that put the whole box in the same state (every Friday) are the same entry and lead to the next one. The panel does not say what changes, on purpose. `buildShortcuts()` in `time-panel.js`.
+
 ## Paper titles
 
 When a mode fully replaces a button's clips, a new paper covers its title in the photo. The text is `"title"` from that mode's `config.json`, else the folder name. The firmware ignores `title`. Prepend modes keep the old title. Paper positions are `title` in `hotspots.json`.

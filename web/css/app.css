@@ -188,3 +188,9 @@ nav .timeToggle { display: none; }
 #votesArea { position: relative; }
 #backendDown { position: absolute; inset: 0; display: grid; place-content: center; margin: 0; color: #ffd678; }
 #votesArea:has(#backendDown:not([hidden])) #votes { visibility: hidden; }
+
+#shortcuts { display: grid; gap: 8px; margin: 14px 0; }
+#shortcuts button { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-weight: 700; }
+#shortcuts button span::first-letter { text-transform: uppercase; }
+#shortcuts button span { display: inline-block; }
+#shortcuts small { font-weight: 400; color: #cdbb9f; }
