@@ -7,30 +7,31 @@ const AFTER_START = 60;
 export const prettyName = (folder) => folder.replace(/^\d+[_-]*/, '')
   .replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').toLowerCase();
 
-// One shortcut per mode name, one date per distinct window
-export function buildShortcuts(windows, selectionAt) {
-  const modes = new Map();
+// One shortcut per moment the box changes, however many buttons change then. Moments
+// that put the whole box in the same state, such as every Friday, are one shortcut
+// too: the next of them. Named after the mode most buttons switch to.
+export function buildShortcuts(windows, selectionAt, now) {
+  const moments = new Map();
   for (const window of windows) {
     if (!window.nextStart) continue;
-    const id = window.absolute
-      ? `${window.nextStart}-${window.end}`
-      : `${window.dayMask}-${window.startMinute}-${window.endMinute}`;
-    const dates = modes.get(window.mode) ?? new Map();
-    dates.set(id, { jump: window.nextStart + AFTER_START, start: window.nextStart, absolute: window.absolute });
-    modes.set(window.mode, dates);
+    const moment = moments.get(window.nextStart) ?? { start: window.nextStart, modes: new Set() };
+    moment.modes.add(window.mode);
+    moments.set(window.nextStart, moment);
   }
 
-  const shortcuts = [];
-  for (const [mode, dates] of modes) {
-    const affected = new Set();
-    const usable = [...dates.values()].sort((a, b) => a.start - b.start).filter((date) => {
-      const hit = selectionAt(date.jump).filter((type) => type.mode === mode && type.hasClips);
-      hit.forEach((type) => affected.add(type.index));
-      return hit.length > 0;
-    });
-    if (usable.length) shortcuts.push({ mode, dates: usable, affected: [...affected].sort((a, b) => a - b) });
+  const shortcuts = new Map();
+  for (const { start, modes } of [...moments.values()].sort((a, b) => a.start - b.start)) {
+    const jump = start + AFTER_START;
+    const special = selectionAt(jump).filter((type) => type.mode !== 'default' && type.hasClips);
+    const buttons = new Map();
+    for (const { mode } of special) if (modes.has(mode)) buttons.set(mode, (buttons.get(mode) ?? 0) + 1);
+    if (!buttons.size) continue;
+    const [mode] = [...buttons].sort((a, b) => b[1] - a[1])[0];
+    const state = special.map((type) => `${type.index}:${type.mode}`).join();
+    const same = shortcuts.get(state);
+    if (!same || (same.start < now && start >= now)) shortcuts.set(state, { mode, start, jump });
   }
-  return shortcuts.sort((a, b) => a.dates[0].start - b.dates[0].start);
+  return [...shortcuts.values()].sort((a, b) => a.start - b.start);
 }
 
 // Titles for buttons whose clips are all replaced right now. A prepend mode only
@@ -54,7 +55,7 @@ export function replacedTitles(selection, files = []) {
 }
 
 export function createTimePanel({ firmware, elements, onTime }) {
-  const { panel, toggles, close, now, active, input, form, reset, shortcuts } = elements;
+  const { panel, toggles, close, now, input, form, reset, shortcuts } = elements;
   let offset = 0;
   let opener = null;
   const epoch = () => wallEpoch() + offset;
@@ -67,10 +68,6 @@ export function createTimePanel({ firmware, elements, onTime }) {
 
   function showNow() {
     now.textContent = formatEpoch(epoch(), { dateStyle: 'medium', timeStyle: 'medium' });
-    const special = firmware.selection(epoch()).filter((type) => type.mode !== 'default' && type.hasClips);
-    active.textContent = special.length
-      ? special.map((type) => `${prettyName(type.folder)}: ${prettyName(type.mode)}`).join(', ')
-      : 'Default clips on every button';
   }
   function jumpTo(target) {
     offset = target - wallEpoch();
@@ -95,25 +92,14 @@ export function createTimePanel({ firmware, elements, onTime }) {
   }
   function render() {
     shortcuts.replaceChildren();
-    const list = buildShortcuts(firmware.windows(wallEpoch()), firmware.selection);
-    if (!list.length) element('p', 'No time windows on the card.', shortcuts);
-    for (const shortcut of list) {
-      const section = element('section', '', shortcuts);
-      element('h3', prettyName(shortcut.mode), section);
-      const dates = element('div', '', section);
-      dates.className = 'dates';
-      for (const date of shortcut.dates) {
-        const options = shortcut.dates.length > 1
-          ? { day: 'numeric', month: 'short' }
-          : { day: 'numeric', month: 'short', year: 'numeric' };
-        const day = formatEpoch(date.start, date.absolute ? options : { weekday: 'short', ...options });
-        const button = element('button', day, dates);
-        button.type = 'button';
-        button.title = formatEpoch(date.start, { dateStyle: 'full', timeStyle: 'short' });
-        button.addEventListener('click', () => jumpTo(date.jump));
-      }
-      const names = shortcut.affected.map((index) => prettyName(firmware.types[index]));
-      element('p', `Changes: ${names.join(', ')}`, section);
+    const list = buildShortcuts(firmware.windows(wallEpoch()), firmware.selection, wallEpoch());
+    if (!list.length) element('p', 'Nothing special at this event.', shortcuts);
+    for (const { mode, start, jump } of list) {
+      const button = element('button', '', shortcuts);
+      button.type = 'button';
+      element('span', prettyName(mode), button);
+      element('small', formatEpoch(start, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }), button);
+      button.addEventListener('click', () => jumpTo(jump));
     }
   }
 

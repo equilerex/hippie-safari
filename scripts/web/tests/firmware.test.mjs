@@ -149,11 +149,23 @@ test('jumping into a prepend window, a replacing window and back', async () => {
 
 test('shortcuts come from the card and skip buttons without clips', async () => {
   const box = await boot();
-  const shortcuts = buildShortcuts(box.firmware.windows(box.epoch), box.firmware.selection);
-  assert.deepEqual(shortcuts.map((s) => s.mode).sort(), ['friday', 'new-year', 'special']);
-  assert.deepEqual(shortcuts.find((s) => s.mode === 'new-year').affected, [1]);
+  const shortcuts = buildShortcuts(box.firmware.windows(box.epoch), box.firmware.selection, box.epoch);
   // 2026-06-01 is a Monday: the next opening is Friday the 5th at 22:00
-  assert.equal(shortcuts.find((s) => s.mode === 'friday').dates[0].start, at('2026-06-05T22:00'));
+  assert.deepEqual(shortcuts.map(({ mode, start }) => [mode, start]), [
+    ['friday', at('2026-06-05T22:00')], ['new-year', at('2027-01-01T00:00')], ['special', at('2027-03-01T00:00')]]);
+});
+
+test('one shortcut per moment, and one for moments that do the same', () => {
+  const day = 86400;
+  const open = (mode, index, start, end) => ({ mode, index, start, end });
+  const windows = [open('new-year', 0, 10, 12), open('new-year', 1, 10, 12), open('steve', 2, 10, 99),
+    open('fridays', 0, 20, 21), open('fridays', 0, 27, 28)];
+  const selection = (epoch) => [0, 1, 2].map((index) => ({ index, hasClips: true,
+    mode: windows.find((w) => w.index === index && epoch >= w.start * day && epoch < w.end * day)?.mode ?? 'default' }));
+  const list = (now) => buildShortcuts(windows.map((w) => ({ mode: w.mode, nextStart: w.start * day })), selection, now * day)
+    .map(({ mode, start }) => [mode, start / day]);
+  assert.deepEqual(list(0), [['new-year', 10], ['fridays', 20]]);
+  assert.deepEqual(list(22), [['new-year', 10], ['fridays', 27]]);
 });
 
 test('only a fully replaced button gets a new title', () => {

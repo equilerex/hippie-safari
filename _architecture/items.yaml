@@ -183,10 +183,12 @@ items:
       2026-12-26: domain safari.jookoi.com as GitHub Pages custom domain (CNAME file in the bundle), DNS CNAME safari -> equilerex.github.io still to be added by owner BEFORE the first publish. web-tests.yml publishes on push to main and reuses the clips on gh-pages. Offline notice via GET status (docs/web-api.md). Workflow has never run.
 
       2026-12-26 night: npm run safari (Clack guide, help = docs/web-guide.md) combines sync and publish. Button renamed Special events, egg clips titled 'Easter egg - type - name'. Owner approved commit, merge to main and publish; clips are still being generated, so more updates follow.
+
+      2026-12-26 night: live at https://safari.jookoi.com, main pushed (18013a1). Special events grouped by start moment, panel does not list changes (owner's call), paper titles on the box stay. First GitHub run failed: lib_deps ArduinoJson without owner is silently skipped by pio pkg install on a fresh machine, fixed with bblanchon/. Open: phone test, Plausible view visible, data server.
     ts_created: 2026-12-26T18:55:36Z
     ts_started: 2026-12-26T18:55:36Z
     ts_done: null
-    ts_touched: 2026-12-26T19:58:46Z
+    ts_touched: 2026-12-26T20:03:04Z
   p36q:
     title: Build the shared data service for GitHub Pages projects
     status: now

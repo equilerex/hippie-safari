@@ -207,7 +207,7 @@ async function start() {
     onTime: (selection) => showTitles(replacedTitles(selection, manifest.files)),
     elements: {
       panel: byId('panel'), toggles: [...document.querySelectorAll('.timeToggle')], close: byId('panelClose'), now: byId('clockNow'),
-      active: byId('clockActive'), input: byId('clockInput'), form: byId('clockForm'), reset: byId('clockReset'),
+      input: byId('clockInput'), form: byId('clockForm'), reset: byId('clockReset'),
       shortcuts: byId('shortcuts'),
     },
   });
