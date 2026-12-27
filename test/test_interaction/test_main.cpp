@@ -371,6 +371,24 @@ void test_new_year_opens_and_closes_while_the_box_is_running() {
   s.expectNoLinger();
 }
 
+void test_an_open_file_keeps_the_log_and_the_recovery_away_but_not_the_buttons() {
+  Scenario s;
+  s.coordinator.setCardBusy(true);
+  s.click(0);
+  s.expectPlaying("A1");
+  s.audio.stop();
+  s.wait(40000);
+  TEST_ASSERT_TRUE(s.logger.getQueueSize() > 0);
+  s.state = SystemState::STANDBY;
+  s.wait(20000);
+  TEST_ASSERT_EQUAL(0, s.recoveries);
+
+  s.coordinator.setCardBusy(false);
+  s.wait(20000);
+  TEST_ASSERT_EQUAL(1, s.recoveries);
+  TEST_ASSERT_EQUAL(0, s.logger.getQueueSize());
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_presses_walk_clips_and_survive_other_buttons);
@@ -396,6 +414,7 @@ int main(int, char**) {
   RUN_TEST(test_press_that_holds_into_an_egg_is_not_flagged_locked);
   RUN_TEST(test_same_read_release_after_an_egg_stays_locked);
   RUN_TEST(test_lockout_does_not_return_when_the_clock_wraps);
+  RUN_TEST(test_an_open_file_keeps_the_log_and_the_recovery_away_but_not_the_buttons);
   RUN_TEST(test_new_year_opens_and_closes_while_the_box_is_running);
   return UNITY_END();
 }

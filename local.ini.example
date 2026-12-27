@@ -1,0 +1,3 @@
+; Copy to local.ini and set your own. local.ini is not in git.
+[box]
+files_password = choose-your-own

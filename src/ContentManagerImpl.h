@@ -54,6 +54,8 @@ public:
   // little. True once the card has other clips. The saved list is gone then, restart the box.
   bool needsCardCheck() const { return cardCheck != nullptr; }
   bool cardChanged();
+  // The files page changes the card: stop checking it and let the next start scan it
+  void forgetSavedList();
 };
 
 

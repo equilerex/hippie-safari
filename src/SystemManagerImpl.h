@@ -75,6 +75,8 @@ private:
   void applySettings();
   void saveSettingsWhenQuiet();
   void checkCardWhenQuiet();
+  void restartForChangedFiles();
+  void restart();
 };
 
 #endif // SYSTEMMANAGERIMPL_H

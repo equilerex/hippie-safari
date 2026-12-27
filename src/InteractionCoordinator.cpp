@@ -171,6 +171,8 @@ void InteractionCoordinator::tick() {
     if (!isPlaying) modules.display->showStandby();
   }
 
+  if (cardBusy) return;
+
   if (systemState == SystemState::STANDBY || systemState == SystemState::RECOVERING) {
     recoverFromStandby();
   }

@@ -87,7 +87,9 @@ bool SystemManagerImpl::initialize() {
   webServerMgr->setHealthProvider([this]() {
     char json[160] = "{}";
     if (coordinator) coordinator->healthJson(json, sizeof(json));
-    return std::string(json);
+    std::string health = json;
+    health.pop_back();
+    return health + (health.size() > 1 ? "," : "") + "\"freeHeap\":" + std::to_string(ESP.getFreeHeap()) + "}";
   });
   webServerMgr->setKeepPlaying([this]() {
     feedLoopWDT();
@@ -95,6 +97,23 @@ bool SystemManagerImpl::initialize() {
     do serveVisitors();
     while (audioPlayer->needsTime() && millis() - start < 300);  // Sound first, then the next piece of the page
   });
+  FileRoutes::Box filesBox;
+  filesBox.cardReady = [this]() { return systemState != SystemState::INITIALIZING && contentMgr->getContentState().sdAvailable; };
+  filesBox.setCardBusy = [this](bool busy) { coordinator->setCardBusy(busy); };
+  filesBox.keepPlaying = [this]() {
+    feedLoopWDT();
+    serveVisitors();
+  };
+  filesBox.stopClip = [this]() {
+    if (audioPlayer->isPlaying()) audioPlayer->stop();
+  };
+  filesBox.flushLog = [this]() {
+    logger->flushQueue();
+    return logger->getQueueSize() == 0;
+  };
+  filesBox.forgetClipList = [this]() { contentMgr->forgetSavedList(); };
+  filesBox.readClock = []() { return time(nullptr); };
+  webServerMgr->files().setBox(filesBox);
   webServerMgr->setPageListener([this]() {
     if (coordinator) coordinator->onWebAccess();
   });
@@ -341,6 +360,7 @@ void SystemManagerImpl::update() {
   serveVisitors();
   saveSettingsWhenQuiet();
   checkCardWhenQuiet();
+  restartForChangedFiles();
 }
 
 // Buttons and sound. Also runs while a dashboard file is being sent.
@@ -382,8 +402,27 @@ void SystemManagerImpl::saveSettingsWhenQuiet() {
 // per loop and only while nobody uses the box. Other clips on the card: restart once to read them.
 void SystemManagerImpl::checkCardWhenQuiet() {
   if (systemState != SystemState::READY || !contentMgr->needsCardCheck() || millis() - lastUseMs < 3000) return;
+  if (webServerMgr->files().usedWithin(60000)) return;
   if (!contentMgr->cardChanged()) return;
   Serial.println("[CARD] The clips changed. Restarting to read them");
+  restart();
+}
+
+// Clips and time windows are read at the start only. Somebody asks for it on the files page, or
+// forgot to and nobody used the page or the box for a while.
+void SystemManagerImpl::restartForChangedFiles() {
+  constexpr uint32_t FORGOTTEN_AFTER_MS = 5 * 60 * 1000;
+  FileRoutes& files = webServerMgr->files();
+  bool forgotten = files.hasUnusedChanges() && !files.usedWithin(FORGOTTEN_AFTER_MS) && !audioPlayer->isPlaying() &&
+                   millis() - lastUseMs > FORGOTTEN_AFTER_MS;
+  if (!files.restartRequested() && !forgotten) return;
+  Serial.println("[CARD] Files changed on the files page. Restarting to use them");
+  audioPlayer->stop();
+  if (settingsUnsaved) g_tuning.saveDashboardSettings();
+  restart();
+}
+
+void SystemManagerImpl::restart() {
   logger->flushQueue();
   displayMgr->showDebug("New clips", "found");
   delay(1500);

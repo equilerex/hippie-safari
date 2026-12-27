@@ -6,6 +6,7 @@
 #include "../include/Config.h"
 
 // Open on purpose: visitors may look at the dashboard. They can change volume and speed, and set the clock.
+// Changing files needs a password (FileRoutes).
 static const char* WIFI_AP_SSID = "hippySafari";
 // Phones rejoin by themselves and hold a place. The default of 4 could lock the owner out.
 static const int WIFI_MAX_PHONES = 8;
@@ -34,6 +35,7 @@ bool WebServerManagerImpl::initialize() {
   });
   server.on("/clock", HTTP_GET, [this]() { sendClock(); });
   server.on("/clock", HTTP_POST, [this]() { handleClockChange(); });
+  fileRoutes.begin();
   server.onNotFound([this]() { handleFile(); });
 
   server.begin();
@@ -77,7 +79,7 @@ void WebServerManagerImpl::serveLogsFile(const char* name) {
   static uint8_t piece[1024];  // About 12 ms of card reading at 1 MHz
   while (client.connected()) {
     size_t length = f.read(piece, sizeof(piece));
-    if (length == 0 || client.write(piece, length) != length) break;
+    if (length == 0 || !sendToPhone(client, piece, length, keepPlaying)) break;
     if (keepPlaying) keepPlaying();
   }
   f.close();

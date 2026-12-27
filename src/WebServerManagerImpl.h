@@ -6,10 +6,12 @@
 #include <DNSServer.h>
 #include <WebServer.h>
 #include "../include/WebServerManager.h"
+#include "FileRoutes.h"
 
 class WebServerManagerImpl : public WebServerManager {
 private:
   WebServer server{80};
+  FileRoutes fileRoutes{server};
   DNSServer nameServer;
   char lastError[128] = {0};
   std::function<std::string()> healthProvider;
@@ -45,6 +47,9 @@ public:
     writeClock = write;
   }
   void setPageListener(std::function<void()> listener) { pageListener = listener; }
+
+  // The files page. Its connections to the box are set before initialize().
+  FileRoutes& files() { return fileRoutes; }
 
   bool initialize() override;
   void update() override;

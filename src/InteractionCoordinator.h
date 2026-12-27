@@ -45,6 +45,10 @@ public:
   // Call every loop tick
   void tick();
 
+  // While the files page has a file open: no log writing, no card restart, no recovery. Each of
+  // them would close or unmount that file. Clips and buttons go on.
+  void setCardBusy(bool busy) { cardBusy = busy; }
+
   // Someone opened the web pages
   void onWebAccess();
 
@@ -59,6 +63,7 @@ private:
   ButtonEdgeProcessor edges;
   LogFlushPolicy flushPolicy;
   bool eggsReady = false;
+  bool cardBusy = false;
   uint32_t lastRetryMs = 0;
   uint32_t lastHeartbeatMs = 0;
   uint32_t pressesSinceHeartbeat = 0;

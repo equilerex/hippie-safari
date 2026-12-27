@@ -52,6 +52,7 @@ void ContentManagerImpl::scanCard() {
 }
 
 bool ContentManagerImpl::cardChanged() { return false; }
+void ContentManagerImpl::forgetSavedList() {}
 #else
 // First line, then the lines of ClipList, then "END" with their hash. A file that a power cut
 // left unfinished has no matching end and is not used. Another format needs another number.
@@ -147,6 +148,11 @@ bool ContentManagerImpl::cardChanged() {
   cardCheck.reset();
   // With the old list still there, the box would restart again and again
   return SD.remove(SAVED_LIST_PATH);
+}
+
+void ContentManagerImpl::forgetSavedList() {
+  cardCheck.reset();  // It holds a folder open
+  if (SD.exists(SAVED_LIST_PATH)) SD.remove(SAVED_LIST_PATH);
 }
 #endif
 
