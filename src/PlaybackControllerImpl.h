@@ -21,7 +21,9 @@ private:
   PlaybackState currentState;
   std::vector<uint8_t> variantIndices;  // Per-type index storage
   std::vector<uint8_t> currentModeIndices;  // Per-type current mode
-  std::vector<uint32_t> openAddModes;  // Per-type open adding modes at the last click, one bit each
+  std::vector<uint32_t> openModes;     // Per-type ModeSelectionResult::openModes at the last click
+  std::vector<uint8_t> nextDefault;    // Per-type default clip that comes after the last one played
+  std::vector<uint8_t> defaultStart;   // nextDefault when the clip list last changed: the default clips start there
   bool inStandby = false;
   char lastError[256] = {0};
 
@@ -65,9 +67,8 @@ private:
   // The clips that play in this selection, in order. usedDefaultFallback
   // (optional) is set true when a chosen mode had no variants.
   // Default variants are in "default/", or in no folder at all (easter eggs).
-  static std::vector<std::string> getActiveVariants(const TypeContent& content, const ModeSelectionResult& mode, bool* usedDefaultFallback = nullptr);
-  // Every type starts over when any type's adding window opened or closed
-  void resetAllOnAddChange(time_t now);
+  static std::vector<std::string> getActiveVariants(const TypeContent& content, const ModeSelectionResult& mode, bool* usedDefaultFallback = nullptr, uint8_t firstDefault = 0);
+  static std::vector<std::string> clipsOf(const TypeContent& content, const std::string& modeName);
   static uint8_t toUnfilteredIndex(const TypeContent& content, const std::string& variant);
 };
 

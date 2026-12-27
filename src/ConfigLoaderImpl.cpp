@@ -74,20 +74,6 @@ int ConfigLoaderImpl::openPriority(const ModeConfig& mode, time_t currentTime) {
   return highest;
 }
 
-// Runs for every type on each click: no Serial output here
-uint32_t ConfigLoaderImpl::openAddModes(uint8_t typeIndex, time_t currentTime) {
-  const TypeContent* type = contentMgr ? contentMgr->getType(typeIndex) : nullptr;
-  if (!type || currentTime == 0) return 0;
-
-  uint32_t open = 0;
-  for (size_t i = 0; i < type->modes.size(); i++) {
-    if (openPriority(type->modes[i], currentTime) < 0) continue;
-    if (!type->modes[i].prepend) return 0;  // A replacing mode plays alone
-    open |= 1UL << i;
-  }
-  return open;
-}
-
 bool ConfigLoaderImpl::isTimeWindowActive(const TimeWindow& window, time_t currentTime) {
   struct tm* timeinfo = localtime(&currentTime);
 

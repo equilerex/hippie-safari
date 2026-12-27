@@ -116,7 +116,7 @@ void test_mode_switch_restarts_that_type_only_and_missing_mode_falls_back() {
   TEST_ASSERT_EQUAL_STRING("default/B1.wav", h.press(1, 5500).c_str());
   TEST_ASSERT_TRUE(h.logged("\"evt\":14,\"type\":\"B\",\"mode\":\"night\""));
   TEST_ASSERT_EQUAL_STRING("default/C2.wav", h.press(2, 5500).c_str());
-  TEST_ASSERT_EQUAL_STRING("default/A1.wav", h.press(0, 7000).c_str());
+  TEST_ASSERT_EQUAL_STRING("default/A2.wav", h.press(0, 7000).c_str());
 }
 
 void test_egg_ends_the_clip_and_each_egg_cycles_its_own_clips() {
@@ -196,22 +196,27 @@ void test_log_tells_same_named_clips_apart() {
   }
 }
 
-void test_every_button_restarts_when_a_prepend_window_opens_and_closes() {
+void test_default_clips_go_on_where_they_were_left() {
   Harness h;
   addSpecials(h);
   h.content.types[0].modes = {newYearMode()};
-  h.press(0, BEFORE);
+  TEST_ASSERT_EQUAL_STRING("default/A1.wav", h.press(0, BEFORE).c_str());
   h.press(2, BEFORE);
-  // C has no New Year folder. It keeps its clips but starts over, also when
-  // another button is the first one pressed.
-  TEST_ASSERT_EQUAL_STRING("new-year/N1.wav", h.press(0, NEW_YEAR).c_str());
-  TEST_ASSERT_EQUAL_STRING("default/C1.wav", h.press(2, NEW_YEAR).c_str());
+  // The added clips come first, then the defaults from the next one on
+  for (const char* clip : {"new-year/N1.wav", "new-year/N2.wav", "default/A2.wav"})
+    TEST_ASSERT_EQUAL_STRING(clip, h.press(0, NEW_YEAR).c_str());
+  // C has no New Year folder: another button's window changes nothing for it
   TEST_ASSERT_EQUAL_STRING("default/C2.wav", h.press(2, NEW_YEAR).c_str());
-  TEST_ASSERT_EQUAL_STRING("friday/G1.wav", h.press(1, NEW_YEAR).c_str());
-  TEST_ASSERT_EQUAL_STRING("default/C1.wav", h.press(2, AFTER).c_str());
-  TEST_ASSERT_EQUAL_STRING("default/A1.wav", h.press(0, AFTER).c_str());
+  TEST_ASSERT_EQUAL_STRING("default/A3.wav", h.press(0, AFTER).c_str());
+}
+
+// Friday replaces the defaults of B. They go on afterwards, and Friday starts over.
+void test_defaults_go_on_after_a_replacing_mode() {
+  Harness h;
+  addSpecials(h);
+  TEST_ASSERT_EQUAL_STRING("default/B1.wav", h.press(1, BEFORE).c_str());
   TEST_ASSERT_EQUAL_STRING("friday/G1.wav", h.press(1, NEXT_FRIDAY).c_str());
-  TEST_ASSERT_EQUAL_STRING("default/C2.wav", h.press(2, NEXT_FRIDAY).c_str());
+  TEST_ASSERT_EQUAL_STRING("default/B2.wav", h.press(1, NEXT_FRIDAY + 86400).c_str());
 }
 
 void test_prepend_mode_without_clips_plays_the_defaults() {
@@ -321,7 +326,8 @@ int main(int, char**) {
   RUN_TEST(test_standby_ends_the_clip_as_error);
   RUN_TEST(test_prepend_mode_plays_its_clips_then_the_defaults_and_wraps);
   RUN_TEST(test_log_tells_same_named_clips_apart);
-  RUN_TEST(test_every_button_restarts_when_a_prepend_window_opens_and_closes);
+  RUN_TEST(test_default_clips_go_on_where_they_were_left);
+  RUN_TEST(test_defaults_go_on_after_a_replacing_mode);
   RUN_TEST(test_prepend_mode_without_clips_plays_the_defaults);
   RUN_TEST(test_egg_modes_add_before_add_after_and_replace);
   RUN_TEST(test_egg_mode_clips_stay_silent_outside_their_window);

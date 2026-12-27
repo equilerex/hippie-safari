@@ -18,8 +18,7 @@ Each button has its own index into its own clip list.
 |---|---|
 | Click | Plays the clip at the index, then moves to the next. Wraps at the end |
 | Other buttons, clip end, easter eggs | Kept |
-| The button's mode changes | Back to the first clip, because the list is different |
-| A window of an adding mode opens or closes on any button | **Every** button goes back to its first clip |
+| One of the button's timed folders opens or closes | The timed clips start from their first. The clips of `default/` go on where they were left |
 | Power loss | Back to the first clip. Indices live in RAM |
 
 Example: press A, B, A. The box plays A1, B1, A2.
@@ -53,8 +52,8 @@ For an occasion such as New Year. The clips are **added** to what the button pla
 
 - Every open adding mode takes part, so overlapping windows need no combined folder.
 - A replacing mode always plays alone. While one is open, adding modes on that button are ignored, whatever their `priority`.
-- When an adding window opens or closes, every button starts from its first clip. This happens on the first click after the change.
-- A button without the folder keeps its normal rules and only starts over.
+- When an adding window opens, its clips play first. Then `default/` goes on where it was left, so late clips in a long list get their turn too.
+- Other buttons do not notice.
 - At most 10 timed folders per button or egg. More are ignored.
 
 ### Time windows

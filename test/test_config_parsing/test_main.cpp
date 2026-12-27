@@ -111,9 +111,9 @@ void test_every_open_adding_mode_counts_and_no_clock_opens_none() {
   TEST_ASSERT_TRUE(parseModeConfigJson("{\"prepend\":true,\"priority\":2,\"startTime\":\"00:00\",\"endTime\":\"23:59\"}", "high", high));
   content.types[0].modes = {low, high};
   ConfigLoaderImpl loader(&content);
-  TEST_ASSERT_EQUAL(0b11, loader.openAddModes(0, monday(12, 0)));
-  TEST_ASSERT_EQUAL(0, loader.openAddModes(0, 0));
-  TEST_ASSERT_EQUAL(0, loader.openAddModes(9, monday(12, 0)));
+  TEST_ASSERT_EQUAL(0b11, loader.selectModeForTime(0, monday(12, 0)).openModes);
+  TEST_ASSERT_EQUAL(0, loader.selectModeForTime(0, 0).openModes);
+  TEST_ASSERT_EQUAL(0, loader.selectModeForTime(9, monday(12, 0)).openModes);
 }
 
 int main(int, char**) {

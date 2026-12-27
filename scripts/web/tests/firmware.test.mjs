@@ -149,7 +149,7 @@ test('jumping into a prepend window, a replacing window and back', async () => {
   box.epoch = at('2027-01-01T00:01');
   box.click(1);
   box.click(1);
-  assert.deepEqual(box.played.slice(-2), ['BN.wav', 'B1.mp3']);
+  assert.deepEqual(box.played.slice(-2), ['BN.wav', 'B2.wav']);
   box.epoch = at('2027-03-01T00:01');
   box.click(2);
   box.click(2);

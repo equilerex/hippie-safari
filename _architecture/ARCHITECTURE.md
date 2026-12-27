@@ -86,7 +86,7 @@ On each click `PlaybackControllerImpl` asks `ConfigLoaderImpl` for the button's 
 - `baseMode` is the open replacing mode with the highest priority, else `default`.
 - Every open adding mode (`prepend`, `append`) is in `before` or `after`. Both stay empty while a replacing mode is open.
 - Easter eggs use the same code: an egg folder is a `TypeContent` whose normal clips have no folder. `openModes` tells when its list changed.
-- `resetAllOnAddChange()` compares the open adding modes of every button with the last click. Any difference resets all indices.
+- When `openModes` of a button changes, its index goes to 0 and `defaultStart` takes over `nextDefault`: the `default/` clips are rotated so they go on where they were left. Other buttons are not touched.
 - `RtcManager::now()` returns 0 without a working RTC, and no window opens at 0. The system clock may still hold the build time then, so never use it to choose a mode.
 
 ## Constraints

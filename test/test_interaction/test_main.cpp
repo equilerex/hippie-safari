@@ -357,17 +357,17 @@ void test_new_year_opens_and_closes_while_the_box_is_running() {
   s.expectPlaying("N1");
   s.wait(500);
   s.click(0);
-  s.expectPlaying("A1");
+  s.expectPlaying("A2");
   s.wait(500);
   s.click(1);
-  s.expectPlaying("B1");
+  s.expectPlaying("B2");
   s.wait(500);
   s.rtc.time = parseIso8601Utc("2027-01-03T00:00:00Z");
   s.click(0);
-  s.expectPlaying("A1");
+  s.expectPlaying("A3");
   s.wait(500);
   s.click(1);
-  s.expectPlaying("B1");
+  s.expectPlaying("B3");
   s.expectNoLinger();
 }
 

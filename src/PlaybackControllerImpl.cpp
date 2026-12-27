@@ -18,7 +18,9 @@ bool PlaybackControllerImpl::initialize() {
   // Initialize variant index storage (all start at 0)
   variantIndices.resize(typeCount, 0);
   currentModeIndices.resize(typeCount, 0);
-  openAddModes.resize(typeCount, 0);
+  openModes.resize(typeCount, 0);
+  defaultStart.resize(typeCount, 0);
+  nextDefault.resize(typeCount, 0);
 
   currentState.currentTypeIndex = 0xFF;  // No type selected yet
   currentState.currentVariantIndex = 0;
@@ -44,28 +46,31 @@ PlaybackRequest PlaybackControllerImpl::handleButtonEvent(uint8_t typeIndex, tim
     return request;
   }
 
-  resetAllOnAddChange(eventTime);
-
   ModeSelectionResult modeResult = configLoader->selectModeForTime(typeIndex, eventTime);
   const char* typeName = typeContent->folderName.c_str();
   const char* modeName = modeResult.modeFound ? modeResult.modeName.c_str() : "default";
 
-  // Mode switched: the clip list is different, start it from the top
-  if (modeResult.modeFound && currentModeIndices[typeIndex] != modeResult.modeIndex) {
+  // A mode opened or closed: the clip list is different, start it from the top.
+  // Its default clips go on where they were left.
+  if (openModes[typeIndex] != modeResult.openModes) {
+    openModes[typeIndex] = modeResult.openModes;
+    defaultStart[typeIndex] = nextDefault[typeIndex];
     resetVariantIndex(typeIndex);
+  }
+  if (modeResult.modeFound && currentModeIndices[typeIndex] != modeResult.modeIndex) {
     currentModeIndices[typeIndex] = modeResult.modeIndex;
     logger->logModeChanged(typeName, modeName);
   }
 
   bool usedDefaultFallback = false;
-  std::vector<std::string> activeVariants = getActiveVariants(*typeContent, modeResult, &usedDefaultFallback);
+  std::vector<std::string> activeVariants = getActiveVariants(*typeContent, modeResult, &usedDefaultFallback, defaultStart[typeIndex]);
   if (usedDefaultFallback) {
     logger->logFallbackUsed(typeName, modeName);
   }
 
   // Every press plays this type's stored index, then advances it (wraps). The
   // index is kept across type switches, eggs and track ends, same as the egg
-  // patternLoopIndex. Only a mode switch or a prepend window resets it (above).
+  // patternLoopIndex. Only a mode that opens or closes resets it (above).
   if (variantIndices[typeIndex] >= activeVariants.size()) {
     variantIndices[typeIndex] = 0;
   }
@@ -76,6 +81,10 @@ PlaybackRequest PlaybackControllerImpl::handleButtonEvent(uint8_t typeIndex, tim
     clipFile = activeVariants[variantIndices[typeIndex]];
     clip = toUnfilteredIndex(*typeContent, clipFile);
     variantIndices[typeIndex] = (variantIndices[typeIndex] + 1) % activeVariants.size();
+
+    std::vector<std::string> defaults = clipsOf(*typeContent, "default");
+    auto played = std::find(defaults.begin(), defaults.end(), clipFile);
+    if (played != defaults.end()) nextDefault[typeIndex] = (played - defaults.begin() + 1) % defaults.size();
   }
 
   clipMode = modeName;
@@ -185,15 +194,23 @@ void PlaybackControllerImpl::setVariantIndex(uint8_t typeIndex, uint8_t index) {
   }
 }
 
-std::vector<std::string> PlaybackControllerImpl::getActiveVariants(const TypeContent& content, const ModeSelectionResult& mode, bool* usedDefaultFallback) {
+// The normal clips of an egg have no folder
+std::vector<std::string> PlaybackControllerImpl::clipsOf(const TypeContent& content, const std::string& modeName) {
+  std::vector<std::string> clips;
+  for (const auto& var : content.variants) {
+    bool inFolder = var.rfind(modeName + "/", 0) == 0;
+    if (inFolder || (modeName == "default" && var.find('/') == std::string::npos)) clips.push_back(var);
+  }
+  return clips;
+}
+
+std::vector<std::string> PlaybackControllerImpl::getActiveVariants(const TypeContent& content, const ModeSelectionResult& mode, bool* usedDefaultFallback, uint8_t firstDefault) {
   std::vector<std::string> result;
   auto add = [&](const std::string& modeName) {
-    size_t count = result.size();
-    for (const auto& var : content.variants) {
-      bool inFolder = var.rfind(modeName + "/", 0) == 0;
-      if (inFolder || (modeName == "default" && var.find('/') == std::string::npos)) result.push_back(var);
-    }
-    return result.size() > count;
+    std::vector<std::string> clips = clipsOf(content, modeName);
+    if (modeName == "default" && firstDefault < clips.size()) std::rotate(clips.begin(), clips.begin() + firstDefault, clips.end());
+    result.insert(result.end(), clips.begin(), clips.end());
+    return !clips.empty();
   };
 
   bool found = true;
@@ -205,20 +222,6 @@ std::vector<std::string> PlaybackControllerImpl::getActiveVariants(const TypeCon
   for (const auto& name : mode.after) found = add(name) && found;
   if (usedDefaultFallback) *usedDefaultFallback = !found && !result.empty();
   return result;
-}
-
-void PlaybackControllerImpl::resetAllOnAddChange(time_t now) {
-  bool changed = false;
-  for (size_t type = 0; type < openAddModes.size(); type++) {
-    uint32_t open = configLoader->openAddModes(type, now);
-    if (open != openAddModes[type]) {
-      openAddModes[type] = open;
-      changed = true;
-    }
-  }
-  if (changed) {
-    std::fill(variantIndices.begin(), variantIndices.end(), 0);
-  }
 }
 
 uint8_t PlaybackControllerImpl::toUnfilteredIndex(const TypeContent& content, const std::string& variant) {
