@@ -4,7 +4,7 @@ Changes to the box, the web version and the dashboard. Dates are the days they w
 
 ## Unreleased
 
-Built, not on the box yet.
+On the box since 2026-12-27, still to be tried by hand.
 
 ### Added
 
