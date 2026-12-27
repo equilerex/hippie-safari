@@ -7,6 +7,7 @@
 #include <freertos/task.h>
 #include "../include/DisplayManager.h"
 #include "../include/Config.h"
+#include <atomic>
 #include "MaintenanceShow.h"
 #include "StandbyShow.h"
 
@@ -54,7 +55,8 @@ private:
   StandbyShow standbyShow{esp_random};
   bool doodleShows = false;
   Maintenance maintenance;
-  MaintenanceShow maintenanceShow{esp_random};
+  MaintenanceShow maintenanceShow;
+  std::atomic<uint32_t> shownSplashes{0};
   uint32_t frameUs = 0;        // The slowest since the start
   void drawForever();
   // Draws the screen as it is after shownMs. Returns how long it stays like that, 0 for good.
@@ -79,6 +81,7 @@ public:
   void showSettings(uint8_t speedPercent, uint8_t volumePercent) override;
   // The lines of the standby screen
   void setSplashes(SplashList&& waiting, SplashList&& maintenance);
+  uint32_t splashPosition() const { return shownSplashes; }  // SplashList::position() of the waiting texts
   // In place of the standby screen while it lasts. Everything else is shown as always.
   void setMaintenance(const Maintenance& now);
   // The box is about to be flashed. Nothing on it runs then, so this picture stands still.

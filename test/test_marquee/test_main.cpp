@@ -62,11 +62,6 @@ void test_splashes_fit_the_buffer_and_the_font() {
   }
 }
 
-static uint32_t fakeRandom() {
-  static uint32_t seed = 1;
-  return seed = seed * 48271u % 2147483647u;
-}
-
 void test_every_splash_comes_once_before_any_comes_again() {
   SplashList list("# Heading\nOne\r\n\n  Two  \n#Another\nThree\nFour");
   TEST_ASSERT_EQUAL(4, list.count());
@@ -75,7 +70,7 @@ void test_every_splash_comes_once_before_any_comes_again() {
   for (int round = 0; round < 200; round++) {
     std::set<std::string> seen;
     for (int i = 0; i < 4; i++) {
-      std::string text = list.next(fakeRandom);
+      std::string text = list.next();
       TEST_ASSERT_TRUE_MESSAGE(text != last, "twice in a row");
       if (i == 0) firsts.insert(text);
       seen.insert(last = text);
@@ -86,16 +81,36 @@ void test_every_splash_comes_once_before_any_comes_again() {
   TEST_ASSERT_EQUAL(4, firsts.size());  // Another order each time
 }
 
+void test_a_restart_goes_on_where_it_was() {
+  std::string file;
+  for (int i = 0; i < 171; i++) file += "Text " + std::to_string(i) + "\n";
+  std::set<std::string> seen;
+  uint32_t position = 0;
+  for (int restart = 0; restart < 9; restart++) {
+    SplashList list(file);
+    list.resume(1234567, position);
+    for (int i = 0; i < 19; i++) TEST_ASSERT_TRUE_MESSAGE(seen.insert(list.next()).second, "again before all were shown");
+    position = list.position();
+  }
+  TEST_ASSERT_EQUAL(171, seen.size());
+  SplashList one(file), other(file);
+  one.resume(1, 0);
+  other.resume(2, 0);
+  int same = 0;
+  for (int i = 0; i < 171; i++) same += strcmp(one.next(), other.next()) == 0;
+  TEST_ASSERT_TRUE(same < 10);
+}
+
 void test_one_splash_and_none() {
   SplashList one("Only me");
-  TEST_ASSERT_EQUAL_STRING("Only me", one.next(fakeRandom));
-  TEST_ASSERT_EQUAL_STRING("Only me", one.next(fakeRandom));
+  TEST_ASSERT_EQUAL_STRING("Only me", one.next());
+  TEST_ASSERT_EQUAL_STRING("Only me", one.next());
   TEST_ASSERT_EQUAL(sizeof(SPLASHES) / sizeof(SPLASHES[0]), SplashList("# Nothing here\n\n").count());
   TEST_ASSERT_EQUAL(sizeof(SPLASHES) / sizeof(SPLASHES[0]), SplashList().count());
 }
 
 void test_splash_letters_become_those_of_the_font() {
-  auto shown = [](const char* line) { return std::string(SplashList(line).next(fakeRandom)); };
+  auto shown = [](const char* line) { return std::string(SplashList(line).next()); };
   TEST_ASSERT_EQUAL_STRING("It's \"on\" - now...", shown("\xEF\xBB\xBFIt\xE2\x80\x99s \xE2\x80\x9Con\xE2\x80\x9D \xE2\x80\x93 now\xE2\x80\xA6").c_str());
   TEST_ASSERT_EQUAL_STRING("K\xF8" "benhavn", shown("K\xC3\xB8" "benhavn").c_str());
   TEST_ASSERT_EQUAL_STRING("Love", shown("Love \xF0\x9F\x92\x9C").c_str());  // The font has no emoji
@@ -108,14 +123,14 @@ void test_a_huge_file_is_not_all_kept() {
   while (file.size() < 60000) file += "Some text that is there again and again\n";
   SplashList list(file);
   TEST_ASSERT_TRUE(list.count() > 500 && list.count() * 40 <= SplashList::MAX_FILE_BYTES + 40);
-  for (int i = 0; i < 1000; i++) TEST_ASSERT_EQUAL(39, strlen(list.next(fakeRandom)));
+  for (int i = 0; i < 1000; i++) TEST_ASSERT_EQUAL(39, strlen(list.next()));
 }
 
 void test_maintenance_texts_are_a_list_of_their_own() {
   const char* file = "One\n# maintenance\nWork\nMore work\n# Love\nTwo\n";
   TEST_ASSERT_EQUAL(2, SplashList(file).count());
   TEST_ASSERT_EQUAL(2, SplashList(file, SplashList::Part::MAINTENANCE).count());
-  std::string text = SplashList("One\n#Maintenance\nWork", SplashList::Part::MAINTENANCE).next(fakeRandom);
+  std::string text = SplashList("One\n#Maintenance\nWork", SplashList::Part::MAINTENANCE).next();
   TEST_ASSERT_EQUAL_STRING("Work", text.c_str());
   TEST_ASSERT_EQUAL(sizeof(MAINTENANCE_SPLASHES) / sizeof(MAINTENANCE_SPLASHES[0]), SplashList("One", SplashList::Part::MAINTENANCE).count());
 }
@@ -144,6 +159,7 @@ int main(int, char**) {
   RUN_TEST(test_a_passing_line_starts_and_ends_outside);
   RUN_TEST(test_splashes_fit_the_buffer_and_the_font);
   RUN_TEST(test_every_splash_comes_once_before_any_comes_again);
+  RUN_TEST(test_a_restart_goes_on_where_it_was);
   RUN_TEST(test_one_splash_and_none);
   RUN_TEST(test_splash_letters_become_those_of_the_font);
   RUN_TEST(test_a_huge_file_is_not_all_kept);

@@ -389,6 +389,7 @@ void SystemManagerImpl::update() {
   serveVisitors();
   saveSettingsWhenQuiet();
   if (splashesUnread && !audioPlayer->isPlaying()) loadSplashes();
+  keepSplashPosition();
   checkCardWhenQuiet();
   restartForChangedFiles();
   if (webServerMgr && webServerMgr->files().pauseRequested()) pauseForFlash();
@@ -436,7 +437,27 @@ void SystemManagerImpl::loadSplashes() {
   }
   SplashList waiting(text), atWork(text, SplashList::Part::MAINTENANCE);
   Serial.printf("[SCREEN] %u texts and %u for maintenance%s\n", (unsigned)waiting.count(), (unsigned)atWork.count(), size ? "" : ", built in");
+  // Go on where the box was. A list of another length starts anew
+  unsigned seed = 0, count = 0, position = 0;
+  int read = sscanf(positionStore.load("splashes").c_str(), "%u %u %u", &seed, &count, &position);
+  splashCount = waiting.count();
+  bool known = read == 3 && count == splashCount;
+  splashSeed = known ? seed : esp_random();
+  splashPositionKept = known ? position : 0;
+  waiting.resume(splashSeed, splashPositionKept);
+  atWork.resume(esp_random(), 0);
   displayMgr->setSplashes(std::move(waiting), std::move(atWork));
+}
+
+// Kept a few texts ahead, so the flash is not written for every one: after a restart these are skipped
+void SystemManagerImpl::keepSplashPosition() {
+  constexpr uint32_t AHEAD = 8;
+  uint32_t position = displayMgr->splashPosition();
+  if (!splashCount || position < splashPositionKept || audioPlayer->isPlaying()) return;
+  splashPositionKept = position + AHEAD;
+  char text[40];
+  snprintf(text, sizeof(text), "%u %u %u", (unsigned)splashSeed, (unsigned)splashCount, (unsigned)splashPositionKept);
+  positionStore.save("splashes", text);
 }
 
 void SystemManagerImpl::settingsChanged() {

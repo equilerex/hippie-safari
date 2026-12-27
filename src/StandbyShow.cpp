@@ -37,6 +37,8 @@ static void drawAnimal(u8g2_t* screen, int x, int y, uint8_t animal) {
 // The eyes in the dark, in ms since the title began to fade
 constexpr uint32_t FADE_MS = 900;
 constexpr uint32_t EYES_OPEN_MS = 1700;
+constexpr uint32_t EYES_AFTER_MS = 1500;  // Of rest on both lines
+constexpr uint32_t EYES_MIN_REST_MS = 90000, EYES_MAX_REST_MS = 150000;
 constexpr uint32_t EYES_GONE_MS = EYES_OPEN_MS + EyesInTheDark::SHOWN_MS;
 constexpr uint32_t TITLE_BACK_MS = EYES_GONE_MS + 500;
 
@@ -71,16 +73,12 @@ StandbyShow::Act StandbyShow::pickAct(Line& line) {
 }
 
 void StandbyShow::begin(Line& line, Act act, uint32_t nowMs) {
-  if (act == Act::WAVE) {
-    eyesWereLast = !eyesWereLast;
-    if (eyesWereLast) act = Act::EYES;
-  }
   line.act = act;
   line.startMs = nowMs;
   // Never the same twice in a row
   auto another = [this](uint32_t last, uint32_t count) { return (last + 1 + random() % (count - 1)) % count; };
   if (act == Act::QUIET) line.restMs = line.minRestMs + random() % (line.maxRestMs - line.minRestMs);
-  if (act == Act::SPLASH) splash = splashes.next(random);
+  if (act == Act::SPLASH) splash = splashes.next();
   if (act == Act::PARADE) parade = another(parade, PARADE_COUNT);
   if (act == Act::EYES) eyes = another(eyes, EyesInTheDark::KIND_COUNT);
   if (act == Act::VISITOR) visitor = another(visitor, VISITOR_COUNT);
@@ -90,6 +88,13 @@ StandbyShow::Frame StandbyShow::draw(u8g2_t* screen, uint32_t nowMs) {
   Frame frame;
   uint32_t topWaitMs = 0, bottomWaitMs = 0;
   Act topBefore = top.act;
+  // Nothing new begins when the eyes are due, and they come once both lines are at rest
+  if (eyesDue(nowMs) && top.act == Act::QUIET && bottom.act == Act::QUIET && nowMs - top.startMs >= EYES_AFTER_MS &&
+      nowMs - bottom.startMs >= EYES_AFTER_MS) {
+    begin(top, Act::EYES, nowMs);
+    eyesSinceMs = nowMs;
+    eyesRestMs = EYES_MIN_REST_MS + random() % (EYES_MAX_REST_MS - EYES_MIN_REST_MS);
+  }
   frame.topMoves = drawLine(screen, top, nowMs, topWaitMs);
   if (top.act == Act::EYES) {
     begin(bottom, Act::QUIET, nowMs);  // They have the screen for themselves
@@ -103,19 +108,14 @@ StandbyShow::Frame StandbyShow::draw(u8g2_t* screen, uint32_t nowMs) {
 }
 
 bool StandbyShow::drawLine(u8g2_t* screen, Line& line, uint32_t nowMs, uint32_t& waitMs) {
-  if (line.act == Act::QUIET && nowMs - line.startMs >= line.restMs) {
-    Act picked = pickAct(line);
-    if (picked == Act::WAVE && !eyesWereLast && bottom.act != Act::QUIET) {
-      line.left++;  // Back into the set: the eyes need an empty bottom line
-      line.startMs = nowMs - line.restMs + 100;
-    } else {
-      begin(line, picked, nowMs);
-    }
+  if (line.act == Act::QUIET && nowMs - line.startMs >= line.restMs && !eyesDue(nowMs)) {
+    begin(line, pickAct(line), nowMs);
   }
   // The last picture of an act is the quiet line, and it has to be sent as well
   bool moves = line.act != Act::QUIET;
   if (moves && !drawAct(screen, line.act, nowMs - line.startMs)) begin(line, Act::QUIET, nowMs);
-  if (line.act == Act::QUIET) waitMs = line.restMs - (nowMs - line.startMs);
+  uint32_t restedMs = nowMs - line.startMs;
+  if (line.act == Act::QUIET) waitMs = restedMs < line.restMs ? line.restMs - restedMs : 100;  // 100: the eyes are due
   return moves;
 }
 

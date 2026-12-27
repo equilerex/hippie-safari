@@ -11,7 +11,7 @@
 // for how long. Draws into the picture only and knows no hardware.
 class MaintenanceShow {
 public:
-  explicit MaintenanceShow(uint32_t (*random)()) : random(random), splashes("", SplashList::Part::MAINTENANCE) {}
+  MaintenanceShow() : splashes("", SplashList::Part::MAINTENANCE) {}
 
   void setSplashes(SplashList&& list) { splashes = std::move(list); }
   void start(uint32_t nowMs);
@@ -19,7 +19,6 @@ public:
   static void drawSmall(u8g2_t* screen, const char* text);  // Centered at the bottom
 
 private:
-  uint32_t (*random)();
   SplashList splashes;
   std::string slogan;
   uint32_t sloganStartMs = 0;

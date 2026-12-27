@@ -4,7 +4,7 @@
 #include "Marquee.h"
 
 void MaintenanceShow::start(uint32_t nowMs) {
-  slogan = splashes.next(random);
+  slogan = splashes.next();
   sloganStartMs = nowMs;
 }
 

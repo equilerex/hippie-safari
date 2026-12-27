@@ -1,5 +1,7 @@
 #include "SplashList.h"
 #include <strings.h>
+#include <algorithm>
+#include <random>
 #include <utility>
 #include "Splashes.h"
 
@@ -63,12 +65,26 @@ void SplashList::add(const std::string& line) {
   letters.append(line.c_str(), line.size() + 1);
 }
 
-const char* SplashList::next(uint32_t (*random)()) {
-  if (dealt == starts.size()) dealt = 0;
-  if (dealt == 0) {
-    uint16_t last = starts.back();
-    for (size_t left = starts.size(); left > 1; left--) std::swap(starts[left - 1], starts[random() % left]);
-    if (starts.size() > 1 && starts[0] == last) std::swap(starts.front(), starts.back());  // Not twice in a row
-  }
-  return letters.c_str() + starts[dealt++];
+void SplashList::resume(uint32_t newSeed, uint32_t newPosition) {
+  seed = newSeed;
+  dealt = newPosition;
+  shuffled = false;
+}
+
+void SplashList::shuffle(uint32_t round) {
+  uint16_t last = starts[starts.size() - 1];
+  bool goesOn = shuffled;
+  std::sort(starts.begin(), starts.end());
+  std::minstd_rand random((seed + round * 7919) % 2147483646 + 1);
+  random.discard(3);  // Neighbouring seeds begin alike
+  for (size_t left = starts.size(); left > 1; left--) std::swap(starts[left - 1], starts[random() % left]);
+  if (goesOn && starts.size() > 1 && starts[0] == last) std::swap(starts.front(), starts.back());  // Not twice in a row
+  shuffled = true;
+}
+
+const char* SplashList::next() {
+  uint32_t place = dealt % starts.size();
+  if (place == 0 || !shuffled) shuffle(dealt / starts.size());
+  dealt++;
+  return letters.c_str() + starts[place];
 }

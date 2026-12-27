@@ -25,6 +25,7 @@ public:
   Act topAct() const { return top.act; }
   Act bottomAct() const { return bottom.act; }
   void setSplashes(SplashList&& list) { splashes = std::move(list); }
+  uint32_t splashPosition() const { return splashes.position(); }
 
 private:
   static constexpr uint8_t ACTS = 3;
@@ -47,8 +48,9 @@ private:
   uint32_t parade = 0;
   uint32_t visitor = 0;
   uint32_t eyes = 0;
-  bool eyesWereLast = false;  // The wave and the eyes share one turn, so the parade comes as often as before
+  uint32_t eyesSinceMs = 0, eyesRestMs = 90000;  // Kept over a clip
 
+  bool eyesDue(uint32_t nowMs) const { return nowMs - eyesSinceMs >= eyesRestMs; }
   Act pickAct(Line& line);
   void begin(Line& line, Act act, uint32_t nowMs);
   bool drawLine(u8g2_t* screen, Line& line, uint32_t nowMs, uint32_t& waitMs);  // True when it changed

@@ -24,7 +24,7 @@ On the box since 2026-12-27, still to be tried by hand.
 - The two lines of the waiting screen move on their own: the animal parade and the wave take turns at the top, texts and a single animal at the bottom, after pauses of different lengths, 10 seconds at most.
 - Now and then the logo fades out and something looks back from the dark: a pair of eyes, one that winks, a cat, a chameleon, a predator or HAL 9000.
 - The logo, the animals and long clip names start and stop softly.
-- The waiting screen shows every text once in a random order before any comes again.
+- The waiting screen shows every text once in a random order before any comes again, also over a restart.
 
 ### Fixed
 

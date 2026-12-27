@@ -257,6 +257,7 @@ void DisplayManagerImpl::drawForever() {
     }
     uint32_t startUs = micros();
     waitMs = draw(screen, millis() - shownSinceMs, isNew, repair);
+    shownSplashes = standbyShow.splashPosition();
     if (missedAnswers != repairedMisses && (!waitMs || waitMs > 1100)) waitMs = 1100;  // Come back for the repair
     frameUs = max<uint32_t>(frameUs, micros() - startUs);
     xSemaphoreGive(pins);
