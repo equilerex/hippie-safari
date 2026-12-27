@@ -88,7 +88,6 @@ PlaybackRequest PlaybackControllerImpl::handleButtonEvent(uint8_t typeIndex, tim
   }
 
   clipMode = modeName;
-  clipLengthMs = 0;
 
   currentState.currentTypeIndex = typeIndex;
   currentState.currentVariantIndex = clip;
@@ -104,17 +103,15 @@ void PlaybackControllerImpl::notifyClipStarted(uint32_t lengthMs) {
   const TypeContent* typeContent = contentMgr->getType(currentState.currentTypeIndex);
   if (!typeContent) return;
 
-  clipLengthMs = lengthMs;
   currentState.isPlaying = true;
   currentState.playStartTimeMs = millis();
-  logger->logPlaybackStarted(currentState.currentTypeIndex, typeContent->folderName.c_str(),
-                             currentState.currentVariantIndex, clipFile.c_str(), clipMode.c_str(), lengthMs);
+  logger->logPlaybackStarted(currentState.currentTypeIndex, typeContent->folderName.c_str(), clipFile.c_str(),
+                             clipMode.c_str(), lengthMs);
 }
 
 void PlaybackControllerImpl::notifyClipFailed() {
   if (currentState.currentTypeIndex == 0xFF) return;
-  logger->logPlaybackEnded(currentState.currentTypeIndex, currentState.currentVariantIndex, clipFile.c_str(),
-                           0, 0, EndReason::ERROR);
+  logger->logPlaybackFailed(currentState.currentTypeIndex, clipFile.c_str());
   currentState.isPlaying = false;
   currentState.currentTypeIndex = 0xFF;
 }
@@ -132,8 +129,7 @@ void PlaybackControllerImpl::endCurrent(EndReason reason) {
 
   if (!currentState.isPlaying) return;
 
-  logger->logPlaybackEnded(currentState.currentTypeIndex, currentState.currentVariantIndex, clipFile.c_str(),
-                           millis() - currentState.playStartTimeMs, clipLengthMs, reason);
+  logger->logPlaybackEnded(millis() - currentState.playStartTimeMs, reason);
   currentState.isPlaying = false;
   currentState.currentTypeIndex = 0xFF;
 }
@@ -167,11 +163,10 @@ void PlaybackControllerImpl::notifyEasterEggStarted(EasterEggPattern pattern, Eg
   pickedEgg = EasterEggPattern::NONE;
 
   uint8_t& next = eggState->patternLoopIndex[(uint8_t)pattern];
-  uint8_t clip = next % eggClipCount;
   currentEgg = pattern;
   eggStartMs = millis();
-  logger->logEasterEggTriggered(pattern, clip, eggClip.c_str(), at);
-  next = (clip + 1) % eggClipCount;
+  logger->logEasterEggTriggered(pattern, eggClip.c_str(), at);
+  next = (next % eggClipCount + 1) % eggClipCount;
 }
 
 const PlaybackState& PlaybackControllerImpl::getCurrentState() const {

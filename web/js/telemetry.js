@@ -6,7 +6,7 @@ const SEND_DELAY_MS = 2000;
 
 export function createTelemetry({ api, event, millis, flush, onFailed }) {
   if (!api) return { log() {} };
-  const session = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
+  const session = Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => b.toString(16).padStart(2, '0')).join('');
   let waiting = [];
   let timer = 0;
   let sending = false;

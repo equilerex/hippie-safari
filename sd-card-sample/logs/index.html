@@ -4,99 +4,308 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Hippy Safari analytics</title>
+<link rel="icon" href="data:,">
 <style>
+  @font-face { font-family: Sign; src: url(data:font/woff2;base64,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) format("woff2"); }
+  @font-face { font-family: Jost; font-weight: 400 700; src: url(data:font/woff2;base64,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) format("woff2"); }
+  /* An officers' tent: leather and mahogany around ledger paper. A chart takes the
+     colours of the plate it is on through cssVar(). */
   :root {
-    --page: #f9f9f9; --surface: #ffffff; --text: #191919; --muted: #666666;
-    --grid: #e7e7e7; --axis: #c2c2c2;
-    --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #f2a600;
-    --series-1-soft: #84b9f3; --none: #c9c9c9; --critical: #dc3c3d;
+    --surface: #ebe2d0; --text: #221a12; --muted: #5a4a37; --grid: #221a1220; --axis: #221a1280;
+    --series-1: #7a1f22; --series-1-soft: #c08a3a; --series-2: #1f5a43; --series-3: #b8650f; --series-4: #2f4a78; --series-5: #6b3f66;
+    --tone: 36; --none: #d3c4a0; --critical: #a4262a; --on-ink: #fff; --heat-0: #e4d8bb;
+    --brass: #b08a45; --leather: #241811; --ivory: #f1e7cf; --sand: #cbb891;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --page: #0b0b0b; --surface: #191919; --text: #efefef; --muted: #9c9c9c;
-      --grid: #303030; --axis: #474747;
-      --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #d28e05;
-      --series-1-soft: #1757ac; --none: #4a4a4a;
+      color-scheme: dark;
+      --surface: #2e2118; --text: #f1e7cf; --muted: #cbb891; --grid: #f1e7cf1f; --axis: #f1e7cf66;
+      --series-1: #d9775f; --series-1-soft: #e2b25c; --series-2: #7fbf9a; --series-3: #eba040; --series-4: #92b0e0; --series-5: #cf9fc4;
+      --tone: 62; --none: #5d4a37; --critical: #ff7a6b; --on-ink: #1d130c; --heat-0: #3b2c20;
+      --leather: #150e0a;
     }
   }
+  .baize { --surface: #17382c; --text: #f1e7cf; --muted: #c5d1b8; --grid: #f1e7cf1f; --axis: #f1e7cf66; --series-1: #e6c67c; --series-2: #8fd0ac; --series-3: #ff9d7a; --series-4: #a9c3f0; }
+  .velvet { --surface: #421418; --text: #f1e7cf; --muted: #e0c3a8; --grid: #f1e7cf26; --axis: #f1e7cf66; --egg-0: #f0e2c4; --egg-1: #8fbf9f; --egg-2: #86a9da; --egg-3: #dca135; }
+
   [hidden] { display: none !important; }
-  a { color: var(--series-1); }
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--page); color: var(--text); line-height: 1.5; }
-  main { max-width: 1200px; margin: 0 auto; padding: 1.5rem 1rem; }
-  h1 { font-size: 1.4rem; margin-bottom: 1rem; }
-  h2 { font-size: 1.05rem; margin-bottom: 0.25rem; }
-  .note, #status { color: var(--muted); font-size: 0.85rem; }
-  .controls { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; margin-bottom: 0.75rem; }
-  .controls label { display: flex; flex-direction: column; font-size: 0.75rem; color: var(--muted); gap: 0.25rem; }
-  input, button { font: inherit; font-size: 0.85rem; background: var(--surface); color: var(--text); border: 1px solid var(--axis); border-radius: 4px; padding: 0.35rem 0.6rem; }
-  input[type="number"] { width: 7rem; }
-  button { cursor: pointer; }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; margin: 1rem 0; }
-  .tile, section { background: var(--surface); border: 1px solid var(--grid); border-radius: 8px; padding: 1rem; }
-  .tile b { display: block; font-size: 1.6rem; }
-  .tile span { color: var(--muted); font-size: 0.8rem; }
-  section { margin-bottom: 1.5rem; }
-  .scroll { max-height: 420px; overflow: auto; margin-top: 0.5rem; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.82rem; font-variant-numeric: tabular-nums; }
-  th, td { text-align: left; padding: 0.35rem 0.6rem; border-bottom: 1px solid var(--grid); white-space: nowrap; }
-  th { position: sticky; top: 0; background: var(--surface); color: var(--muted); font-weight: 600; }
-  .tag { border: 1px solid var(--axis); border-radius: 3px; padding: 0 0.35rem; margin-right: 0.25rem; }
-  .empty { color: var(--muted); padding: 2rem 0; text-align: center; font-size: 0.85rem; }
+  html { scroll-padding-top: 3.25rem; }
+  body { font: 1.0625rem/1.5 Jost, "Century Gothic", system-ui, sans-serif; font-variant-numeric: lining-nums; color: var(--ivory);
+    background: repeating-linear-gradient(0deg, #0000 0 2px, #e6c67c06 2px 3px), repeating-linear-gradient(90deg, #0000 0 2px, #e6c67c06 2px 3px); position: relative; }
+  /* The lamp on the left, the red and blue spots on the right */
+  body::before { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: 1100px; pointer-events: none;
+    background: radial-gradient(60% 55% at 12% 0, #d9913a3d, #0000), radial-gradient(45% 60% at 96% 10%, #c3142e4d, #0000), radial-gradient(40% 50% at 62% 0, #3a4fd02e, #0000); }
+  html { background: var(--leather); }
+  a { color: inherit; text-underline-offset: .2em; }
+  :focus-visible { outline: 3px solid #5fd4ff; outline-offset: 2px; }
+
+  /* The table at night, edge to edge. The title sits in the dark under the canvas */
+  header { position: relative; overflow: hidden; }
+  header img { display: block; width: 100%; height: auto; -webkit-mask: linear-gradient(#000 78%, #0000); mask: linear-gradient(#000 78%, #0000); }
+  h1 { position: absolute; z-index: 1; top: 25.5%; left: 0; right: 0; text-align: center; font-weight: 700; text-shadow: 0 2px 14px #000; }
+  h1 span { display: block; font: 700 clamp(2.05rem, 10.2vw, 3.6rem)/1.1 Sign, Georgia, serif; color: #f3cf7e; }
+  h1 small { display: block; font: 600 1.05rem/1.3 Jost, sans-serif; color: #f1e7cf; }
+  @media (min-width: 700px) {
+    header { height: clamp(430px, 40vw, 640px); }
+    header img { height: 100%; object-fit: cover; object-position: 50% 62%; }
+    h1 { top: 50%; right: auto; left: max(2rem, calc(50% - 670px)); translate: 0 -50%; text-align: left; }
+    h1 span { font-size: clamp(3.4rem, 6.6vw, 6.2rem); line-height: 1; max-width: 5.2em; }
+    h1 small { margin-top: .6rem; font-size: 1.5rem; }
+    header::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #100a07e6 12%, #100a0780 42%, #0000 66%); }
+  }
+
+  main { max-width: 1400px; margin: 0 auto; padding: 0 clamp(.5rem, 2vw, 2rem) 2rem; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.25rem; }
+  main > * { grid-column: 1 / -1; min-width: 0; }
+
+  .desk { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; }
+  .controls { display: flex; flex-wrap: wrap; gap: 1rem 1.25rem; align-items: flex-end; }
+  .controls label { display: flex; flex-direction: column; gap: .3rem; font-size: .95rem; color: var(--sand); max-width: 100%; }
+  input, button, #back, #pickLogs { font: inherit; font-size: 1rem; min-height: 44px; max-width: 100%; padding: .45rem .75rem; border: 1px solid var(--brass); border-radius: 2px; background: #0004; color: var(--ivory); color-scheme: dark; }
+  input[type="number"] { width: 8rem; }
+  ::file-selector-button { font: inherit; margin-right: .75rem; padding: 0 .75rem 0 0; border: 0; border-right: 1px solid var(--brass); background: none; color: var(--ivory); cursor: pointer; }
+  button { cursor: pointer; background: linear-gradient(#d6b46d, #a37c37); color: #1d130c; }
+  button:hover { filter: brightness(1.08); }
+  #back, #pickLogs { display: grid; place-items: center; text-decoration: none; }
+  #back { position: absolute; z-index: 2; top: .75rem; left: .75rem; background: #120a06c0; }
+  footer { max-width: 1400px; margin: 0 auto; padding: 0 clamp(.75rem, 2vw, 2rem) 2rem; font-size: .95rem; }
+  /* The little screen on the box */
+  #status { font-size: .95rem; line-height: 1.4; color: var(--sand); }
+
+  /* The figures: one brass-ruled strip */
+  .tiles { display: grid; grid-template-columns: repeat(3, 1fr); overflow: hidden; border-block: 3px double var(--brass); }
+  .tile { padding: .8rem .75rem; box-shadow: -1px -1px var(--brass); }
+  .tile b { display: block; font: 600 clamp(1.45rem, 6.6vw, 2.5rem)/1.15 Jost, sans-serif; white-space: nowrap; }
+  .tile span { display: block; font-size: 1rem; line-height: 1.25; color: var(--sand); }
+  .plate .tile span { color: var(--muted); }
+  @media (min-width: 1000px) { .tiles { grid-template-columns: repeat(6, 1fr); } .tile { padding: 1rem 1.25rem; } }
+  .tray { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; text-decoration: none; }
+  #eggTray { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .tray .egg { height: 58px; }
+
+  nav { position: sticky; top: 0; z-index: 5; display: flex; gap: .25rem; margin: 0 calc(-1 * clamp(.5rem, 2vw, 2rem)); padding: 0 .5rem; overflow-x: auto; scrollbar-width: none; background: #160e09f2; border-block: 1px solid var(--brass); }
+  nav a { flex: 1 0 auto; padding: .75rem .5rem; text-align: center; text-decoration: none; }
+  nav a:hover { color: #f3cf7e; }
+
+  /* A photo opens each part */
+  .band { position: relative; overflow: hidden; margin-top: 1.25rem; min-height: 205px; display: flex; align-items: flex-end; scroll-margin-top: 48px; border-bottom: 3px double var(--brass); background: #1b110b; }
+  /* Crops of the photo in the header, so there is no second file to load */
+  .band.panel, .band.glasses { background: #1b110b url(./camp.webp) no-repeat 84% 73% / 170%; }
+  .band.glasses { background-position: 100% 100%; }
+  .band > div { position: relative; width: 100%; padding: 3rem 1rem .9rem; background: linear-gradient(#0000, #120a06d9 70%); }
+  .band p { font-size: 1.0625rem; color: #f1e7cf; }
+  @media (min-width: 700px) {
+    .band { min-height: 250px; } .band > div { padding: 5rem 1.75rem 1.25rem; }
+    .band.panel { background-position: 0 66%; background-size: 100%; } .band.glasses { background-position: 0 97%; background-size: 100%; }
+  }
+  .band.plain { min-height: 0; background: none; }
+  .band.plain > div { padding: 1.5rem 0 .75rem; background: none; }
+
+  /* A plate from the expedition's ledger */
+  .plate { padding: 1.25rem clamp(.8rem, 1.8vw, 1.75rem); color: var(--text); border-radius: 2px;
+    background: repeating-linear-gradient(0deg, #0000 0 2px, #8a70480d 2px 3px), repeating-linear-gradient(90deg, #0000 0 2px, #8a70480d 2px 3px), var(--surface);
+    outline: 1px solid var(--brass); outline-offset: -7px; box-shadow: 0 10px 24px #0006; }
+  @media (min-width: 1000px) {
+    .half { grid-column: span 6; } .wide { grid-column: span 8; } .narrow { grid-column: span 4; }
+  }
+  .plate > .tiles { margin: 1rem 0; }
+  h2 { font: 600 clamp(1.7rem, 4.6vw, 2.5rem)/1.15 Jost, sans-serif; color: #f3cf7e; }
+  h2.plain { margin-top: 1.5rem; }
+  .plate h3 { font: 600 1.35rem/1.25 Jost, sans-serif; }
+  .note { max-width: 72ch; margin-top: .3rem; color: var(--muted); font-size: 1rem; }
+  .note + *, h3 + div { margin-top: 1rem; }
+  .empty { padding: 2rem 0; text-align: center; color: var(--muted); }
+
+  .period, .period span { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
+  .period { margin: .6rem 0; }
+  .period label { display: inline-flex; align-items: center; gap: .6rem; }
+  .period select, .period input { font: inherit; font-size: 1rem; min-height: 44px; padding: .45rem .75rem; border: 1px solid var(--brass); border-radius: 2px; background: #1d090b; color: var(--ivory); color-scheme: dark; }
+  .switch { display: inline-flex; align-items: center; gap: .7rem; min-height: 44px; margin-top: .4rem !important; cursor: pointer; }
+  .switch input { appearance: none; flex: none; position: relative; width: 46px; height: 24px; min-height: 0; padding: 0; border-radius: 99px; border: 1px solid var(--text); background: transparent; cursor: pointer; }
+  .switch input::before { content: ""; position: absolute; inset: 3px auto 3px 3px; width: 16px; border-radius: 50%; background: var(--text); transition: translate .15s; }
+  .switch input:checked { background: var(--series-2); }
+  .switch input:checked::before { translate: 22px 0; background: var(--surface); }
+  @media (prefers-reduced-motion: reduce) { .switch input::before { transition: none; } }
+
+  .journal div { padding: .55rem 0; border-top: 1px solid var(--grid); }
+  .journal div:first-child { border-top: 0; padding-top: 0; }
+  .journal dt { color: var(--muted); font-size: .95rem; }
+  .journal dd { line-height: 1.35; overflow-wrap: anywhere; }
+
+  .scroll { max-height: 440px; overflow: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 1rem; font-variant-numeric: lining-nums tabular-nums; }
+  th, td { text-align: left; padding: .5rem .75rem; border-bottom: 1px solid var(--grid); white-space: nowrap; }
+  th { position: sticky; top: 0; background: var(--surface); color: var(--muted); font-weight: 700; box-shadow: inset 0 -1px var(--axis); }
+  tbody tr:hover { background: var(--grid); }
+  /* Phones: a session is a card, not a row to scroll sideways */
+  @media (max-width: 699px) {
+    main { gap: .9rem; }
+    .plate { outline: 0; border-block: 1px solid var(--brass); }
+    #sessions { overflow-x: hidden; }
+    #sessions thead { display: none; }
+    #sessions tr { display: grid; grid-template-columns: repeat(4, 1fr); gap: .35rem .5rem; padding: .8rem 0; border-bottom: 1px solid var(--axis); }
+    #sessions td { padding: 0; border: 0; white-space: normal; font-size: 1.1rem; }
+    #sessions td::before { content: attr(data-label); display: block; font-size: .875rem; line-height: 1.2; color: var(--muted); }
+    #sessions td:first-child, #sessions td:last-child { grid-column: 1 / -1; }
+    #sessions td:first-child { font-weight: 700; }
+    #sessions td:is(:first-child, :last-child)::before, #sessions td:last-child:empty { display: none; }
+    .controls, .controls label, .controls input { width: 100%; }
+  }
+/* Same colours as the session lengths chart */
+  .tag { display: inline-block; padding: .1rem .75rem; margin-right: .3rem; border-radius: 99px; font-weight: 600; color: var(--on-ink); background: var(--series-2); }
+  .tag.systematic { background: var(--series-1); }
+  .tag.listener { background: color-mix(in srgb, var(--series-3), #000 12%); }
+  summary { cursor: pointer; padding: .75rem 0; color: var(--sand); }
+  .controls { padding: .5rem 0 1rem; }
+
+  /* The egg cabinet: compartments lined with velvet, set in mahogany */
+  #specimens { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr)); gap: 10px; padding: 10px; background: linear-gradient(#6b3820, #3a1a0e); }
+  .shelf { padding: 1rem; background: #2b0b0f; box-shadow: inset 0 6px 16px #000a; }
+  .shelf h3 { display: flex; justify-content: space-between; align-items: baseline; font: 600 1.2rem/1.25 Jost, sans-serif; }
+  .shelf small { font: 1rem Jost, sans-serif; color: var(--muted); }
+  .shelf ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 1rem .5rem; margin-top: 1rem; list-style: none; }
+  .shelf li { display: flex; flex-direction: column; align-items: center; text-align: center; font-size: .92rem; line-height: 1.35; }
+  .shelf li .egg { height: 78px; margin-bottom: .5rem; }
+  .shelf li .egg:not(.missing) { filter: drop-shadow(0 7px 5px #000a); }
+  .shelf li b { font-weight: 400; font-size: 1.05rem; }
+  .shelf li span { color: var(--muted); }
+  .shell { fill: var(--shell); }
+  .egg circle { fill: var(--speck); opacity: .75; }
+  .egg { display: block; flex: none; }
+  .egg text { font: 600 28px Jost, sans-serif; text-anchor: middle; fill: #2a170c; stroke: var(--shell); stroke-width: 7px; paint-order: stroke; stroke-linejoin: round; }
+  .shade { fill: url(#eggShade); }
+  .level0 { --shell: #ead9b8; --speck: #8a6a42; } .level1 { --shell: #9fb7a4; --speck: #3f4f3c; }
+  .level2 { --shell: #8da5b8; --speck: #3a2a20; } .level3 { --shell: #d0a044; --speck: #6e3410; }
+  .missing .shell { fill: #0003; stroke: #cbb891; stroke-width: 1.5; stroke-dasharray: 3 4; }
 </style>
 <script src="./highcharts.js"></script>
 <script src="./heatmap.js"></script>
 </head>
 <body>
-<main>
+<header id="top">
   <a id="back" hidden>Back to the box</a>
-  <h1>Hippy Safari analytics</h1>
-  <div class="controls">
-    <label>Log files <input type="file" id="files" multiple accept=".json"></label>
-    <label>New session after (seconds without a press) <input type="number" id="sessionGapSec" value="90" min="10" step="10"></label>
-    <label>Skip counts from (ms listened) <input type="number" id="minListenMs" value="2000" min="0" step="500"></label>
-    <button id="export">Export sessions CSV</button>
+  <h1><span>Hippy Safari</span> <small>Analytics</small></h1>
+  <img src="./camp.webp" width="1100" height="1125" alt="The box at night: ten lit buttons, brass opera glasses, binoculars and a leather journal in lamp light">
+</header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="eggClip"><path d="M30 3C45 3 57 28 57 46a27 27 0 0 1-54 0C3 28 15 3 30 3z"/></clipPath><radialGradient id="eggShade" cx=".36" cy=".34" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#1d0f06" stop-opacity=".6"/></radialGradient></defs></svg>
+<main>
+  <nav aria-label="Sections"><a href="#top">Overview</a><a href="#when">When</a><a href="#what">Buttons</a><a href="#how">Listening</a><a href="#found">Eggs</a><a class="boxOnly" href="#box">Box</a></nav>
+  <div class="desk">
+    <div id="status" role="status">Select log files to begin.</div>
+    <a id="pickLogs" href="#settings">Open log files</a>
   </div>
-  <div id="status">Select log files to begin.</div>
   <div class="tiles" id="tiles"></div>
+  <a class="tray" href="#found"><span>Egg collection, easy to very hard</span><span id="eggTray"></span></a>
 
-  <section>
-    <h2>Button popularity</h2>
-    <p class="note">Column height is presses. Blue segments are listens to the end, one per clip. Grey is every other press.</p>
+  <div class="band plain" id="when"><div><h2>When they come</h2><p>The days and hours the crowd finds the post.</p></div></div>
+  <section class="plate full baize" id="activity">
+    <h3>Activity over time</h3>
+    <p class="note">Drag or pinch sideways to zoom. Click a name in the legend to hide its line.</p>
+    <div id="timeline"></div>
+  </section>
+  <section class="plate half" id="day">
+    <h3>Time of day</h3>
+    <p class="note">When people come to the box, all days together.</p>
+    <div id="daytime"></div>
+  </section>
+  <section class="plate half" id="week">
+    <h3>Day by day, hour by hour</h3>
+    <p class="note">A stronger colour is busier.</p>
+    <div id="rhythm"></div>
+  </section>
+  <div class="band panel" id="what"><div><h2>What they press</h2><p>Ten buttons, and the order people try them in.</p></div></div>
+  <section class="plate wide" id="buttons">
+    <h3>Button popularity</h3>
+    <p class="note">Coloured layers are listens to the end, one per clip. The plain part is every other press.</p>
+    <label class="switch"><input type="checkbox" id="showUnfinished" checked> Show unfinished presses</label>
     <div id="popularity"></div>
   </section>
-  <section>
-    <h2>Most skipped clips</h2>
-    <p class="note">A skip is a clip cut off by a press or an egg after at least the listen threshold.</p>
-    <div id="skips"></div>
+  <section class="plate narrow" id="journal">
+    <h3>Field notes</h3>
+    <div id="notes"></div>
   </section>
-  <section>
-    <h2>What people press next</h2>
+  <section class="plate wide" id="order">
+    <h3>What people press next</h3>
     <p class="note">Row is the button pressed, column the next press in the same session. The diagonal is the next clip of the same button.</p>
     <div id="next"></div>
   </section>
-  <section>
-    <h2>Sessions</h2>
+  <section class="plate narrow" id="folders">
+    <h3>Which clip folders played</h3>
+    <p class="note">Default is the everyday set. The rest are the timed folders.</p>
+    <div id="modes"></div>
+  </section>
+  <div class="band glasses" id="how"><div><h2>How they listen</h2><p>Who stays for the whole story, and who wanders off.</p></div></div>
+  <section class="plate half" id="clips">
+    <h3>Most skipped clips</h3>
+    <p class="note">A skip is a clip cut off by a press or an egg after at least the listen threshold. The colour is the button.</p>
+    <div id="skips"></div>
+  </section>
+  <section class="plate half" id="hearing">
+    <h3>Where people drop off</h3>
+    <p class="note">Everyone starts at 100%. The line falls where they leave. Pick buttons in the legend.</p>
+    <label class="switch"><input type="checkbox" id="attentionSeconds"> Count in seconds</label>
+    <div id="attention"></div>
+  </section>
+  <section class="plate full" id="moving">
+    <h3>When people move on</h3>
+    <p class="note">How long they listened before the clip stopped, and what they did then.</p>
+    <div id="moveOn"></div>
+  </section>
+  <section class="plate full" id="visits">
+    <h3>Sessions</h3>
     <p class="note">Sequence score: share of clip changes that stay on a button, or move to the next button after hearing all its clips.</p>
     <div class="scroll" id="sessions"></div>
   </section>
-  <section>
-    <h2>Easter eggs</h2>
+  <section class="plate full" id="length">
+    <h3>How long sessions last</h3>
+    <p class="note">Coloured by the first tag of the session. Passing by has no tag.</p>
+    <div id="lengths"></div>
+  </section>
+  <div class="band plain" id="found"><div><h2>What they find</h2><p>Twelve hidden easter eggs, from easy to very hard.</p></div></div>
+  <section class="plate full velvet" id="cabinet">
+    <h3>Easter egg collection</h3>
+    <p class="note">All twelve that can be found. An empty outline is still out there.</p>
+    <div id="specimens"></div>
+    <details><summary>Show the counts as a table</summary><div class="scroll" id="eggTable"></div></details>
+  </section>
+  <section class="plate full velvet" id="found-when">
+    <h3>When easter eggs were found</h3>
+    <p class="note">Oldest on the left. A new event starts after a week without presses. Past month counts back from the newest log.</p>
+    <div class="period" id="eggControls">
+      <label>Period <select id="eggPeriod"></select></label>
+      <span id="eggDates" hidden><label>From <input type="date" id="eggFrom"></label> <label>To <input type="date" id="eggTo"></label></span>
+      <b id="eggSummary"></b>
+    </div>
+    <div id="eggTimes"></div>
+  </section>
+  <section class="plate full" id="gestures">
+    <h3>How easter eggs were found</h3>
     <p class="note">Times found, split by what completed the gesture.</p>
     <div id="eggs"></div>
-    <div class="scroll" id="eggTable"></div>
   </section>
-  <section class="boxOnly">
-    <h2>Uptime and activity</h2>
-    <p class="note">Presses per 15 minutes. Shaded: no heartbeat for over 65 minutes (box off or logging down). Lines: boots. Drag to zoom.</p>
+  <h2 class="boxOnly plain" id="box">The box itself</h2>
+  <section class="plate full boxOnly" id="uptime-plate">
+    <h3>Uptime and activity</h3>
+    <p class="note">Presses per 15 minutes. Shaded: no heartbeat for over 65 minutes (box off or logging down). Lines: boots. Drag or pinch to zoom.</p>
     <div id="uptime"></div>
   </section>
-  <section class="boxOnly">
-    <h2>Health</h2>
+  <section class="plate full boxOnly" id="health-plate">
+    <h3>Health</h3>
     <div class="tiles" id="healthTiles"></div>
     <div class="scroll" id="health"></div>
   </section>
 </main>
+<footer>
+  <details id="settings" open>
+    <summary>Settings, log files and export</summary>
+    <div class="controls">
+      <label>Log files <input type="file" id="files" multiple accept=".json"></label>
+      <label>New session after (seconds without a press) <input type="number" id="sessionGapSec" value="90" min="10" step="10"></label>
+      <label>Skip counts from (ms listened) <input type="number" id="minListenMs" value="2000" min="0" step="500"></label>
+      <button id="export">Export sessions CSV</button>
+    </div>
+  </details>
+</footer>
 
 <script>
 const EVT = { STARTED: 2, ENDED: 3, SD_ERROR: 5, SD_RECOVERED: 6, CONFIG_ERROR: 7,
@@ -115,14 +324,26 @@ let sessionRows = [];
 
 const $ = id => document.getElementById(id);
 const escapeHtml = text => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const cssVar = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+// Every chart has its own colours: render() names the chart before drawing in it
+let layer = document.documentElement;
+const cssVar = name => getComputedStyle(layer).getPropertyValue(name).trim();
+const drawIn = (id, draw) => { layer = $(id); draw(); };
 const baseName = path => String(path || '').split('/').pop().replace(/\.(wav|mp3)$/i, '');
 // Folder kept unless it is default/: friday/01 and 01 are different clips
 const clipName = path => {
   const folder = String(path || '').split('/').slice(-2, -1)[0];
   return (folder && folder !== 'default' ? folder + '/' : '') + baseName(path);
 };
-const shortType = name => String(name).replace(/^\d+_/, '');
+// Folder or egg name as a label: 02_plainClothes -> Plain clothes
+const shortType = name => {
+  const words = String(name).replace(/^\d+_/, '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').toLowerCase();
+  return (words.charAt(0).toUpperCase() + words.slice(1)).replace('Sos', 'SOS');
+};
+// Clip name for people: new-year/01_sparkle_pony -> Sparkle pony. A bare number keeps its folder
+const clipTitle = clip => {
+  const words = baseName(clip).replace(/^\d+[_ -]+(?=\D)/, '').replace(/_+/g, ' ').trim();
+  return /^\d*$/.test(words) ? String(clip) : words.charAt(0).toUpperCase() + words.slice(1);
+};
 const addTo = (map, key, by = 1) => map.set(key, (map.get(key) || 0) + by);
 const percent = (part, whole) => whole ? Math.round(100 * part / whole) + '%' : '-';
 // ts is the box's wall clock stored as UTC, so show it as UTC
@@ -152,8 +373,42 @@ async function loadTexts(names, read) {
     try { parseLog(await read(name)); }
     catch (error) { console.warn('Could not load', name, error); }
   }
+  showEvents();
+}
+
+function showEvents() {
   events.sort((a, b) => a.ts - b.ts || (a.up || 0) - (b.up || 0));
+  nameEnds();
   render();
+}
+
+// An end line only says how it ended: the clip is the last one started on that box
+function nameEnds() {
+  const playing = new Map();
+  events = events.filter(e => {
+    if (e.evt === EVT.BOOT) playing.delete(e.sid);
+    if (e.evt === EVT.STARTED) playing.set(e.sid, e);
+    if (e.evt !== EVT.ENDED || e.var !== undefined) return true;
+    const started = playing.get(e.sid);
+    if (started) Object.assign(e, { btn: started.btn, type: started.type, var: started.var, len: started.len });
+    return Boolean(started);
+  });
+}
+
+// The web server sends names once and ids in the rows. Format: scripts/web/telemetry-pack.mjs
+function unpackEvents({ start, names, clips, rows }) {
+  let ts = start;
+  const clip = id => {
+    const [btn, type, file, mode, len] = clips[id];
+    return { btn, type: names[type], var: file, mode: names[mode], len };
+  };
+  return rows.map(([evt, seconds, sid, ...row]) => {
+    ts += seconds;
+    if (evt === EVT.STARTED) return { ts, evt, sid, ...clip(row[0]) };
+    if (evt === EVT.ENDED) return { ...(row.length > 2 && clip(row[2])), ts, evt, sid, played: row[0], end: names[row[1]] };
+    if (evt === EVT.EGG) return { ts, evt, sid, egg: row[0], at: names[row[1]] };
+    return { ts, evt, sid, btn: row[0] };
+  });
 }
 
 function loadPicked(fileList) {
@@ -166,6 +421,7 @@ async function loadFromDevice() {
   try {
     const names = await (await fetch('/logs/list')).json();
     await loadTexts(names.sort(), async name => (await fetch('/' + name)).text());
+    $('settings').open = !events.length;
   } catch (error) {
     $('status').textContent = 'No device log list. Select log files.';
   }
@@ -181,8 +437,11 @@ async function loadFromWeb(event) {
     if (!api) throw new Error('no server');
     const response = await fetch(`${api}telemetry?event=${encodeURIComponent(event)}`);
     if (!response.ok) throw new Error(response.status);
-    await loadTexts([event], () => response.text());
-    $('status').textContent = `Visits to the web version, ${event}: ${$('status').textContent}`;
+    events = unpackEvents(await response.json());
+    skippedLines = 0;
+    showEvents();
+    $('settings').open = !events.length;
+    $('status').textContent = `${shortType(event)}, web visits. ${$('status').textContent}, times in UTC`;
   } catch (error) {
     $('status').textContent = 'Telemetry is not available right now. You can still select log files.';
   }
@@ -300,18 +559,35 @@ function describeSession(session, model, clipsPerButtonMode) {
 
 // ---------------------------------------------------------------- views
 
+Highcharts.setOptions({ lang: { locale: 'en-GB' } });  // 24 hour clock
 function chart(id, options) {
   const axis = { gridLineColor: cssVar('--grid'), lineColor: cssVar('--axis'), tickColor: cssVar('--axis'),
-    labels: { style: { color: cssVar('--muted') } }, title: { style: { color: cssVar('--muted') } } };
+    labels: { style: { color: cssVar('--text'), fontSize: '0.9rem' } }, title: { style: { color: cssVar('--muted'), fontSize: '0.9rem' } } };
   $(id).innerHTML = '';
   return Highcharts.chart(id, Highcharts.merge({
-    chart: { backgroundColor: 'transparent' },
+    chart: { backgroundColor: 'transparent', style: { fontFamily: 'inherit' } },
+    tooltip: { backgroundColor: '#fbf5e6', borderColor: '#a9823f', borderRadius: 2, shadow: false, style: { color: '#221a12', fontSize: '0.95rem' } },
     title: { text: null },
     credits: { enabled: false },
     accessibility: { enabled: false },
-    legend: { itemStyle: { color: cssVar('--text') }, itemHoverStyle: { color: cssVar('--series-1') } }
+    legend: { itemStyle: { color: cssVar('--text'), fontSize: '0.95rem', fontWeight: 'normal' }, itemHoverStyle: { color: cssVar('--series-1') } },
+    // Phones: the room goes to the plot
+    responsive: { rules: [{ condition: { maxWidth: 520 }, chartOptions: {
+      chart: { spacing: [10, 2, 10, 2] }, yAxis: { title: { text: null } }, legend: { itemDistance: 14, itemStyle: { fontSize: '0.9rem' } } } }] }
   }, options, { xAxis: Highcharts.merge(axis, options.xAxis), yAxis: Highcharts.merge(axis, options.yAxis) }));
 }
+
+// Inks far apart in hue. A second round of the same hues is lighter
+const HUES = [352, 160, 34, 218, 286, 76, 12, 188, 326, 48, 248, 118];
+function ink(i) {
+  const [h, s] = [HUES[i % HUES.length], 0.55];
+  const l = (Number(cssVar('--tone')) + (i % 2) * 6 + Math.floor(i / HUES.length) % 3 * 11) / 100;
+  const part = n => { const k = (n + h / 30) % 12; return Math.round(255 * (l - s * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); };
+  return '#' + part(0) + part(8) + part(4);
+}
+// A button has the same ink in every chart
+const inkOfButton = (model, button) => ink(sortedButtons(model, model.buttonOrder.keys()).indexOf(button) + 1);
+const narrow = () => innerWidth < 700;
 
 function empty(id, text) {
   $(id).innerHTML = `<div class="empty">${escapeHtml(text)}</div>`;
@@ -321,7 +597,7 @@ function empty(id, text) {
 function table(id, headers, rows) {
   if (!rows.length) return empty(id, 'Nothing recorded.');
   $(id).innerHTML = `<table><thead><tr>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead>` +
-    `<tbody>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+    `<tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td data-label="${escapeHtml(headers[i])}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
 
 function tiles(id, entries) {
@@ -331,6 +607,312 @@ function tiles(id, entries) {
 function sortedButtons(model, names) {
   return Array.from(names).sort((a, b) =>
     (model.buttonOrder.get(a) ?? 99) - (model.buttonOrder.get(b) ?? 99) || String(a).localeCompare(String(b)));
+}
+
+// The biggest entry of a map, or null
+const topOf = map => Array.from(map).sort((a, b) => b[1] - a[1])[0] ?? null;
+const span = seconds => seconds < 60 ? `${Math.round(seconds)} s` : seconds < 3600 ? `${Math.round(seconds / 60)} min`
+  : `${Math.floor(seconds / 3600)} h ${Math.floor(seconds % 3600 / 60)} min`;
+const count = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
+
+// One line per fact. A fact without enough data behind it is left out.
+function renderNotes(model, sessions) {
+  const notes = [];
+  // strong is set in bold and comes from the logs, rest is ours or numbers
+  const note = (title, strong, rest = '') => notes.push(`<div><dt>${title}</dt><dd><b>${escapeHtml(strong)}</b>${escapeHtml(rest)}</dd></div>`);
+
+  const finished = new Map(), opened = new Map(), closed = new Map(), hours = new Map();
+  const attention = new Map();  // button -> shares of a clip that were heard
+  let heardMs = 0;
+  model.ends.forEach(e => {
+    if (e.end === 'done') addTo(finished, `${clipTitle(e.clip)} (${shortType(e.button)})`);
+    // A paused browser tab can report more than the clip is long
+    heardMs += e.len ? Math.min(e.played, e.len) : e.played;
+    if (!e.len) return;
+    if (!attention.has(e.button)) attention.set(e.button, []);
+    attention.get(e.button).push(Math.min(1, e.played / e.len));
+  });
+  model.presses.filter(p => p.ts > CLOCK_SET_TS).forEach(p => addTo(hours, new Date(p.ts * 1000).getUTCHours()));
+
+  const visits = sessions.map(session => {
+    const presses = session.items.filter(i => i.kind === 'press');
+    addTo(opened, presses[0].button);
+    addTo(closed, presses[presses.length - 1].button);
+    let burst = 0;
+    presses.forEach((press, i) => {
+      let from = i;
+      while (from > 0 && press.ts - presses[from - 1].ts < 10) from--;
+      burst = Math.max(burst, i - from + 1);
+    });
+    return { seconds: session.end - session.start, presses: presses.length, burst, egg: session.items.some(i => i.kind === 'egg') };
+  });
+
+  const favourite = topOf(finished);
+  if (favourite) note('Crowd favourite', favourite[0], `, heard to the end ${count(favourite[1], 'time')}`);
+  if (heardMs) note('Narration heard in total', span(heardMs / 1000));
+
+  const held = Array.from(attention).filter(([, shares]) => shares.length >= 5)
+    .map(([button, shares]) => [button, shares.reduce((a, b) => a + b, 0) / shares.length]).sort((a, b) => b[1] - a[1]);
+  if (held.length > 1) {
+    const heard = share => share < 0.01 ? 'less than 1%' : percent(share, 1);
+    const [best, worst] = [held[0], held[held.length - 1]];
+    note('Holds attention best', shortType(best[0]), `, ${heard(best[1])} of a clip is heard on average`);
+    note('Loses attention fastest', shortType(worst[0]), `, ${heard(worst[1])} of a clip is heard on average`);
+  }
+  if (visits.length > 1) {
+    const [first, last] = [topOf(opened), topOf(closed)];
+    note('Where most start', shortType(first[0]), `, the first press in ${first[1]} of ${visits.length} sessions`);
+    note('Where most leave', shortType(last[0]), `, the last press in ${last[1]} of ${visits.length} sessions`);
+    const longest = visits.reduce((a, b) => b.seconds > a.seconds ? b : a);
+    note('Longest session', span(longest.seconds), ` and ${count(longest.presses, 'press', 'presses')}`);
+  }
+  const burst = Math.max(0, ...visits.map(v => v.burst));
+  if (burst > 2) note('Fastest fingers', `${burst} presses`, ' within 10 seconds');
+  const busiest = topOf(hours);
+  if (busiest) {
+    const clock = hour => String(hour % 24).padStart(2, '0') + ':00';
+    note('Busiest hour of the day', `${clock(busiest[0])} to ${clock(busiest[0] + 1)}`, `, ${busiest[1]} of ${model.presses.length} presses`);
+  }
+
+  const average = list => (list.reduce((sum, v) => sum + v.presses, 0) / list.length).toFixed(1);
+  const [withEgg, without] = [visits.filter(v => v.egg), visits.filter(v => !v.egg)];
+  if (withEgg.length && without.length) note('Sessions with an easter egg', `${average(withEgg)} presses`, ` on average, ${average(without)} in the others`);
+  const foundEggs = new Set(model.timeline.filter(i => i.kind === 'egg').map(i => i.egg));
+  const hiding = Object.keys(EGG_NAMES).map(Number).filter(id => !foundEggs.has(id));
+  if (hiding.length) note('Eggs nobody has found', `${hiding.length} of ${Object.keys(EGG_NAMES).length}`, `: ${hiding.map(id => shortType(EGG_NAMES[id])).join(', ')}`);
+  else note('Eggs nobody has found', 'None', ', all of them were found');
+
+  $('notes').innerHTML = `<dl class="journal">${notes.join('')}</dl>`;
+}
+
+const HOUR = 3600;
+const spanOfDay = ts => Math.floor(ts / 86400);
+const onlyClocked = list => list.filter(i => i.ts > CLOCK_SET_TS);
+
+// Presses, listens, eggs and sessions as lines over the whole period
+function renderTimeline(model, sessions) {
+  const presses = onlyClocked(model.presses);
+  if (!presses.length) return empty('timeline', 'No presses with a set clock.');
+  const first = presses[0].ts, last = presses[presses.length - 1].ts;
+  // Coarser steps for longer periods, so a line stays a line
+  const step = [HOUR / 4, HOUR, 3 * HOUR, 6 * HOUR].find(s => (last - first) / s <= 150) || 24 * HOUR;
+  const line = (name, color, moments, more = {}) => {
+    const buckets = new Map();
+    moments.forEach(ts => addTo(buckets, Math.floor(ts / step) * step));
+    const data = [];
+    for (let ts = Math.floor(first / step) * step; ts <= last; ts += step) data.push([ts * 1000, buckets.get(ts) || 0]);
+    return { name, color: cssVar(color), data, ...more };
+  };
+  const times = list => onlyClocked(list).map(i => i.ts);
+
+  chart('timeline', {
+    chart: { type: 'line', zooming: { type: 'x' }, height: 380 },
+    xAxis: { type: 'datetime', crosshair: true },
+    yAxis: { title: { text: step < 24 * HOUR ? `Per ${step < HOUR ? '15 minutes' : step === HOUR ? 'hour' : step / HOUR + ' hours'}` : 'Per day' }, allowDecimals: false, min: 0 },
+    tooltip: { shared: true },
+    plotOptions: { series: { lineWidth: 3, marker: { enabled: last - first < step * 40, symbol: 'circle', radius: 4 } } },
+    series: [
+      line('Presses', '--series-1', times(model.presses), { type: 'area', fillOpacity: 0.18 }),
+      line('Heard to the end', '--series-2', times(model.ends.filter(e => e.end === 'done'))),
+      line('Sessions started', '--series-4', sessions.map(s => s.start).filter(ts => ts > CLOCK_SET_TS)),
+      line('Easter eggs', '--series-3', times(model.timeline.filter(i => i.kind === 'egg')))
+    ]
+  });
+}
+
+// The 24 hours of a day, all days together
+function renderDaytime(model) {
+  const presses = onlyClocked(model.presses);
+  if (!presses.length) return empty('daytime', 'No presses with a set clock.');
+  const perHour = list => {
+    const hours = Array(24).fill(0);
+    onlyClocked(list).forEach(i => hours[new Date(i.ts * 1000).getUTCHours()]++);
+    return hours;
+  };
+  const days = new Set(presses.map(p => spanOfDay(p.ts))).size;
+  chart('daytime', {
+    chart: { type: 'areaspline', height: 360 },
+    xAxis: { categories: Array.from({ length: 24 }, (_, hour) => String(hour).padStart(2, '0') + ':00'), tickInterval: 3, crosshair: true },
+    yAxis: { title: { text: days > 1 ? `Total of ${days} days` : 'Total' }, allowDecimals: false, min: 0 },
+    tooltip: { shared: true },
+    plotOptions: { series: { lineWidth: 3, marker: { enabled: false } } },
+    series: [
+      { name: 'Presses', color: cssVar('--series-1'), fillOpacity: 0.25, data: perHour(model.presses) },
+      { name: 'Heard to the end', type: 'spline', color: cssVar('--series-2'), data: perHour(model.ends.filter(e => e.end === 'done')) },
+      { name: 'Easter eggs', type: 'spline', color: cssVar('--series-3'), data: perHour(model.timeline.filter(i => i.kind === 'egg')) }
+    ]
+  });
+}
+
+function renderRhythm(model) {
+  const presses = onlyClocked(model.presses);
+  if (!presses.length) return empty('rhythm', 'No presses with a set clock.');
+  const days = Array.from(new Set(presses.map(p => spanOfDay(p.ts)))).slice(-31);  // The last month
+  const cells = new Map();
+  presses.forEach(p => addTo(cells, `${days.indexOf(spanOfDay(p.ts))} ${new Date(p.ts * 1000).getUTCHours()}`));
+  const names = days.map(day => new Date(day * 86400000).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }));
+  const data = [];
+  days.forEach((_, y) => { for (let hour = 0; hour < 24; hour++) data.push([hour, y, cells.get(`${y} ${hour}`) || 0]); });
+  chart('rhythm', {
+    chart: { type: 'heatmap', height: 110 + Math.max(230, days.length * 36) },
+    xAxis: { min: 0, max: 23, tickInterval: 3, labels: { format: '{value}:00' }, title: { text: 'Hour' } },
+    yAxis: { categories: names, title: { text: null }, reversed: true, gridLineWidth: 0 },
+    colorAxis: { min: 0, stops: [[0, cssVar('--heat-0')], [0.45, cssVar('--series-1-soft')], [1, cssVar('--series-1')]] },
+    legend: { enabled: false },
+    tooltip: { formatter() { return `${names[this.y]}, ${this.x}:00 to ${this.x + 1}:00<br><b>${this.options.value}</b> presses`; } },
+    series: [{ data, borderWidth: 2, borderRadius: 1, borderColor: cssVar('--surface') }]
+  });
+}
+
+// Of everyone who started a clip, how many still listen at each point of it
+function renderAttention(model) {
+  const inSeconds = $('attentionSeconds').checked;
+  const listens = new Map([['All buttons', []]]);
+  const buttons = sortedButtons(model, new Set(model.ends.map(e => e.button)));
+  buttons.forEach(button => listens.set(shortType(button), []));
+  model.ends.filter(e => e.len && e.end !== 'error').forEach(e => {
+    const listen = { played: e.end === 'done' ? e.len : Math.min(e.played, e.len), len: e.len };
+    listens.get('All buttons').push(listen);
+    listens.get(shortType(e.button)).push(listen);
+  });
+  const all = listens.get('All buttons');
+  if (!all.length) return empty('attention', NEEDS_NEW);
+
+  // In seconds clips have different lengths. One that ended by itself is no drop: at every
+  // moment someone left, the line falls by their share of those still listening (Kaplan-Meier).
+  // It stops where few clips are that long
+  const longest = Math.max(...all.map(l => l.len)) / 1000;
+  const step = inSeconds ? Math.max(1, Math.ceil(longest / 60)) : 5;
+  const points = Array.from({ length: inSeconds ? Math.floor(longest / step) + 1 : 21 }, (_, i) => i * step);
+  const lineOf = list => {
+    const leaves = list.filter(l => l.played < l.len).map(l => l.played).sort((a, b) => a - b);
+    let share = 1, next = 0;
+    return points.map(point => {
+      if (!inSeconds) return [point, Math.round(100 * list.filter(l => l.played * 100 >= point * l.len).length / list.length)];
+      for (; next < leaves.length && leaves[next] < point * 1000; next++) {
+        const listening = list.filter(l => l.played >= leaves[next]).length - (next - leaves.indexOf(leaves[next]));
+        share *= 1 - 1 / listening;
+      }
+      const enough = list.filter(l => l.len >= point * 1000).length >= Math.max(3, list.length * 0.1);
+      return [point, enough ? Math.round(100 * share) : null];
+    });
+  };
+  const inks = new Map(buttons.map(button => [shortType(button), inkOfButton(model, button)]));
+  const unit = inSeconds ? ' s' : '%';
+  chart('attention', {
+    chart: { type: 'line', height: 400 },
+    xAxis: { min: 0, max: inSeconds ? undefined : 100, title: { text: inSeconds ? 'Seconds into the clip' : 'Point in the clip' }, labels: { format: '{value}' + unit }, crosshair: true },
+    yAxis: { min: 0, max: 100, title: { text: 'Still listening' }, labels: { format: '{value}%' } },
+    tooltip: { shared: true, valueSuffix: '%', headerFormat: `{point.key}${unit} into the clip<br>` },
+    plotOptions: { series: { marker: { enabled: false, symbol: 'circle' } } },
+    // One line per button would be a tangle: most start hidden, the legend shows them
+    series: Array.from(listens).filter(([, list]) => list.length >= 3).map(([name, list], i) => ({
+      name: escapeHtml(name), color: inks.get(name) ?? cssVar('--text'), lineWidth: i ? 2.5 : 5, visible: i < 4, data: lineOf(list)
+    }))
+  });
+}
+
+// How far into a clip people were when it stopped, and what they did next
+function renderMoveOn(model) {
+  const steps = [2, 5, 10, 15, 20, 30, 45, 60, 90, Infinity];
+  const kinds = [['Next clip, same button', '--series-2'], ['Another button', '--series-3'], ['Easter egg', '--series-5'],
+    ['Stopped', '--series-1'], ['Heard to the end', '--none']];
+  const counts = new Map(kinds.map(([kind]) => [kind, steps.map(() => 0)]));
+  const waiting = new Map();  // sid -> a clip cut off by a press, until the clip that replaced it starts
+  const add = (kind, end) => { counts.get(kind)[steps.findIndex(limit => (end.len ? Math.min(end.played, end.len) : end.played) / 1000 < limit)]++; };
+  const settle = sid => { if (waiting.has(sid)) add('Stopped', waiting.get(sid)); waiting.delete(sid); };
+  for (const item of model.timeline) {
+    if (item.kind === 'start' && waiting.has(item.sid)) {
+      const end = waiting.get(item.sid);
+      if (item.ts - end.ts <= 1) {
+        add(item.button === end.button ? 'Next clip, same button' : 'Another button', end);
+        waiting.delete(item.sid);
+      } else settle(item.sid);
+    } else if (item.kind === 'end') {
+      settle(item.sid);
+      if (item.end === 'click') waiting.set(item.sid, item);
+      else if (item.end === 'egg') add('Easter egg', item);
+      else if (item.end === 'done') add('Heard to the end', item);
+    }
+  }
+  Array.from(waiting.keys()).forEach(settle);
+  if (!model.isNew || !Array.from(counts.values()).flat().some(Boolean)) return empty('moveOn', NEEDS_NEW);
+  const used = steps.map((_, i) => kinds.some(([kind]) => counts.get(kind)[i])).lastIndexOf(true) + 1;
+  chart('moveOn', {
+    chart: { type: 'column', height: 400 },
+    xAxis: { categories: steps.slice(0, used).map((limit, i) => limit === Infinity ? `${steps[i - 1]}+ s` : `${steps[i - 1] ?? 0}-${limit} s`), title: { text: 'Listened for' } },
+    yAxis: { title: { text: 'Clips' }, allowDecimals: false, reversedStacks: false },
+    tooltip: { shared: true },
+    plotOptions: { column: { stacking: 'normal', borderWidth: 1, borderColor: cssVar('--surface'), maxPointWidth: 80 } },
+    series: kinds.map(([kind, color]) => ({ name: kind, color: cssVar(color), data: counts.get(kind).slice(0, used) }))
+  });
+}
+
+function renderLengths(rows) {
+  if (!rows.length) return empty('lengths', 'No sessions yet.');
+  const steps = [['Under 10 s', 10], ['10 to 30 s', 30], ['30 to 60 s', 60], ['1 to 3 min', 180], ['3 to 10 min', 600], ['Over 10 min', Infinity]];
+  const kinds = [['Listener', '--series-3'], ['Systematic explorer', '--series-1'], ['Shuffle explorer', '--series-2'], ['Passing by', '--none']];
+  // A session with two tags counts once, under the first
+  const kindOf = row => kinds.find(([kind]) => row.tags.includes(kind))?.[0] ?? 'Passing by';
+  chart('lengths', {
+    chart: { type: 'column', height: 440 },
+    xAxis: { categories: steps.map(([name]) => name) },
+    yAxis: { title: { text: 'Sessions' }, allowDecimals: false, reversedStacks: false },
+    plotOptions: { column: { stacking: 'normal', borderWidth: 1, borderColor: cssVar('--surface'), maxPointWidth: 90 } },
+    series: kinds.map(([kind, color]) => ({ name: kind, color: cssVar(color),
+      data: steps.map(([, limit], i) => rows.filter(r => kindOf(r) === kind && r.duration < limit && (!i || r.duration >= steps[i - 1][1])).length) }))
+  });
+}
+
+function renderModes(model) {
+  const modes = new Map();
+  model.starts.forEach(s => addTo(modes, s.mode || 'default'));
+  const rows = Array.from(modes).sort((a, b) => b[1] - a[1]).slice(0, 15);
+  if (!rows.length) return empty('modes', 'No clips started.');
+  chart('modes', {
+    chart: { type: 'bar', height: 100 + rows.length * 34 },
+    xAxis: { categories: rows.map(([mode]) => escapeHtml(shortType(mode))) },
+    yAxis: { title: { text: 'Clips started' }, allowDecimals: false, maxPadding: 0.2, endOnTick: false },
+    legend: { enabled: false },
+    series: [{ name: 'Clips started', color: cssVar('--series-1'), borderWidth: 0, borderRadius: 1, maxPointWidth: 22, data: rows.map(([, n], i) => ({ y: n, color: ink(i) })),
+      dataLabels: { enabled: true, inside: false, crop: false, overflow: 'allow', style: { color: cssVar('--text'), fontSize: '0.9rem', textOutline: 'none' } } }]
+  });
+}
+
+// How hard each gesture is to find or do, judged from docs/easter-eggs.md
+const EGG_LEVELS = ['Easy', 'Medium', 'Hard', 'Very hard'];
+const EGG_LEVEL = { 1: 0, 6: 0, 10: 0, 11: 0, 4: 1, 7: 1, 8: 1, 2: 2, 5: 2, 9: 2, 12: 2, 3: 3 };
+// Speckles from a fixed sequence, so an egg looks the same on every visit
+const speckles = id => Array.from({ length: 26 }, (_, i) => {
+  const chance = n => { const x = Math.sin(id * 91.7 + i * 47.3 + n * 13.1) * 43758.5; return x - Math.floor(x); };
+  const [x, y] = [5 + chance(1) * 50, 8 + chance(2) * 62];
+  return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(0.6 + chance(3) ** 2 * 2.6).toFixed(1)}"/>`;
+}).join('');
+// The count is written on the egg. From three digits on the egg gets wider, the digits do not
+const eggShape = (id, found) => {
+  const label = found ? String(found) : '';
+  const width = 60 + Math.max(0, label.length - 2) * 17;
+  const shell = 'd="M30 3C45 3 57 28 57 46a27 27 0 0 1-54 0C3 28 15 3 30 3z"';
+  return `<svg viewBox="0 0 ${width} 76" class="egg level${EGG_LEVEL[id]}${found ? '' : ' missing'}" aria-hidden="true"><g transform="scale(${width / 60} 1)"><path class="shell" ${shell}/>` +
+    (found ? `<g clip-path="url(#eggClip)">${speckles(id)}</g><path class="shade" ${shell}/>` : '') + `</g><text x="${width / 2}" y="55">${label}</text></svg>`;
+};
+
+function eggFinds(model) {
+  const finds = new Map(Object.keys(EGG_NAMES).map(id => [Number(id), []]));
+  model.timeline.filter(i => i.kind === 'egg').forEach(i => finds.get(i.egg)?.push(i.ts));
+  return Array.from(finds).sort((a, b) => EGG_LEVEL[a[0]] - EGG_LEVEL[b[0]]);
+}
+
+const firstDay = ts => ts > CLOCK_SET_TS ? new Date(ts * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : when(ts);
+
+function renderSpecimens(finds) {
+  $('specimens').innerHTML = EGG_LEVELS.map((level, i) => {
+    const eggs = finds.filter(([id]) => EGG_LEVEL[id] === i);
+    return `<div class="shelf"><h3>${level}<small>${eggs.filter(([, times]) => times.length).length} of ${eggs.length} found</small></h3><ul>` + eggs.map(([id, times]) =>
+      `<li>${eggShape(id, times.length)}<b>${escapeHtml(shortType(EGG_NAMES[id]))}</b><span>${times.length ? `Found ${count(times.length, 'time')}` : 'Not found yet'}</span>` +
+      (times.length ? `<span>First: ${firstDay(times[0])}</span>` : '') + '</li>').join('') + '</ul></div>';
+  }).join('');
+  $('eggTray').innerHTML = finds.map(([id, times]) => eggShape(id, times.length)).join('');
 }
 
 function renderPopularity(model) {
@@ -353,23 +935,26 @@ function renderPopularity(model) {
     return { x, y: Math.max(0, presses.get(button) - done), custom: `${presses.get(button)} presses, ${done} finished` };
   });
   const series = [];
+  let segment = 0;
   buttons.forEach((button, x) => {
-    Array.from(clips.get(button) || []).sort((a, b) => a[0].localeCompare(b[0])).forEach(([clip, stats], i) => {
+    Array.from(clips.get(button) || []).sort((a, b) => a[0].localeCompare(b[0])).forEach(([clip, stats]) => {
       if (!stats.done) return;
-      // Two shades of one hue: neighbours stay apart, the tooltip names the clip
-      series.push({ name: escapeHtml(clip), color: cssVar(i % 2 ? '--series-1-soft' : '--series-1'), data: [{ x, y: stats.done,
+      // Every segment has its own ink, the tooltip names the clip
+      series.push({ name: escapeHtml(clip), color: ink(segment++), data: [{ x, y: stats.done,
         custom: `${stats.starts} starts, ${stats.done} finished (${percent(stats.done, stats.starts)})` }] });
     });
   });
 
   // Last series = top of the stack (reversedStacks: false)
-  series.push({ name: 'Not finished', color: cssVar('--none'), data: notFinished });
+  const showUnfinished = $('showUnfinished').checked;
+  if (!showUnfinished && !series.length) return empty('popularity', 'No clip was heard to the end.');
+  if (showUnfinished) series.push({ name: 'Not finished', color: cssVar('--none'), data: notFinished });
 
   chart('popularity', {
-    chart: { type: 'column' },
-    xAxis: { categories: buttons.map(b => escapeHtml(shortType(b))) },
-    yAxis: { title: { text: 'Presses' }, allowDecimals: false, reversedStacks: false,
-      stackLabels: { enabled: true, style: { color: cssVar('--text'), textOutline: 'none' } } },
+    chart: { type: 'column', height: narrow() ? 440 : 600 },
+    xAxis: { categories: buttons.map(b => escapeHtml(shortType(b))), labels: { style: { fontSize: '0.85rem', textOverflow: 'none' } } },
+    yAxis: { title: { text: showUnfinished ? 'Presses' : 'Listens to the end' }, allowDecimals: false, reversedStacks: false,
+      stackLabels: { enabled: true, style: { fontSize: '0.9rem', color: cssVar('--text'), textOutline: 'none' } } },
     legend: { enabled: false },
     plotOptions: { column: { stacking: 'normal', borderWidth: 1, borderColor: cssVar('--surface'), maxPointWidth: 80 } },
     tooltip: { formatter() { return `<b>${this.series.name}</b><br>${this.options.custom}`; } },
@@ -382,31 +967,35 @@ function renderSkips(model, minListenMs) {
   const stats = new Map();
   const clip = item => {
     const key = `${shortType(item.button)} / ${item.clip}`;
-    if (!stats.has(key)) stats.set(key, { name: key, starts: 0, skips: 0, played: 0, share: 0, shares: 0 });
+    if (!stats.has(key)) stats.set(key, { name: key, title: clipTitle(item.clip), button: shortType(item.button), color: inkOfButton(model, item.button), starts: 0, skips: 0, played: 0, share: 0, shares: 0 });
     return stats.get(key);
   };
   model.starts.forEach(s => clip(s).starts++);
   model.ends.filter(e => (e.end === 'click' || e.end === 'egg') && e.played >= minListenMs).forEach(e => {
     const s = clip(e);
     s.skips++;
-    s.played += e.played;
-    if (e.len) { s.share += e.played / e.len; s.shares++; }
+    // A paused browser tab can report more than the clip is long
+    s.played += e.len ? Math.min(e.played, e.len) : e.played;
+    if (e.len) { s.share += Math.min(1, e.played / e.len); s.shares++; }
   });
   const rows = Array.from(stats.values()).filter(s => s.skips).sort((a, b) => b.skips - a.skips).slice(0, 15);
   if (!rows.length) return empty('skips', 'No skips at this threshold.');
 
   chart('skips', {
     chart: { type: 'bar', height: 90 + rows.length * 34 },
-    xAxis: { categories: rows.map(r => escapeHtml(r.name)) },
-    yAxis: { title: { text: 'Skips' }, allowDecimals: false, maxPadding: 0.45 },
+    xAxis: { categories: rows.map(r => escapeHtml(r.title)) },
+    // Room for the text after the longest bar
+    yAxis: { title: { text: 'Skips' }, allowDecimals: false, max: rows[0].skips * 1.8, endOnTick: false },
     legend: { enabled: false },
-    tooltip: { formatter() { const r = rows[this.index]; return `<b>${escapeHtml(r.name)}</b><br>${r.skips} skips of ${r.starts} starts`; } },
-    series: [{ name: 'Skips', color: cssVar('--series-1'), borderRadius: 4, maxPointWidth: 22, data: rows.map(r => r.skips),
-      dataLabels: { enabled: true, inside: false, crop: false, overflow: 'allow', style: { color: cssVar('--text'), fontWeight: 'normal', textOutline: 'none' },
+    tooltip: { formatter() { const r = rows[this.index]; return `<b>${escapeHtml(r.name)}</b><br>${r.skips} skips of ${r.starts} starts (${percent(r.skips, r.starts)})<br>after ${(r.played / r.skips / 1000).toFixed(1)} s on average` +
+      (r.shares ? `, ${Math.round(100 * r.share / r.shares)}% of the clip` : '');  } },
+    series: [{ name: 'Skips', color: cssVar('--series-1'), borderRadius: 1, borderWidth: 0, maxPointWidth: 22, data: rows.map(r => ({ y: r.skips, color: r.color })),
+      dataLabels: { enabled: true, inside: false, crop: false, overflow: 'allow', style: { color: cssVar('--text'), fontSize: '0.8rem', fontWeight: 'normal', textOutline: 'none' },
         formatter() {
           const r = rows[this.index];
-          const share = r.shares ? ` (${Math.round(100 * r.share / r.shares)}%)` : '';
-          return `${percent(r.skips, r.starts)} skipped, after ${(r.played / r.skips / 1000).toFixed(1)} s${share}`;
+          const after = `${(r.played / r.skips / 1000).toFixed(1)} s`;
+          // Phones have no room for the sentence, the tooltip has it
+          return this.series.chart.chartWidth < 500 ? `${escapeHtml(r.button)}, ${after}` : `<b>${escapeHtml(r.button)}</b>, ${percent(r.skips, r.starts)} skipped after ${after}`;
         } } }]
   });
 }
@@ -428,17 +1017,98 @@ function renderNext(model, sessions) {
     chart: { type: 'heatmap', height: 120 + buttons.length * 44 },
     xAxis: { categories: names, title: { text: 'Next press' } },
     yAxis: { categories: names, title: { text: 'Pressed' }, reversed: true },
-    colorAxis: { min: 0, minColor: cssVar('--surface'), maxColor: cssVar('--series-1') },
+    colorAxis: { min: 0, stops: [[0, cssVar('--heat-0')], [0.45, cssVar('--series-1-soft')], [1, cssVar('--series-1')]] },
     legend: { enabled: false },
     tooltip: { formatter() { return `${names[this.y]} then ${names[this.x]}: <b>${this.options.value}</b>`; } },
-    series: [{ data, borderWidth: 2, borderColor: cssVar('--surface'), dataLabels: { enabled: true } }]
+    series: [{ data, borderWidth: 3, borderRadius: 1, borderColor: cssVar('--surface'), dataLabels: { enabled: true, style: { fontSize: '0.85rem', textOutline: 'none' } } }]
   });
 }
 
 function renderSessions(rows) {
   table('sessions', ['Start', 'Duration', 'Presses', 'Heard to the end', 'Distinct clips', 'Buttons', 'Eggs', 'Sequence', 'Tags'],
     rows.slice().reverse().map(r => [when(r.start), r.duration + ' s', r.presses, r.completed, r.distinct, r.buttons, r.eggs,
-      r.score === null ? '-' : r.score.toFixed(2), r.tags.map(t => `<span class="tag">${t}</span>`).join('')]));
+      r.score === null ? '-' : r.score.toFixed(2), r.tags.map(t => `<span class="tag ${t.split(' ')[0].toLowerCase()}">${t}</span>`).join('')]));
+}
+
+// Logs can span years, with the use in short bursts. A week without presses ends an event
+const DAY = 24 * HOUR;
+const EVENT_GAP_SEC = 7 * DAY;
+const ROLLING_SEC = 30 * DAY;
+const dayInput = ts => new Date(ts * 1000).toISOString().slice(0, 10);
+const dayText = (ts, options) => new Date(ts * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC', ...options });
+const rangeText = (from, to) => dayInput(from) === dayInput(to) ? dayText(to)
+  : `${dayText(from, dayInput(from).slice(0, 4) === dayInput(to).slice(0, 4) ? { year: undefined } : {})} to ${dayText(to)}`;
+
+function findEvents(times) {
+  const found = [];
+  for (const ts of times) {
+    const current = found[found.length - 1];
+    if (current && ts - current.to <= EVENT_GAP_SEC) current.to = ts;
+    else found.push({ from: ts, to: ts });
+  }
+  return found;
+}
+
+// Fills the period picker and returns the chosen period
+function eggPeriod(times) {
+  const first = times[0], last = times[times.length - 1];
+  const gatherings = findEvents(times).reverse();  // newest first
+  const picker = $('eggPeriod');
+  const chosen = picker.value;
+  picker.innerHTML = '<option value="month">Past month</option>' +
+    gatherings.map(g => `<option value="${g.from}">${rangeText(g.from, g.to)}</option>`).join('') +
+    '<option value="all">Everything</option><option value="own">Own dates</option>';
+  picker.value = chosen;
+  if (picker.selectedIndex < 0) picker.value = 'month';
+  $('eggDates').hidden = picker.value !== 'own';
+  $('eggFrom').value ||= dayInput(first);
+  $('eggTo').value ||= dayInput(last);
+
+  if (picker.value === 'own') {
+    const [from, to] = [$('eggFrom').value, $('eggTo').value].sort().map(day => Date.parse(day) / 1000);
+    return { from, to: to + DAY - 1 };
+  }
+  if (picker.value === 'all') return { from: first, to: last };
+  // Counted back from the newest log, not from today: the box is often in storage
+  if (picker.value === 'month') return { from: times.find(ts => ts >= last - ROLLING_SEC), to: last };
+  return gatherings.find(g => String(g.from) === picker.value);
+}
+
+function renderEggTimes(model) {
+  const times = onlyClocked(model.timeline).map(i => i.ts).sort((a, b) => a - b);
+  $('eggControls').hidden = !times.length;
+  $('eggSummary').textContent = '';
+  if (!times.length) return empty('eggTimes', 'No events with a set clock.');
+  const { from, to } = eggPeriod(times);
+  const eggs = model.timeline.filter(i => i.kind === 'egg' && EGG_NAMES[i.egg]);
+  const shown = eggs.filter(i => i.ts >= from && i.ts <= to);
+  const unclocked = eggs.length - onlyClocked(eggs).length;
+  $('eggSummary').textContent = `${shown.length} ${shown.length === 1 ? 'find' : 'finds'}, ${rangeText(from, to)}` +
+    (unclocked ? `. ${unclocked} more without a clock` : '');
+  if (!shown.length) return empty('eggTimes', 'No easter eggs found in this period.');
+
+  const [step, stepName] = [[HOUR / 4, '15 minutes'], [HOUR, 'hour'], [3 * HOUR, '3 hours'], [6 * HOUR, '6 hours'], [DAY, 'day'], [7 * DAY, 'week'], [30 * DAY, '30 days']]
+    .find(([seconds]) => (to - from) / seconds <= (narrow() ? 45 : 110)) ?? [90 * DAY, '90 days'];
+  const buckets = new Map();  // start of the step -> its finds
+  shown.forEach(i => {
+    const start = Math.floor(i.ts / step) * step;
+    buckets.set(start, [...(buckets.get(start) ?? []), i]);
+  });
+  const starts = Array.from(buckets.keys()).sort((a, b) => a - b);
+  chart('eggTimes', {
+    chart: { type: 'column', height: 380, zooming: { type: 'x' } },
+    xAxis: { type: 'datetime', min: Math.floor(from / step) * step * 1000, max: Math.floor(to / step) * step * 1000 },
+    yAxis: { title: { text: `Found per ${stepName}` }, allowDecimals: false, reversedStacks: false },
+    tooltip: { shared: true, formatter() {
+      const names = new Map();
+      buckets.get(this.x / 1000).forEach(i => addTo(names, shortType(EGG_NAMES[i.egg])));
+      return `<b>${dayText(this.x / 1000)}${step < DAY ? ', ' + Highcharts.dateFormat('%H:%M', this.x) : ''}</b>, ${stepName}<br>` +
+        Array.from(names).sort((a, b) => b[1] - a[1]).map(([name, n]) => `${escapeHtml(name)}: ${n}`).join('<br>');
+    } },
+    plotOptions: { column: { stacking: 'normal', pointRange: step * 1000, pointPadding: 0.05, groupPadding: 0.05, minPointLength: 3, maxPointWidth: 40, borderWidth: 1, borderColor: cssVar('--surface') } },
+    series: EGG_LEVELS.map((level, i) => ({ name: level, color: cssVar(`--egg-${i}`),
+      data: starts.map(start => [start * 1000, buckets.get(start).filter(egg => EGG_LEVEL[egg.egg] === i).length || null]) }))
+  });
 }
 
 function renderEggs(model) {
@@ -452,14 +1122,14 @@ function renderEggs(model) {
 
   chart('eggs', {
     chart: { type: 'bar', height: 460 },
-    xAxis: { categories: ids.map(id => EGG_NAMES[id]) },
+    xAxis: { categories: ids.map(id => shortType(EGG_NAMES[id])) },
     yAxis: { title: { text: 'Times found' }, allowDecimals: false, reversedStacks: false },
     plotOptions: { series: { stacking: 'normal', borderWidth: 1, borderColor: cssVar('--surface'), maxPointWidth: 22 } },
     series: moments.map((at, i) => ({ name: at, color: cssVar(colors[i]), data: ids.map(id => found.get(`${id} ${at}`) || 0) }))
   });
   table('eggTable', ['Egg', 'Found', ...moments], ids.map(id => {
     const counts = moments.map(at => found.get(`${id} ${at}`) || 0);
-    return [EGG_NAMES[id], counts.reduce((a, b) => a + b, 0), ...counts];
+    return [shortType(EGG_NAMES[id]), counts.reduce((a, b) => a + b, 0), ...counts];
   }));
 }
 
@@ -547,20 +1217,35 @@ function render() {
   const sessions = buildSessions(model.timeline, { gapSec: sessionGapSec });
   sessionRows = sessions.map(s => describeSession(s, model, clipsPerButtonMode));
 
+  const finds = eggFinds(model);
+  const hard = finds.filter(([id]) => EGG_LEVEL[id] >= 2);
   tiles('tiles', [
     ['Presses', model.presses.length],
     ['Sessions', sessionRows.length],
     ['Clips heard to the end', model.ends.filter(e => e.end === 'done').length],
-    ['Eggs found', model.timeline.filter(i => i.kind === 'egg').length]
+    ['Eggs found', model.timeline.filter(i => i.kind === 'egg').length],
+    ['Different eggs found', `${finds.filter(([, times]) => times.length).length} of ${finds.length}`],
+    ['Hard eggs found', `${hard.filter(([, times]) => times.length).length} of ${hard.length}`]
   ]);
-  renderPopularity(model);
-  renderSkips(model, minListenMs);
-  renderNext(model, sessions);
+  renderNotes(model, sessions);
+  drawIn('popularity', () => renderPopularity(model));
+  drawIn('modes', () => renderModes(model));
+  drawIn('timeline', () => renderTimeline(model, sessions));
+  drawIn('daytime', () => renderDaytime(model));
+  drawIn('rhythm', () => renderRhythm(model));
+  drawIn('skips', () => renderSkips(model, minListenMs));
+  drawIn('attention', () => renderAttention(model));
+  drawIn('moveOn', () => renderMoveOn(model));
+  drawIn('next', () => renderNext(model, sessions));
   renderSessions(sessionRows);
-  renderEggs(model);
-  renderUptime(model);
+  drawIn('lengths', () => renderLengths(sessionRows));
+  renderSpecimens(finds);
+  drawIn('eggTimes', () => renderEggTimes(model));
+  drawIn('eggs', () => renderEggs(model));
+  drawIn('uptime', () => renderUptime(model));
   renderHealth(model);
 
+  $('pickLogs').hidden = events.length > 0;
   $('status').textContent = `${events.length} events loaded` + (skippedLines ? `, ${skippedLines} unreadable lines skipped` : '') +
     (model.isNew ? '' : '. Old log format: some views need logs from the current firmware.');
 }
@@ -577,6 +1262,9 @@ function exportCsv() {
 
 $('files').addEventListener('change', e => loadPicked(e.target.files));
 $('sessionGapSec').addEventListener('change', () => events.length && render());
+$('showUnfinished').addEventListener('change', () => events.length && render());
+$('attentionSeconds').addEventListener('change', () => events.length && render());
+['eggPeriod', 'eggFrom', 'eggTo'].forEach(id => $(id).addEventListener('change', () => events.length && drawIn('eggTimes', () => renderEggTimes(buildModel()))));
 $('minListenMs').addEventListener('change', () => events.length && render());
 $('export').addEventListener('click', exportCsv);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => events.length && render());

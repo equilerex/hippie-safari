@@ -40,7 +40,7 @@ function endPlaying(end, atMs = clockMs) {
   if (!playing) return;
   const played = Math.min(playing.len, Math.round(atMs - playing.startMs));
   if (playing.egg) emit(12, { egg: playing.egg, played, end }, atMs);
-  else emit(3, { btn: playing.btn, clip: playing.clip, var: 'default/' + TYPES[playing.btn].clips[playing.clip] + '.wav', played, len: playing.len, end }, atMs);
+  else emit(3, { played, end }, atMs);
   playing = null;
 }
 
@@ -76,12 +76,12 @@ function click(btn) {
   const clip = nextClip[btn];
   nextClip[btn] = (clip + 1) % TYPES[btn].clips.length;
   playing = { btn, clip, startMs: clockMs, len: 4000 + 1000 * ((btn + clip) % 5) };
-  emit(2, { btn, type: TYPES[btn].folder, clip, var: 'default/' + TYPES[btn].clips[clip] + '.wav', mode, len: playing.len });
+  emit(2, { btn, type: TYPES[btn].folder, var: 'default/' + TYPES[btn].clips[clip] + '.wav', mode, len: playing.len });
 }
 
 function egg(id, at) {
   endPlaying(END.egg);
-  emit(11, { egg: id, clip: 0, var: 'egg.wav', at });
+  emit(11, { egg: id, var: 'egg.wav', at });
   playing = { egg: id, startMs: clockMs, len: 6000 };
   // People keep tapping into the lockout
   for (let i = below(4); i > 0; i--) {

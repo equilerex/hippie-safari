@@ -11,11 +11,11 @@ Any server has to accept requests from the page's origin (CORS, including the `O
 | `GET recordings` | | `{ recordings: { <hash>: { likes: {people, taps}, dislikes: {people, taps} } } }`, every vote at once for `tracks/` |
 | `POST votes` (JSON) | `{ clip, hash, vote, visitor }`, vote is `like` or `dislike` | Same as GET, after saving |
 | `POST telemetry` (text/plain holding JSON) | `{ event, session, up, lines }`, up to 100 log lines | `{ saved }` |
-| `GET telemetry?event=<id>` | | Log lines, one JSON object per line, oldest first, newest days up to 8 MB |
+| `GET telemetry?event=<id>` | | JSON for the dashboard: names once in a map, ids in the rows, only the fields it reads, newest days up to 8 MB of log. Gzip when the browser accepts it. Format: `scripts/web/telemetry-pack.mjs` |
 
 - **`clip`**: SD path without extension, `/audio/types/02_plainClothes/default/01_off_duty_hippy`. Must exist in a published `generated/<event>.json`.
 - **`hash`**: `sourceHash` of the recording that played. Votes on an earlier recording of the same path are counted apart. Rules: `tally()` in `scripts/web/vote-store.mjs`.
-- **`visitor`, `session`**: 32 hex characters, random. Visitor stays in the browser, session lasts one page load.
+- **`visitor`**: 32 hex characters, random, stays in the browser. **`session`**: 8, random, lasts one page load. It only keeps visits at the same time apart, and the dashboard gets a number instead.
 - **`plays`**: log lines `evt` 2 and 11 for that clip, over all events. "Play again" is not logged and does not count.
 - **Telemetry lines** are the firmware's own format ([telemetry.md](telemetry.md)). Never store them as received: anyone can post. `cleanLine()` keeps known fields only, sets `ts` to the real time (the page can move the box's clock, then the box time is kept in `boxTs`) and adds `sid`, the session.
 - **Limits**: 2 KB per vote, 64 KB per telemetry post, 120 writes a minute per address. No addresses are stored.

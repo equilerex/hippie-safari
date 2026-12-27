@@ -21,11 +21,11 @@ public:
   bool initialize() override;
 
   void logButtonReleased(uint8_t button, uint32_t holdMs, bool duringLockout) override;
-  void logPlaybackStarted(uint8_t button, const char* typeName, uint8_t clip, const char* variantName,
+  void logPlaybackStarted(uint8_t button, const char* typeName, const char* variantName,
                           const char* modeName, uint32_t lengthMs) override;
-  void logPlaybackEnded(uint8_t button, uint8_t clip, const char* variantName, uint32_t playedMs,
-                        uint32_t lengthMs, EndReason end) override;
-  void logEasterEggTriggered(EasterEggPattern pattern, uint8_t clip, const char* variantName, EggMoment at) override;
+  void logPlaybackEnded(uint32_t playedMs, EndReason end) override;
+  void logPlaybackFailed(uint8_t button, const char* variantName) override;
+  void logEasterEggTriggered(EasterEggPattern pattern, const char* variantName, EggMoment at) override;
   void logEasterEggEnded(EasterEggPattern pattern, uint32_t playedMs, EndReason end) override;
   void logModeChanged(const char* typeName, const char* modeName) override;
   void logFallbackUsed(const char* typeName, const char* attemptedModeName) override;

@@ -45,9 +45,10 @@ void test_every_event_is_valid_json_with_its_fields() {
   Harness h;
   h.logger.logButtonReleased(2, 140, false);
   h.logger.logButtonReleased(2, 90, true);
-  h.logger.logPlaybackStarted(1, "01_birds", 4, "owl.wav", "night", 3200);
-  h.logger.logPlaybackEnded(1, 4, "owl.wav", 1500, 3200, EndReason::CLICK);
-  h.logger.logEasterEggTriggered(EasterEggPattern::DESCENDING_SWEEP, 0, "down.wav", EggMoment::RELEASE);
+  h.logger.logPlaybackStarted(1, "01_birds", "owl.wav", "night", 3200);
+  h.logger.logPlaybackEnded(1500, EndReason::CLICK);
+  h.logger.logPlaybackFailed(1, "owl.wav");
+  h.logger.logEasterEggTriggered(EasterEggPattern::DESCENDING_SWEEP, "down.wav", EggMoment::RELEASE);
   h.logger.logEasterEggEnded(EasterEggPattern::DESCENDING_SWEEP, 800, EndReason::DONE);
   h.logger.logModeChanged("01_birds", "night");
   h.logger.logFallbackUsed("01_birds", "dawn");
@@ -62,9 +63,10 @@ void test_every_event_is_valid_json_with_its_fields() {
   const char* expected[] = {
       "\"evt\":13,\"btn\":2,\"hold\":140}",
       "\"evt\":13,\"btn\":2,\"hold\":90,\"lock\":true}",
-      "\"evt\":2,\"btn\":1,\"type\":\"01_birds\",\"clip\":4,\"var\":\"owl.wav\",\"mode\":\"night\",\"len\":3200}",
-      "\"evt\":3,\"btn\":1,\"clip\":4,\"var\":\"owl.wav\",\"played\":1500,\"len\":3200,\"end\":\"click\"}",
-      "\"evt\":11,\"egg\":12,\"clip\":0,\"var\":\"down.wav\",\"at\":\"release\"}",
+      "\"evt\":2,\"btn\":1,\"type\":\"01_birds\",\"var\":\"owl.wav\",\"mode\":\"night\",\"len\":3200}",
+      "\"evt\":3,\"played\":1500,\"end\":\"click\"}",
+      "\"evt\":3,\"btn\":1,\"var\":\"owl.wav\",\"played\":0,\"end\":\"error\"}",
+      "\"evt\":11,\"egg\":12,\"var\":\"down.wav\",\"at\":\"release\"}",
       "\"evt\":12,\"egg\":12,\"played\":800,\"end\":\"done\"}",
       "\"evt\":4,\"type\":\"01_birds\",\"mode\":\"night\"}",
       "\"evt\":14,\"type\":\"01_birds\",\"mode\":\"dawn\"}",
@@ -74,10 +76,10 @@ void test_every_event_is_valid_json_with_its_fields() {
       "\"evt\":8}",
       "\"evt\":9}",
       "\"evt\":15,\"reason\":\"brownout\"}",
-      "\"evt\":16,\"uptime\":3600,\"q\":14,\"fails\":0,\"dropped\":0,\"presses\":42}",
+      "\"evt\":16,\"uptime\":3600,\"q\":15,\"fails\":0,\"dropped\":0,\"presses\":42}",
   };
   std::vector<std::string> lines = h.lines();
-  TEST_ASSERT_EQUAL(15, lines.size());
+  TEST_ASSERT_EQUAL(16, lines.size());
   for (size_t i = 0; i < lines.size(); i++) {
     DynamicJsonDocument doc(1024);
     TEST_ASSERT_FALSE_MESSAGE((bool)deserializeJson(doc, lines[i].c_str()), lines[i].c_str());
@@ -90,7 +92,7 @@ void test_every_event_is_valid_json_with_its_fields() {
 void test_long_and_odd_names_stay_valid_json() {
   Harness h;
   std::string longName(300, 'x');
-  h.logger.logPlaybackStarted(0, longName.c_str(), 0, ("a\"b\\" + longName).c_str(), longName.c_str(), 1);
+  h.logger.logPlaybackStarted(0, longName.c_str(), ("a\"b\\" + longName).c_str(), longName.c_str(), 1);
   DynamicJsonDocument doc(1024);
   std::string line = h.lines().at(0);
   TEST_ASSERT_FALSE((bool)deserializeJson(doc, line.c_str()));

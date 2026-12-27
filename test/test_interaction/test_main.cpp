@@ -85,7 +85,7 @@ void test_settle_egg_interrupts_the_last_clip() {
   s.wait(g_tuning.gestureGapMs + 50);
   s.expectEgg(EasterEggPattern::MULTI_CLICK);
   TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":11", "\"at\":\"settle\""}));
-  TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":3", "\"var\":\"default/B2.wav\"", "\"end\":\"egg\""}));
+  TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":3", "\"end\":\"egg\""}));
   s.expectNoLinger();
 }
 

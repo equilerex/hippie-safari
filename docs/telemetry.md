@@ -8,13 +8,13 @@ Every line has `ts` (epoch s), `up` (ms since boot), `evt`. Lines written while 
 
 | `evt` | Event | Fields |
 |---|---|---|
-| 2 | `PLAYBACK_STARTED` | `btn`, `type`, `clip`, `var`, `mode`, `len` |
-| 3 | `PLAYBACK_ENDED` | `btn`, `clip`, `var`, `played`, `len`, `end` (`done`, `click`, `egg`, `error`) |
+| 2 | `PLAYBACK_STARTED` | `btn`, `type`, `var`, `mode`, `len` |
+| 3 | `PLAYBACK_ENDED` | `played`, `end` (`done`, `click`, `egg`, `error`). Ends the last started clip. Only a clip that could not start has its own `btn` and `var` |
 | 4 | `MODE_CHANGED` | `type`, `mode` |
 | 5, 6 | `SD_ERROR`, `SD_RECOVERED` | `msg` on the error |
 | 7 | `CONFIG_ERROR` | `type`, `msg` |
 | 8, 9 | `STANDBY_ENTERED`, `STANDBY_EXITED` | |
-| 11 | `EASTER_EGG_TRIGGERED` | `egg`, `clip`, `var`, `at` (`press`, `release`, `settle`, `hold`) |
+| 11 | `EASTER_EGG_TRIGGERED` | `egg`, `var`, `at` (`press`, `release`, `settle`, `hold`) |
 | 12 | `EASTER_EGG_ENDED` | `egg`, `played`, `end` |
 | 13 | `BUTTON_RELEASED` | `btn` (255 = secret button), `hold`, `lock` when pressed during an egg lockout |
 | 14 | `FALLBACK_USED` | `type`, `mode` |
@@ -37,6 +37,19 @@ Ids 0, 1 and 10 are retired and never reused. 17 and 18 are reserved for a prese
 | session | new one after `sessionGapSec` (90) without a press. Cut only in `buildSessions` |
 
 A session is a time window, not a person.
+
+| Egg level | Eggs |
+|---|---|
+| Easy | `SECRET_BUTTON`, `FAST_CLICK_PAIR`, `CHAOS_BURST`, `MULTI_CLICK` |
+| Medium | `HAMMER_SINGLE`, `LONG_HOLD_SUSTAINED`, `MULTI_HOLD` |
+| Hard | `ASCENDING_SWEEP`, `DESCENDING_SWEEP`, `TEAM_EFFORT`, `ALL_BUTTONS_HELD` |
+| Very hard | `SOS_MORSE` |
+
+Levels are judged from the gesture, not measured. They live in `EGG_LEVEL` in the dashboard. "Hard eggs found" counts the last two levels.
+
+## Page weight
+
+The box streams the dashboard from its SD card in the same loop that handles the buttons, so keep it small: no large images, no extra libraries. Now: `index.html` with its two fonts inside about 90 KB, `camp.webp` 77 KB, Highcharts 300 KB. `camp.webp` is the only photo, section headings show crops of it. A new file also goes in the list in `scripts/web/publish.mjs`.
 
 ## Session tags
 

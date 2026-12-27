@@ -3,10 +3,13 @@
 // telemetry/<event>/<day>.json in the log format of the box. No addresses are kept.
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import { playCounter } from './plays.mjs';
+import { packTelemetry } from './telemetry-pack.mjs';
 import { appendVote, byRecording, manifestFiles, manifestReader, rating, votesReader, VOTES } from './vote-store.mjs';
 
 const ID = /^[0-9a-f]{32}$/;
+const SESSION = /^[0-9a-f]{8}$/;  // Only keeps visits at the same time apart
 const MAX_VOTE_BODY = 2048;
 const MAX_LOG_BODY = 64 * 1024;
 const MAX_LINES = 100;
@@ -51,10 +54,10 @@ function readBody(req, res, limit, use) {
 
 // Events a visitor causes, and the fields docs/telemetry.md lists for them
 const LOG_FIELDS = {
-  2: ['btn', 'type', 'clip', 'var', 'mode', 'len'],
-  3: ['btn', 'clip', 'var', 'played', 'len', 'end'],
+  2: ['btn', 'type', 'var', 'mode', 'len'],
+  3: ['btn', 'var', 'played', 'end'],
   4: ['type', 'mode'],
-  11: ['egg', 'clip', 'var', 'at'],
+  11: ['egg', 'var', 'at'],
   12: ['egg', 'played', 'end'],
   13: ['btn', 'hold', 'lock'],
   14: ['type', 'mode'],
@@ -124,7 +127,7 @@ export function createApi({ generated, votesFile, telemetryDir }) {
   function takeTelemetry(req, res) {
     return readBody(req, res, MAX_LOG_BODY, ({ event, session, up, lines }) => {
       if (!eventIds().includes(event)) return reply(res, 404, { error: 'unknown event' });
-      if (typeof session !== 'string' || !ID.test(session) || !Number.isFinite(up) || !Array.isArray(lines)
+      if (typeof session !== 'string' || !SESSION.test(session) || !Number.isFinite(up) || !Array.isArray(lines)
         || lines.length > MAX_LINES) return reply(res, 400, { error: 'bad request' });
       const nowMs = Date.now();
       const clean = lines.map((line) => cleanLine(line, { up, session, nowMs })).filter(Boolean);
@@ -139,7 +142,7 @@ export function createApi({ generated, votesFile, telemetryDir }) {
     });
   }
 
-  function sendTelemetry(res, event) {
+  function sendTelemetry(req, res, event) {
     if (!eventIds().includes(event)) return reply(res, 404, { error: 'unknown event' });
     const chosen = [];
     let size = 0;
@@ -148,8 +151,15 @@ export function createApi({ generated, votesFile, telemetryDir }) {
       if (chosen.length && size > MAX_DASHBOARD) break;
       chosen.unshift(day.file);
     }
-    res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' });
-    return res.end(chosen.map((file) => fs.readFileSync(file, 'utf8')).join(''));
+    const body = JSON.stringify(packTelemetry(chosen.flatMap((file) => fs.readFileSync(file, 'utf8').split('\n')).flatMap((line) => {
+      try { return line ? [JSON.parse(line)] : []; } catch { return []; }
+    })));
+    const zipped = /\bgzip\b/.test(req.headers['accept-encoding'] ?? '');
+    res.writeHead(200, {
+      'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store',
+      Vary: 'Accept-Encoding', ...(zipped && { 'Content-Encoding': 'gzip' }),
+    });
+    return res.end(zipped ? zlib.gzipSync(body) : body);
   }
 
   return (req, res, route) => {
@@ -165,7 +175,7 @@ export function createApi({ generated, votesFile, telemetryDir }) {
     }
     if (req.method !== 'GET') return reply(res, 405, { error: 'GET or POST' });
     const query = new URLSearchParams(req.url.split('?')[1] ?? '');
-    if (route === 'telemetry') return sendTelemetry(res, query.get('event'));
+    if (route === 'telemetry') return sendTelemetry(req, res, query.get('event'));
     const current = clips();
     if (!current.has(query.get('clip'))) return reply(res, 404, { error: 'unknown clip' });
     return reply(res, 200, summary(current, query.get('clip')));

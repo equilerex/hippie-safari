@@ -204,15 +204,23 @@ test('telemetry is cleaned, saved per event and counted as plays', async (t) => 
   const start = JSON.stringify({ ts: now, up: 5000, evt: 2, btn: 0, type: '01_a', clip: 0, var: 'default/One.mp3', note: 'x' });
   const lines = [start, start, '{"ts":1,"up":6000,"evt":11,"egg":3,"clip":0,"var":"<S>.mp3","at":"press"}',
     '{"up":1,"evt":15,"reason":"no"}', '{"up":1,"evt":"constructor"}', 'null', 'broken'];
-  const good = { event: 'summer', session: ALICE, up: 6000, lines };
+  const good = { event: 'summer', session: 'a1b2c3d4', up: 6000, lines };
   assert.deepEqual(await (await send(good)).json(), { saved: 3 });
 
-  const saved = (await (await fetch(`${s.url}/api/telemetry?event=summer`)).text()).trim().split('\n').map((l) => JSON.parse(l));
+  const folder = path.join(s.dir, 'telemetry', 'summer');
+  const saved = fs.readFileSync(path.join(folder, fs.readdirSync(folder)[0]), 'utf8').trim().split('\n').map((l) => JSON.parse(l));
   assert.equal(saved.length, 3);
-  assert.deepEqual(Object.keys(saved[0]), ['ts', 'up', 'evt', 'sid', 'btn', 'type', 'clip', 'var']);
+  assert.deepEqual(Object.keys(saved[0]), ['ts', 'up', 'evt', 'sid', 'btn', 'type', 'var']);
   assert.equal(saved[2].var, 'S.mp3');
   assert.equal(saved[2].boxTs, 1);
   assert.ok(Math.abs(saved[2].ts - now) < 5);
+
+  // Names once, ids in the rows
+  const compact = await (await fetch(`${s.url}/api/telemetry?event=summer`)).json();
+  assert.deepEqual(compact.names, ['01_a', '', 'press']);
+  assert.deepEqual(compact.clips, [[0, 0, 'default/One.mp3', 1, 0]]);
+  assert.deepEqual(compact.rows.map(([evt, , session, ...rest]) => [evt, session, ...rest]), [[2, 0, 0], [2, 0, 0], [11, 0, 3, 2]]);
+  assert.equal(compact.start, saved[0].ts);
 
   const plays = async (url, clip) => (await (await fetch(`${url}/api/votes?clip=${encodeURIComponent(clip)}`)).json()).plays;
   assert.equal(await plays(s.url, ONE), 2);

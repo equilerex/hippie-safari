@@ -16,11 +16,12 @@ public:
   virtual bool initialize() = 0;
 
   virtual void logButtonReleased(uint8_t button, uint32_t holdMs, bool duringLockout) = 0;
-  virtual void logPlaybackStarted(uint8_t button, const char* typeName, uint8_t clip, const char* variantName,
+  virtual void logPlaybackStarted(uint8_t button, const char* typeName, const char* variantName,
                                   const char* modeName, uint32_t lengthMs) = 0;
-  virtual void logPlaybackEnded(uint8_t button, uint8_t clip, const char* variantName, uint32_t playedMs,
-                                uint32_t lengthMs, EndReason end) = 0;
-  virtual void logEasterEggTriggered(EasterEggPattern pattern, uint8_t clip, const char* variantName, EggMoment at) = 0;
+  // Ends the last started clip, so its name is not repeated
+  virtual void logPlaybackEnded(uint32_t playedMs, EndReason end) = 0;
+  virtual void logPlaybackFailed(uint8_t button, const char* variantName) = 0;
+  virtual void logEasterEggTriggered(EasterEggPattern pattern, const char* variantName, EggMoment at) = 0;
   virtual void logEasterEggEnded(EasterEggPattern pattern, uint32_t playedMs, EndReason end) = 0;
   virtual void logModeChanged(const char* typeName, const char* modeName) = 0;
   // Mode had no matching variants; fell back to "default/" variants

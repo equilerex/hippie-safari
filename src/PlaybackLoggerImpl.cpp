@@ -140,35 +140,36 @@ void PlaybackLoggerImpl::logButtonReleased(uint8_t button, uint32_t holdMs, bool
   enqueue(line);
 }
 
-void PlaybackLoggerImpl::logPlaybackStarted(uint8_t button, const char* typeName, uint8_t clip,
-                                            const char* variantName, const char* modeName, uint32_t lengthMs) {
+void PlaybackLoggerImpl::logPlaybackStarted(uint8_t button, const char* typeName, const char* variantName,
+                                            const char* modeName, uint32_t lengthMs) {
   Line line = startLine(EventType::PLAYBACK_STARTED);
   line.number("btn", button);
   line.text("type", typeName, 48);
-  line.number("clip", clip);
   line.text("var", variantName, 96);
   line.text("mode", modeName, 32);
   line.number("len", lengthMs);
   enqueue(line);
 }
 
-void PlaybackLoggerImpl::logPlaybackEnded(uint8_t button, uint8_t clip, const char* variantName,
-                                          uint32_t playedMs, uint32_t lengthMs, EndReason end) {
+void PlaybackLoggerImpl::logPlaybackEnded(uint32_t playedMs, EndReason end) {
   Line line = startLine(EventType::PLAYBACK_ENDED);
-  line.number("btn", button);
-  line.number("clip", clip);
-  line.text("var", variantName, 96);
   line.number("played", playedMs);
-  line.number("len", lengthMs);
   line.text("end", getEndReasonName(end), 8);
   enqueue(line);
 }
 
-void PlaybackLoggerImpl::logEasterEggTriggered(EasterEggPattern pattern, uint8_t clip, const char* variantName,
-                                               EggMoment at) {
+void PlaybackLoggerImpl::logPlaybackFailed(uint8_t button, const char* variantName) {
+  Line line = startLine(EventType::PLAYBACK_ENDED);
+  line.number("btn", button);
+  line.text("var", variantName, 96);
+  line.number("played", 0);
+  line.text("end", getEndReasonName(EndReason::ERROR), 8);
+  enqueue(line);
+}
+
+void PlaybackLoggerImpl::logEasterEggTriggered(EasterEggPattern pattern, const char* variantName, EggMoment at) {
   Line line = startLine(EventType::EASTER_EGG_TRIGGERED);
   line.number("egg", (uint8_t)pattern);
-  line.number("clip", clip);
   line.text("var", variantName, 96);
   line.text("at", getEggMomentName(at), 8);
   enqueue(line);

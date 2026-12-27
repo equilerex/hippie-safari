@@ -66,7 +66,7 @@ export function assembleBundle({ webRoot, bundle }) {
   }
   fs.copyFileSync(path.join(webRoot, 'config.public.js'), path.join(bundle, 'config.js'));
   fs.mkdirSync(path.join(bundle, 'telemetry'));
-  for (const name of ['index.html', 'highcharts.js', 'heatmap.js']) {
+  for (const name of ['index.html', 'highcharts.js', 'heatmap.js', 'camp.webp']) {
     fs.copyFileSync(path.join(repoRoot, 'sd-card-sample', 'logs', name), path.join(bundle, 'telemetry', name));
   }
   fs.writeFileSync(path.join(bundle, '.nojekyll'), '');

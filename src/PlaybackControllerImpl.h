@@ -30,7 +30,6 @@ private:
   // The clip picked by the last click (pending until notifyClipStarted)
   std::string clipFile;
   std::string clipMode;
-  uint32_t clipLengthMs = 0;
   EasterEggPattern currentEgg = EasterEggPattern::NONE;  // Playing egg, if any
   uint32_t eggStartMs = 0;
 
