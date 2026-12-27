@@ -48,7 +48,7 @@ void test_every_event_is_valid_json_with_its_fields() {
   h.logger.logPlaybackStarted(1, "01_birds", "owl.wav", "night", 3200);
   h.logger.logPlaybackEnded(1500, EndReason::CLICK);
   h.logger.logPlaybackFailed(1, "owl.wav");
-  h.logger.logEasterEggTriggered(EasterEggPattern::DESCENDING_SWEEP, "down.wav", EggMoment::RELEASE);
+  h.logger.logEasterEggTriggered(EasterEggPattern::DESCENDING_SWEEP, "down.wav", EggMoment::RELEASE, false);
   h.logger.logEasterEggEnded(EasterEggPattern::DESCENDING_SWEEP, 800, EndReason::DONE);
   h.logger.logModeChanged("01_birds", "night");
   h.logger.logFallbackUsed("01_birds", "dawn");

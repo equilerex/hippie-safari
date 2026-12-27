@@ -25,7 +25,7 @@ public:
                           const char* modeName, uint32_t lengthMs) override;
   void logPlaybackEnded(uint32_t playedMs, EndReason end) override;
   void logPlaybackFailed(uint8_t button, const char* variantName) override;
-  void logEasterEggTriggered(EasterEggPattern pattern, const char* variantName, EggMoment at) override;
+  void logEasterEggTriggered(EasterEggPattern pattern, const char* variantName, EggMoment at, bool shrug) override;
   void logEasterEggEnded(EasterEggPattern pattern, uint32_t playedMs, EndReason end) override;
   void setClipSpeed(uint8_t percent) override { clipSpeed = percent; }
   void logSpeedChanged(const SettingChange& change) override;

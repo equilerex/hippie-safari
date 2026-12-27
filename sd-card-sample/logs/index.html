@@ -233,7 +233,7 @@
   <div class="band panel" id="what"><div><h2>What they press</h2><p>Ten buttons, and the order people try them in.</p></div></div>
   <section class="plate wide" id="buttons">
     <h3>Button popularity</h3>
-    <p class="note">Coloured layers are listens to the end, one per clip. The plain part is every other press. The secret button is last.</p>
+    <p class="note">Coloured layers are listens to the end, one per clip. The plain part is every other press. The last bar is the easter eggs found with a combination of buttons, one layer per kind.</p>
     <label class="switch"><input type="checkbox" id="showUnfinished" checked> Show unfinished presses</label>
     <div id="popularity"></div>
   </section>
@@ -317,7 +317,7 @@
   </section>
   <section class="plate full" id="gestures">
     <h3>How easter eggs were found</h3>
-    <p class="note">Times found, split by what completed the gesture.</p>
+    <p class="note">Times found, split by what completed the gesture. With a shrug: a fast click pair of the first and the last button.</p>
     <div id="eggs"></div>
   </section>
   <h2 class="boxOnly plain" id="box">The box itself</h2>
@@ -397,8 +397,13 @@ const clipName = path => {
   const folder = String(path || '').split('/').slice(-2, -1)[0];
   return (folder && folder !== 'default' ? folder + '/' : '') + baseName(path);
 };
-// Folder or egg name as a label: 02_plainClothes -> Plain clothes
+// The names on the box, in its order. The same as the groups of the Tracks page
+const BUTTON_LABELS = { '01_intro': 'Intro', '02_plainClothes': 'Dressed Down', '03_peacocks': 'Peacocks', '04_groups': 'Groups',
+  '05_naturalists': 'Hippies', '06_silly_absurd': 'Nude & Wet', '07_animals': 'Creatures', '08_nocturnal': 'Nocturnal',
+  '09_naughty': 'Naughty', '10_costume_party': 'Shapeshifters' };
+// Folder or egg name as a label. A folder without a name of its own: 02_someThing -> Some thing
 const shortType = name => {
+  if (Object.hasOwn(BUTTON_LABELS, name)) return BUTTON_LABELS[name];
   const words = String(name).replace(/^\d+_/, '').replace(/([a-z])([A-Z])/g, '$1 $2').replace(/[_-]+/g, ' ').toLowerCase();
   return (words.charAt(0).toUpperCase() + words.slice(1)).replace('Sos', 'SOS');
 };
@@ -590,15 +595,17 @@ function buildModel() {
   const typesNow = new Map();  // sid -> button -> type since the last boot
   const typesOf = new Map();   // event -> that map
   const buttonOrder = new Map();
+  const typesEver = new Map();  // button -> its type in the last boot that played it
   for (const e of events) {
     if (e.evt === EVT.BOOT || !typesNow.has(e.sid)) typesNow.set(e.sid, new Map());
     typesOf.set(e, typesNow.get(e.sid));
     if (e.evt === EVT.STARTED && e.btn !== undefined) {
       typesOf.get(e).set(e.btn, e.type);
       buttonOrder.set(e.type, e.btn);
+      typesEver.set(e.btn, e.type);
     }
   }
-  const buttonName = e => typesOf.get(e).get(e.btn) || 'button ' + (e.btn + 1);
+  const buttonName = e => typesOf.get(e).get(e.btn) || typesEver.get(e.btn) || 'button ' + (e.btn + 1);
   const isOldClip = e => e.btn === undefined && e.type && !String(e.type).startsWith('EGG_');
 
   const model = { isNew, buttonOrder, presses: [], starts: [], ends: [], holds: [], eggPlays: [], finished: [], timeline: [] };
@@ -627,7 +634,7 @@ function buildModel() {
       model.ends.push(item);
       if (item.end === 'done') model.finished.push({ ts: e.ts, button: item.button, clip: item.clip });
     } else if (e.evt === EVT.EGG) {
-      item = { kind: 'egg', ts: e.ts, egg: e.egg, at: e.at };
+      item = { kind: 'egg', ts: e.ts, egg: e.egg, at: e.at, shrug: e.shrug === true };
       // The web version sends no name of the clip and no end
       if (e.var) {
         const play = { egg: e.egg, clip: clipName(e.var), played: 0, end: null };
@@ -719,7 +726,7 @@ function describeSession(session, model, clipsPerButtonMode) {
     completed: of('end').filter(i => i.end === 'done').length + of('egg').filter(i => i.play?.end === 'done').length,
     distinct: Array.from(heard.values()).reduce((sum, clips) => sum + clips.size, 0),
     buttons: new Set(of('press').map(i => i.button)).size,
-    eggs: of('egg').length,
+    eggs: of('egg').filter(i => i.egg !== 1).length,
     longestHold: session.longestHold,
     score: starts.length > 1 ? inSequence / (starts.length - 1) : null,
     tags: []
@@ -779,10 +786,15 @@ function tiles(id, entries) {
 // Of a clip in model.finished: a button, the secret button or a gesture
 const playedBy = f => shortType(f.egg === undefined ? f.button : EGG_NAMES[f.egg] ?? 'egg');
 const SECRET_NAME = shortType(EGG_NAMES[1]);
+const COMBINATIONS_NAME = 'Easter eggs';
+// Every found egg but the secret button, which is a button of its own
+const secretPresses = model => model.timeline.filter(i => i.kind === 'egg' && i.egg === 1);
+const combinationEggs = model => model.timeline.filter(i => i.kind === 'egg' && i.egg !== 1);
 
 function sortedButtons(model, names) {
-  return Array.from(names).sort((a, b) =>
-    (model.buttonOrder.get(a) ?? 99) - (model.buttonOrder.get(b) ?? 99) || String(a).localeCompare(String(b)));
+  // A button that played nothing in these logs: the number of its folder
+  const place = name => model.buttonOrder.get(name) ?? (parseInt(name) - 1 || 99);
+  return Array.from(names).sort((a, b) => place(a) - place(b) || String(a).localeCompare(String(b)));
 }
 
 // The biggest entry of a map, or null
@@ -821,7 +833,7 @@ function renderNotes(model, sessions) {
       while (from > 0 && press.ts - presses[from - 1].ts < 10) from--;
       burst = Math.max(burst, i - from + 1);
     });
-    return { seconds: session.end - session.start, presses: presses.length, burst, egg: session.items.some(i => i.kind === 'egg') };
+    return { seconds: session.end - session.start, presses: presses.length, burst, egg: session.items.some(i => i.kind === 'egg' && i.egg !== 1) };
   });
 
   const favourite = topOf(finished);
@@ -892,7 +904,8 @@ function renderTimeline(model, sessions) {
       line('Presses', '--series-1', times(model.presses), { type: 'area', fillOpacity: 0.18 }),
       line('Heard to the end', '--series-2', times(model.finished)),
       line('Sessions started', '--series-4', sessions.map(s => s.start).filter(ts => ts > CLOCK_SET_TS)),
-      line('Easter eggs', '--series-3', times(model.timeline.filter(i => i.kind === 'egg')))
+      line('Secret button', '--series-5', times(secretPresses(model))),
+      line('Easter eggs', '--series-3', times(combinationEggs(model)))
     ]
   });
 }
@@ -916,7 +929,8 @@ function renderDaytime(model) {
     series: [
       { name: 'Presses', color: cssVar('--series-1'), fillOpacity: 0.25, data: perHour(model.presses) },
       { name: 'Heard to the end', type: 'spline', color: cssVar('--series-2'), data: perHour(model.finished) },
-      { name: 'Easter eggs', type: 'spline', color: cssVar('--series-3'), data: perHour(model.timeline.filter(i => i.kind === 'egg')) }
+      { name: 'Secret button', type: 'spline', color: cssVar('--series-5'), data: perHour(secretPresses(model)) },
+      { name: 'Easter eggs', type: 'spline', color: cssVar('--series-3'), data: perHour(combinationEggs(model)) }
     ]
   });
 }
@@ -1184,12 +1198,19 @@ function renderSpecimens(finds) {
 function renderPopularity(model) {
   const presses = new Map();
   model.presses.forEach(p => addTo(presses, p.button));
-  const buttons = sortedButtons(model, presses.keys());
+  // All ten, also one that nobody pressed
+  const known = Object.keys(BUTTON_LABELS);
+  const names = new Set([...presses.keys(), ...model.buttonOrder.keys()]);
+  if (known.some(type => names.has(type))) known.forEach(type => names.add(type));
+  const buttons = sortedButtons(model, names);
+  // The web version sends no clip of the secret button, so it has no bar there
   const secret = model.eggPlays.filter(play => play.egg === 1);
   if (secret.length) {
     buttons.push(SECRET_NAME);
     presses.set(SECRET_NAME, secret.length);
   }
+  const combinations = combinationEggs(model);
+  if (combinations.length) buttons.push(COMBINATIONS_NAME);
   if (!buttons.length) return empty('popularity', 'No presses in these logs.');
 
   const clips = new Map();  // button -> clip -> { starts, done }
@@ -1207,9 +1228,9 @@ function renderPopularity(model) {
     if (play.end === 'done') stats.done++;
   });
 
-  const notFinished = buttons.map((button, x) => {
+  const notFinished = buttons.filter(button => button !== COMBINATIONS_NAME).map((button, x) => {
     const done = Array.from((clips.get(button) || new Map()).values()).reduce((sum, c) => sum + c.done, 0);
-    return { x, y: Math.max(0, presses.get(button) - done), custom: `${presses.get(button)} presses, ${done} finished` };
+    return { x, y: Math.max(0, (presses.get(button) || 0) - done), custom: `${presses.get(button) || 0} presses, ${done} finished` };
   });
   const series = [];
   let segment = 0;
@@ -1222,8 +1243,16 @@ function renderPopularity(model) {
     });
   });
 
-  // Last series = top of the stack (reversedStacks: false)
   const showUnfinished = $('showUnfinished').checked;
+  // One layer per gesture
+  Object.keys(EGG_NAMES).map(Number).forEach(id => {
+    const found = combinations.filter(i => i.egg === id);
+    const done = found.filter(i => i.play?.end === 'done').length;
+    const y = showUnfinished ? found.length : done;
+    if (y) series.push({ name: escapeHtml(shortType(EGG_NAMES[id])), color: ink(segment++), data: [{ x: buttons.length - 1, y, custom: `found ${count(found.length, 'time')}, ${done} heard to the end` }] });
+  });
+
+  // Last series = top of the stack (reversedStacks: false)
   if (!showUnfinished && !series.length) return empty('popularity', 'No clip was heard to the end.');
   if (showUnfinished) series.push({ name: 'Not finished', color: cssVar('--none'), data: notFinished });
 
@@ -1459,17 +1488,22 @@ function renderEggs(model) {
   const ids = Object.keys(EGG_NAMES).map(Number);
   const found = new Map();
   eggs.forEach(i => addTo(found, `${i.egg} ${i.at}`));
+  const rows = ids.map(id => [id, shortType(EGG_NAMES[id])]);
+  // Also counted as a fast click pair. Older firmware and the web version do not log it
+  const shrugs = eggs.filter(i => i.shrug);
+  shrugs.forEach(i => addTo(found, `shrug ${i.at}`));
+  if (shrugs.length) rows.splice(ids.indexOf(6) + 1, 0, ['shrug', 'With a shrug']);
 
   chart('eggs', {
     chart: { type: 'bar', height: 460 },
-    xAxis: { categories: ids.map(id => shortType(EGG_NAMES[id])) },
+    xAxis: { categories: rows.map(([, name]) => name) },
     yAxis: { title: { text: 'Times found' }, allowDecimals: false, reversedStacks: false },
     plotOptions: { series: { stacking: 'normal', borderWidth: 1, borderColor: cssVar('--surface'), maxPointWidth: 22 } },
-    series: moments.map((at, i) => ({ name: at, color: cssVar(colors[i]), data: ids.map(id => found.get(`${id} ${at}`) || 0) }))
+    series: moments.map((at, i) => ({ name: at, color: cssVar(colors[i]), data: rows.map(([id]) => found.get(`${id} ${at}`) || 0) }))
   });
-  table('eggTable', ['Egg', 'Found', ...moments], ids.map(id => {
+  table('eggTable', ['Egg', 'Found', ...moments], rows.map(([id, name]) => {
     const counts = moments.map(at => found.get(`${id} ${at}`) || 0);
-    return [shortType(EGG_NAMES[id]), counts.reduce((a, b) => a + b, 0), ...counts];
+    return [name, counts.reduce((a, b) => a + b, 0), ...counts];
   }));
 }
 
@@ -1569,7 +1603,8 @@ function render() {
     ['Presses', model.presses.length],
     ['Sessions', sessionRows.length],
     ['Clips heard to the end', model.finished.length],
-    ['Eggs found', model.timeline.filter(i => i.kind === 'egg').length],
+    ['Secret button', secretPresses(model).length],
+    ['Easter eggs found', combinationEggs(model).length],
     ['Different eggs found', `${finds.filter(([, times]) => times.length).length} of ${finds.length}`],
     ['Hard eggs found', `${hard.filter(([, times]) => times.length).length} of ${hard.length}`]
   ]);

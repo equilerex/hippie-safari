@@ -169,11 +169,12 @@ void PlaybackLoggerImpl::logPlaybackFailed(uint8_t button, const char* variantNa
   enqueue(line);
 }
 
-void PlaybackLoggerImpl::logEasterEggTriggered(EasterEggPattern pattern, const char* variantName, EggMoment at) {
+void PlaybackLoggerImpl::logEasterEggTriggered(EasterEggPattern pattern, const char* variantName, EggMoment at, bool shrug) {
   Line line = startLine(EventType::EASTER_EGG_TRIGGERED);
   line.number("egg", (uint8_t)pattern);
   line.text("var", variantName, 96);
   line.text("at", getEggMomentName(at), 8);
+  if (shrug) line.flag("shrug");
   enqueue(line);
 }
 
@@ -419,7 +420,7 @@ void PlaybackLoggerImpl::writeKeymap() {
       "  },\n"
       "  \"schema\": \"ts=unix_epoch_s, up=ms_since_boot, evt=eventType, btn=button, type=folder, clip=index, "
       "var=folder/file (eggs: file), len=clip_ms at its speed, speed=percent (missing: 100), played=ms, end=done|click|egg|error, egg=patternId, "
-      "at=press|release|settle|hold, hold=ms, lock=press_during_egg_lockout, set=held_to_change_settings, volume=percent, "
+      "at=press|release|settle|hold, shrug=first_and_last_button, hold=ms, lock=press_during_egg_lockout, set=held_to_change_settings, volume=percent, "
       "from=percent_before, steps=presses_or_slider_moves, by=button|page\"\n"
       "}\n";
 

@@ -103,6 +103,7 @@ void test_first_and_last_button_together_shrug() {
     s.expectEgg(EasterEggPattern::FAST_CLICK_PAIR);
     const char* expected = pair[0] + pair[1] == 2 ? "shrug Two at once: " : "egg Two at once: ";
     TEST_ASSERT_EQUAL_MESSAGE(0, s.display.screen.rfind(expected, 0), s.display.screen.c_str());
+    TEST_ASSERT_EQUAL(pair[0] + pair[1] == 2 ? 1 : 0, s.logged({"\"evt\":11", "\"shrug\":true"}));
   }
 }
 

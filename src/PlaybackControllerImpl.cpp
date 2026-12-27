@@ -235,7 +235,7 @@ const char* PlaybackControllerImpl::pickEasterEgg(EasterEggPattern pattern, time
   return contentMgr->getEasterEggVariantPath(pattern, toUnfilteredIndex(*egg, eggClip));
 }
 
-void PlaybackControllerImpl::notifyEasterEggStarted(EasterEggPattern pattern, EggMoment at) {
+void PlaybackControllerImpl::notifyEasterEggStarted(EasterEggPattern pattern, EggMoment at, bool shrug) {
   if (pattern == EasterEggPattern::NONE || !eggState) return;
   endCurrent(EndReason::EGG);
   if (pickedEgg != pattern) return;
@@ -244,7 +244,7 @@ void PlaybackControllerImpl::notifyEasterEggStarted(EasterEggPattern pattern, Eg
   uint8_t& next = eggState->patternLoopIndex[(uint8_t)pattern];
   currentEgg = pattern;
   eggStartMs = millis();
-  logger->logEasterEggTriggered(pattern, eggClip.c_str(), at);
+  logger->logEasterEggTriggered(pattern, eggClip.c_str(), at, shrug);
   next = (next % eggClipCount + 1) % eggClipCount;
   if (positions) {
     uint8_t id = (uint8_t)pattern;

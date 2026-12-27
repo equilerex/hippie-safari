@@ -36,7 +36,7 @@ struct Harness {
     const char* path = playback.pickEasterEgg(pattern, at);
     if (!path) return "";
     std::string picked = path;
-    playback.notifyEasterEggStarted(pattern, EggMoment::RELEASE);
+    playback.notifyEasterEggStarted(pattern, EggMoment::RELEASE, false);
     return picked;
   }
 

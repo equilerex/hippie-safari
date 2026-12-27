@@ -14,7 +14,7 @@ Every line has `ts` (epoch s), `up` (ms since boot), `evt`. Lines written while 
 | 5, 6 | `SD_ERROR`, `SD_RECOVERED` | `msg` on the error |
 | 7 | `CONFIG_ERROR` | `type`, `msg` |
 | 8, 9 | `STANDBY_ENTERED`, `STANDBY_EXITED` | |
-| 11 | `EASTER_EGG_TRIGGERED` | `egg`, `var`, `at` (`press`, `release`, `settle`, `hold`) |
+| 11 | `EASTER_EGG_TRIGGERED` | `egg`, `var`, `at` (`press`, `release`, `settle`, `hold`), `shrug` when it was the first and the last button together (since 2026-12-27) |
 | 12 | `EASTER_EGG_ENDED` | `egg`, `played`, `end` |
 | 13 | `BUTTON_RELEASED` | `btn` (255 = secret button), `hold`, `lock` when pressed during an egg lockout, `set` when this hold of the secret button opened volume and speed. Presses made while they are open get no line |
 | 14 | `FALLBACK_USED` | `type`, `mode` |

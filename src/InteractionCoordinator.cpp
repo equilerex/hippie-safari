@@ -193,7 +193,7 @@ bool InteractionCoordinator::playEgg(EasterEggPattern pattern, EggMoment at, uin
   bool shrug = pattern == EasterEggPattern::FAST_CLICK_PAIR && firstAndLast;
   std::string file = baseName(path);
   show([pattern, file, shrug](DisplayManager& display) { display.showEasterEgg(getEasterEggTitle(pattern), file.c_str(), shrug); });
-  modules.playback->notifyEasterEggStarted(pattern, at);
+  modules.playback->notifyEasterEggStarted(pattern, at, shrug);
   return true;
 }
 

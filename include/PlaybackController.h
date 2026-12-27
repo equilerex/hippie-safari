@@ -35,7 +35,7 @@ public:
   virtual const char* pickEasterEgg(EasterEggPattern pattern, time_t eventTime) = 0;
 
   // The picked egg clip is now playing: logs it and advances that egg's clip index
-  virtual void notifyEasterEggStarted(EasterEggPattern pattern, EggMoment at) = 0;
+  virtual void notifyEasterEggStarted(EasterEggPattern pattern, EggMoment at, bool shrug) = 0;
 
   virtual const PlaybackState& getCurrentState() const = 0;
   virtual uint8_t getVariantIndex(uint8_t typeIndex) const = 0;

@@ -14,15 +14,19 @@ On the box since 2026-12-27, still to be tried by hand.
 - The screen says when somebody works on the box: slogans and a timer while the files page is open or a file is copied, and the start time during an update. It ends by itself, and the buttons go on working.
 - The dashboard on the box links to the welcome page, and that one to the online version and GitHub.
 - Dashboard: the clips heard to the end, as totals or over time.
+- Dashboard: easter eggs made with a combination of buttons have a bar of their own, one layer per kind. They are counted apart from the secret button.
+- Shrugs (the first and the last button together) are logged and counted on the dashboard.
 - Dashboard: volume over time, a list of all changes, and the longest time a button was held in each session.
 
 ### Changed
 
+- Dashboard: the buttons have the names on the box, in its order, also those nobody pressed.
 - The waiting screen shows every text once in a random order before any comes again.
 
 ### Fixed
 
 - Dashboard: the secret button was missing in the chart of the buttons, and clips of the secret button and the eggs in all numbers of clips heard to the end.
+- Dashboard: a button that was pressed but played nothing since a restart was called "Button 9" instead of by its name.
 - `npm run box -- <folder>` did not start.
 
 ## 2026-12-27: Files page, livelier screen, safer updates

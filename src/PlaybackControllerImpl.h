@@ -58,7 +58,7 @@ public:
   void notifyClipFinished() override;
   void endCurrent(EndReason reason) override;
   const char* pickEasterEgg(EasterEggPattern pattern, time_t eventTime) override;
-  void notifyEasterEggStarted(EasterEggPattern pattern, EggMoment at) override;
+  void notifyEasterEggStarted(EasterEggPattern pattern, EggMoment at, bool shrug) override;
   const PlaybackState& getCurrentState() const override;
   uint8_t getVariantIndex(uint8_t typeIndex) const override;
   void resetVariantIndex(uint8_t typeIndex) override;

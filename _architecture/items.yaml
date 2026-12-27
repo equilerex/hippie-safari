@@ -421,3 +421,17 @@ items:
     ts_started: 2026-12-27T13:45:43Z
     ts_done: 2026-12-27T13:45:43Z
     ts_touched: 2026-12-27T13:45:43Z
+  qvv3:
+    title: 'Dashboard: names on the box, easter eggs apart from the secret button, shrugs logged'
+    status: done
+    priority: 27000
+    body: |-
+      - `BUTTON_LABELS` in `sd-card-sample/logs/index.html` holds the names and the order. They match the groups in `web/tracks/texts.json` (owner said naked and costume, the published names are Nude & Wet and Shapeshifters). A new button folder needs a line there.
+      - "Button 9" was Naughty: names were learned per boot from a started clip, and that boot had only a hold. Now the name from any boot is the fallback.
+      - Easter eggs = combinations only. The secret button is counted on its own in the tile, the button chart, the activity charts, sessions and field notes. The egg collection still shows all twelve.
+      - `shrug` on event 11 when the first and the last button were pressed together. Older logs have none.
+      - The web version gets none of the shrugs: `telemetry-pack` drops the field, see i38g Dashboard: secret button in the button chart, chart of the clips heard to the end.
+    ts_created: 2026-12-27T13:55:31Z
+    ts_started: 2026-12-27T13:55:31Z
+    ts_done: 2026-12-27T13:55:31Z
+    ts_touched: 2026-12-27T13:55:31Z
