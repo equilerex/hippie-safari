@@ -350,7 +350,9 @@ items:
       2026-12-27: second review done. Added: delete goes to /trash with restore, the box validates JSON before saving, a folder cannot move into itself (FatFs would lose it), one editor at a time, backup and rollback before the first flash (deliverable 0).
 
       2026-12-27, owner: rare cases are not worth the effort. Measuring program and the long hardware test list removed. Next: deliverable 1 on the owner's go.
+
+      2026-12-27: built on branch edit-sd-card-over-wifi, all host and web tests pass, firmware compiles (44 % flash). Not flashed. Next: flash, deliverable 7 on the box, upload the new logs/index.html through the page (it has the link to /files), then merge.
     ts_created: 2026-12-27T07:18:18Z
     ts_started: 2026-12-27T10:59:13Z
     ts_done: null
-    ts_touched: 2026-12-27T10:59:13Z
+    ts_touched: 2026-12-27T11:10:36Z
