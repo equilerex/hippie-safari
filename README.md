@@ -100,18 +100,20 @@ npm run web:publish -- --dry-run  # check the GitHub Pages bundle
 npm run web:publish             # push it to the gh-pages branch
 ```
 
-Keys `1` to `0` are the buttons from left to right `E` is the secret one and `S` stops the clip or plays it again. Link to an event with `?event=borderland-2026`. Special events, above the little screen, changes the box's time. The time on it is highlighted when that is not the real time. The page is published at `safari.jookoi.com` (GitHub Pages). Code pushed to `main` is published by GitHub itself with the clips already online. New clips need `web:sync` and `web:publish` from the computer that has them. Publishing makes every clip publicly downloadable. Details: [web/CONTEXT.md](web/CONTEXT.md).
+Keys `1` to `0` are the buttons from left to right, `E` is the secret one and `S` stops the clip or plays it again. Link to an event with `?event=borderland-2026`. Special events, above the little screen, changes the box's time. The time on it is highlighted when that is not the real time. The page is published at `safari.jookoi.com` (GitHub Pages). Code pushed to `main` is published by GitHub itself with the clips already online. New clips need `web:sync` and `web:publish` from the computer that has them. Publishing makes every clip publicly downloadable. Votes and telemetry are saved by a separate server, the repo `jookoi-pages-data`. After a change to [what they send each other](docs/web-api.md), deploy that server and publish the page together. Details: [web/CONTEXT.md](web/CONTEXT.md).
 
 ## Dashboard
 
 Join the box's `hippySafari` Wi-Fi network and open `http://192.168.4.1`. The network has no password, so visitors can open it too. The page only shows what was played, nothing can be changed there.
 
 <div align="center">
-<img src="docs/dashboard.png" alt="Dashboard with press counts, listens per clip and most skipped clips" width="80%"><br>
+<img src="docs/dashboard.webp" alt="Telemetry dashboard with visits, listening time and easter eggs found" width="80%"><br>
 <sub>Generated sample data. No personal data is recorded, only button events.</sub>
 </div>
 
-It shows which clips people finish, which they skip, what they press next, which eggs were found and when the box was down.
+It shows which clips people finish, which they skip and when, what they press next, which eggs were found over time, and when the box was down. Log files from the card can also be opened in it on a computer. The web version has the same dashboard under **Telemetry**.
+
+Opening it can make a playing clip stutter for a few seconds, because the box sends the page and plays sound at the same time.
 
 ## How it works
 
@@ -134,11 +136,13 @@ The interaction logic never touches hardware directly, so whole visits can be si
 
 | File | Covers |
 |---|---|
-| [sd-card-sample/README.md](sd-card-sample/README.md) | Preparing audio, schedules, tuning |
+| [sd-card-sample/README.md](sd-card-sample/README.md) | Preparing audio, schedules, tuning, the folders and hours of the current card |
 | [Easter egg guide](sd-card-sample/audio/easter-egg/README.md) | How to trigger each egg. Spoilers |
 | [docs/behavior.md](docs/behavior.md) | Exact rules for clicks, clip order, modes and failures |
 | [docs/easter-eggs.md](docs/easter-eggs.md) | How gestures are matched |
 | [docs/telemetry.md](docs/telemetry.md) | Log format and what the dashboard derives |
+| [docs/web-guide.md](docs/web-guide.md) | Updating and publishing the web version |
+| [docs/web-api.md](docs/web-api.md) | What the web version needs from its server |
 | [docs/hardware.md](docs/hardware.md) | Pins, buses, button wiring |
 | [docs/installation-notes.md](docs/installation-notes.md) | Physical build and event checklist |
 | [_architecture/ARCHITECTURE.md](_architecture/ARCHITECTURE.md) | Modules, data flow, constraints |

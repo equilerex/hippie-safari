@@ -74,10 +74,18 @@ items:
       6. Press A, B, A: plays A1, B1, A2. Let it end, press A: plays A3. An egg after 5 minutes of silence continues where it left off.
       7. Read `[BOOT] RTC time` in the serial log and compare it with a watch. The clock has no daylight saving, and nothing corrects a wrong but plausible time. If it is off, shift the window times in `config.json`.
       8. Time windows while running: a folder with `"days": ["test"]` switches every minute. Repeat with `"prepend": true`: its clips play first, then the defaults, and every button starts over at each switch.
+
+      2026-12-27: `_jookoi-new-sd` is the staging folder for the card. It now has the current dashboard and `safari-conf.json`, old logs removed (copies in `_jookoi-original-sd/logs`). Open: copy staging to the card without `audio/_replaced`, `audio/_leftovers` and `audio/_sorted-list.csv`, clear the card's old `logs/`, flash the firmware.
+
+      2026-12-27 later: staging is on the card (616 clips, dashboard, settings, compared file by file) and the firmware is flashed (build Dec 27 05:04). The old card content is in `_jookoi-original-sd`. Old takes, `_leftovers` and `_sorted-list.csv` moved to `_jookoi-set-aside`. Open: boot with the card in, then the checks above.
+
+      2026-12-27: costume_placeholder.wav removed by the owner, intro_nye_the_creative_process replaced. Card and staging match: 615 clips, all validated as 22050 Hz mono 16-bit.
+
+      2026-12-27 sweep: 116 firmware and 33 web tests pass. The board has not started with the 615 clip card yet: read the serial log for `Types discovered: 10` and `[BOOT] RTC time`. Also open the dashboard while a clip plays.
     ts_created: 2026-12-14T19:50:25Z
     ts_started: 2026-12-14T19:50:25Z
     ts_done: null
-    ts_touched: 2026-12-23T14:15:28Z
+    ts_touched: 2026-12-27T04:50:20Z
   aer4:
     title: Time-window mode never changes while running
     status: done
@@ -126,7 +134,7 @@ items:
     title: Volume control with a potentiometer
     status: backlog
     priority: 9000
-    body: '`AudioPlayerImpl::setVolume()` exists and is fixed at 0.8. Nothing calls it at runtime. No GPIO is free, so the potentiometer needs an I2C ADC on the external bus (SDA 18, SCL 23).'
+    body: '`AudioPlayerImpl::setVolume()` exists and is fixed at 0.9. Nothing calls it at runtime. No GPIO is free, so the potentiometer needs an I2C ADC on the external bus (SDA 18, SCL 23).'
     ts_created: 2026-12-23T14:13:24Z
     ts_started: null
     ts_done: null
@@ -185,10 +193,12 @@ items:
       2026-12-26 night: npm run safari (Clack guide, help = docs/web-guide.md) combines sync and publish. Button renamed Special events, egg clips titled 'Easter egg - type - name'. Owner approved commit, merge to main and publish; clips are still being generated, so more updates follow.
 
       2026-12-26 night: live at https://safari.jookoi.com, main pushed (18013a1). Special events grouped by start moment, panel does not list changes (owner's call), paper titles on the box stay. First GitHub run failed: lib_deps ArduinoJson without owner is silently skipped by pio pkg install on a fresh machine, fixed with bblanchon/. Open: phone test, Plausible view visible, data server.
+
+      2026-12-27, user: buttons follow the paper labels, 6 is ??? (Nude & Wet), 7 is Creatures. Supersedes the note of 2026-12-26 on papers 6 and 7. Solved on the card by swapping the folder numbers, no code.
     ts_created: 2026-12-26T18:55:36Z
     ts_started: 2026-12-26T18:55:36Z
     ts_done: null
-    ts_touched: 2026-12-26T20:03:04Z
+    ts_touched: 2026-12-27T03:50:10Z
   p36q:
     title: Build the shared data service for GitHub Pages projects
     status: now
@@ -212,7 +222,7 @@ items:
     ts_touched: 2026-12-26T23:49:35Z
   t1b9:
     title: Write and record clips for the DESCENDING_SWEEP egg
-    status: backlog
+    status: done
     priority: 14000
     body: |-
       Only egg without clips. Firmware, tests, logs and web page know it. Until it has a clip, the gesture just plays the last button's click.
@@ -220,5 +230,42 @@ items:
       Next: owner has scripts written, generates them, then `npm run safari`.
     ts_created: 2026-12-26T20:21:45Z
     ts_started: null
+    ts_done: 2026-12-27T04:50:20Z
+    ts_touched: 2026-12-27T04:50:20Z
+  go02:
+    title: Restyle the telemetry dashboard and bring back time charts
+    status: done
+    priority: 15000
+    body: |-
+      Phone first, since most use on site is on phones. One night photo of the installation (`sd-card-sample/logs/camp.webp`), section headings crop it. Jost font, linen weave from CSS on panels and page, own colour per segment. Owner rejected: colourful cutout animals, signposts, script and serif fonts, separate photo per section, noise or grain on the panels. Owner requires Highcharts and all existing functions to stay.
+      Added: activity over time, time of day, day by hour, drop-off (share or seconds), when people move on, session lengths, clip folders, field notes, unfinished toggle, egg collection by level with counts, egg finds over time with a period picker (logs may span years: a week without presses splits events, past month counts back from the newest log). Settings moved to the footer.
+      On staging and the card since 2026-12-27. Not done: publish the site, commit, look at it on the box itself (webp is served as text/plain, see WebServerManagerImpl mimeTypeFor).
+    ts_created: 2026-12-27T04:12:08Z
+    ts_started: 2026-12-27T04:12:08Z
+    ts_done: 2026-12-27T04:12:08Z
+    ts_touched: 2026-12-27T04:50:20Z
+  ef55:
+    title: Keep audio and buttons running while someone loads the dashboard
+    status: backlog
+    priority: 16000
+    body: |-
+      `WebServerManagerImpl::serveLogsFile` streams a whole file with `server.streamFile` inside the main loop, and `AudioPlayerImpl::process` runs in that same loop. A first visit is about 470 KB plus the logs, from a card opened at 1 MHz: audio stops and presses wait for several seconds. The Wi-Fi is open to visitors since fa8f880. No cache headers, so every reload repeats it. Found by reading the code, not measured on the box.
+      Next: measure with a clip playing. Cheap fix: `Cache-Control` for the js and webp files. Real fix: send in chunks and run the coordinator tick between them.
+    ts_created: 2026-12-27T04:50:20Z
+    ts_started: null
     ts_done: null
-    ts_touched: 2026-12-26T20:21:45Z
+    ts_touched: 2026-12-27T04:50:20Z
+  h1zn:
+    title: 'Shrink the telemetry: names once in a map, shorter log lines'
+    status: now
+    priority: 17000
+    body: |-
+      `GET telemetry` answers with ids and one name map (`scripts/web/telemetry-pack.mjs`, copy in jookoi-pages-data `pb_hooks/lib/telemetry-pack.js`), gzipped: 251 KB of log -> 36 KB -> 8 KB sent. Firmware: an end line no longer repeats button, clip, name and length, start and egg lines lost the clip number (about 20 % less on the card). `sid` is 8 characters instead of 32. No old web format kept, nothing used it. The dashboard still reads old box logs.
+      The box keeps names in its start lines on purpose: button and clip numbers change meaning when the card changes.
+      Next: flash the box, then deploy jookoi-pages-data and publish the site together, the old page cannot read the new answer.
+
+      2026-12-27: flashed to the box (hash verified, not started with the card yet). READMEs updated, the card README lists the folders and hours of the current card. Left: commit, deploy, publish.
+    ts_created: 2026-12-27T04:58:26Z
+    ts_started: 2026-12-27T04:58:26Z
+    ts_done: null
+    ts_touched: 2026-12-27T05:05:40Z

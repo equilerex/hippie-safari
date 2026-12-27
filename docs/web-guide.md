@@ -38,6 +38,8 @@ The last event in the list is the one visitors see first. Link to one with `?eve
 
 GitHub Pages cannot save anything. A small server at `data.jookoi.com` does that, from its own repo `jookoi-pages-data`. Its address is in `web/config.public.js`. When that is empty, the page has no vote buttons. When the server is down, the page says so and the clips still play.
 
+A change to what page and server send each other goes out on both sides, one right after the other: `npm run deploy` in `jookoi-pages-data`, then publish the page here.
+
 Page views are in Plausible, under `equilerex.github.io`, page `/hippie-safari/`.
 
 ## Something is broken

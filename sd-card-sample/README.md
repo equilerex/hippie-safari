@@ -5,7 +5,7 @@ How to prepare the card: audio format, folders, time-based clips and tuning. No 
 ## Quick start
 
 1. Format the card as FAT32.
-2. Copy `safari-conf.json` and the `logs/` folder from here to the card root.
+2. Copy `safari-conf.json` and the whole `logs/` folder from here to the card root. The dashboard needs every file in it.
 3. Add your clips in the layout below.
 4. Put the card in and power on. Content is read at boot, so restart after every change.
 
@@ -114,6 +114,37 @@ Add a folder next to `default/` with clips and a `config.json`. While it is acti
 > [!TIP]
 > To hear a folder without waiting for its date, use `"days": ["test"]` with `00:00` to `23:59` and `"priority": 999`. It is active in odd minutes only, so you can compare both states within two minutes.
 
+## The Melting Point 2026 card
+
+What the current card plays, with 615 clips. The clips are not in the repository.
+
+| Button | Folder | Also has |
+|---|---|---|
+| 1 | `01_intro` | `new-year`, `borderland-fridays` |
+| 2 | `02_plainClothes` | `evening`, `steve` |
+| 3 | `03_peacocks` | `evening`, `god` |
+| 4 | `04_groups` | `evening`, `new-years-eve`, `new-year` |
+| 5 | `05_naturalists` | `evening`, `new-year` |
+| 6 | `06_silly_absurd` | `evening`, `new-year` |
+| 7 | `07_animals` | `evening`, `glados` |
+| 8 | `08_nocturnal` | `evening`, `new-years-eve`, `new-year` |
+| 9 | `09_naughty` | `evening`, `new-years-eve`, `new-year` |
+| 10 | `10_costume_party` | `evening`, `new-years-eve`, `new-year` |
+| Hidden | `easter-egg/SECRET_BUTTON` | `new-years-eve`, `new-year-first`, `new-year` |
+
+| Folder | Open | Plays |
+|---|---|---|
+| `default` | Always | The normal clips |
+| `evening` | Every night, 23:00 to 05:59 | Other voices, before the normal clips |
+| `new-years-eve` | 31 December, all day | Before the normal clips |
+| `new-year` | 1 to 3 January | Before the normal clips. On button 1 instead of them |
+| `steve`, `god`, `glados` | 1 to 3 January | That voice alone on its button |
+| `SECRET_BUTTON/new-year-first` | 1 to 3 January | Before the normal secret clips |
+| `SECRET_BUTTON/new-year` | 1 to 3 January | After the normal secret clips. Holds the normal clips of buttons 2, 3 and 7 while a voice has them |
+| `borderland-fridays` | Fridays 07:00 to Saturday 06:00, July and August 2027 | Instead of the normal intros |
+
+All of this follows the clock of the box, so check it before the event. For another year, change the dates in each `config.json`.
+
 ## Easter eggs
 
 Make a folder in `easter-egg/` with the exact pattern name and put clips in it. The [easter egg guide](audio/easter-egg/README.md) lists all twelve and how to trigger them.
@@ -144,4 +175,9 @@ Timed folders work here too: `easter-egg/SECRET_BUTTON/new-year/` with clips and
 
 ## Logs and dashboard
 
-The box writes `logs/YYYY-MM-DD.json`. Join its Wi-Fi network and open the address it prints at boot, or open `logs/index.html` on a computer and pick the log files.
+The box writes one file per day, `logs/YYYY-MM-DD.json`. Two ways to see them:
+
+- **On the spot:** join the `hippySafari` Wi-Fi, no password, and open `http://192.168.4.1`. A playing clip can stutter while the page loads.
+- **On a computer:** open `logs/index.html` from the card and pick the log files.
+
+Before an event, delete the dated `.json` files and `unsynced.json`, or the dashboard counts your tests too. Keep `index.html`, `highcharts.js`, `heatmap.js`, `camp.webp` and `keymap.json`.

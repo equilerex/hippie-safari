@@ -15,15 +15,15 @@ Pause a moment before trying one. After about a third of a second of quiet the b
 | `SECRET_BUTTON/` | Find the hidden button and press it. | Easy |
 | `FAST_CLICK_PAIR/` | Click two buttons at the same moment, then stop. | Easy |
 | `MULTI_CLICK/` | Click quickly between two or more buttons, at least 4 clicks, then stop. | Easy |
-| `LONG_HOLD_SUSTAINED/` | Hold one button for 3 seconds. | Easy |
-| `ASCENDING_SWEEP/` | Click every button once, first to last, without pausing. | Medium |
-| `DESCENDING_SWEEP/` | Click every button once, last to first. | Medium |
+| `CHAOS_BURST/` | Mash different buttons, 12 presses without stopping. | Easy |
 | `HAMMER_SINGLE/` | Tap the same button 10 times, short and quick. | Medium |
+| `LONG_HOLD_SUSTAINED/` | Hold one button for 3 seconds. | Medium |
 | `MULTI_HOLD/` | Hold two or more buttons (not all) for 3 seconds. | Medium |
-| `CHAOS_BURST/` | Mash different buttons, 12 presses without stopping. | Medium |
+| `ASCENDING_SWEEP/` | Click every button once, first to last, without pausing. | Hard |
+| `DESCENDING_SWEEP/` | Click every button once, last to first. | Hard |
 | `TEAM_EFFORT/` | Click every button at the same moment. | Hard |
 | `ALL_BUTTONS_HELD/` | Hold every button for 5 seconds. | Hard |
-| `SOS_MORSE/` | One button: three short taps, three half-second holds, three short taps, in one steady rhythm. | Hard |
+| `SOS_MORSE/` | One button: three short taps, three half-second holds, three short taps, in one steady rhythm. | Very hard |
 
 When an egg starts, the buttons are ignored for 3 seconds. The secret button is the exception.
 
@@ -67,10 +67,11 @@ If an easter egg folder contains multiple `.wav` files:
 - Second trigger plays `variant-02.wav` (or next file)
 - Loops back to `variant-01.wav` when all are played
 - No reset on silence. Power loss starts every pattern at the first file again
+- A folder inside a pattern, such as `SECRET_BUTTON/new-year/`, plays only at the hours in its `config.json`. See the [SD card guide](../../README.md#clips-for-certain-times)
 
 ## Content Notes
 
-- Keep narrations short (5-15 seconds)
+- Any length works. The buttons are ignored for the first 3 seconds only, after that a press ends the clip
 - Content should reflect the behavior being observed
 - Can be humorous, mysterious, or thematically relevant
 - Consider the "nature observation" framing: visitors unknowingly become part of the wildlife being documented
