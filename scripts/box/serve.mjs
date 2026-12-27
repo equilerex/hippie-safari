@@ -89,6 +89,7 @@ export function startBox({ root, port = 0, lose = () => '' }) {
       if (expected !== undefined && sizeOf(file) !== Number(expected)) throw fail(409, 'The file changed since you opened it');
       if (exists(file) && replace !== '1') throw fail(409, 'There is a file with this name');
       change(file);
+      if (file.startsWith('/logs/')) fs.rmSync(local(`${file}.gz`), { force: true });
       const replaced = exists(file);
       if (replaced) trash(file);
       note(replaced ? 'replace' : 'add', '', file);

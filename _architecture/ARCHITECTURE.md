@@ -51,7 +51,7 @@ Interfaces are in `include/`, implementations in `src/`.
 | `LogFlushPolicy` | When the queue may be written |
 | `SdLogSink` | SD writes for the logger, behind `ILogSink` |
 | `RtcManagerImpl` | DS3231 |
-| `DisplayManagerImpl` | OLED screens |
+| `DisplayManagerImpl` | OLED screens, drawn by a task on core 0 |
 | `WebServerManagerImpl` | Wi-Fi access point, welcome page that opens when a phone joins, dashboard files, `/logs/list`, `/health`, `/volume`, `/speed`, `/clock` |
 | `FileRoutes` | The files page: list, upload, move, trash, restart ([routes](../docs/box-files-api.md)). `CardPath` has the rules for paths |
 | `SpeechStretcher` | Faster speech at the same pitch, plain C++ |
@@ -106,9 +106,10 @@ On each click `PlaybackControllerImpl` asks `ConfigLoaderImpl` for the button's 
 
 ## Constraints
 
-- **One thread.** Everything runs in `loop()`. Anything that blocks delays audio. Files are sent 1 KB at a time with `serveVisitors()` in between, also while a slow phone takes nothing (`sendToPhone()`). A loop frozen for 60 s restarts the box (`main.cpp`), the log then says `BOOT` with `wdt`.
+- **One thread, and one for the OLED.** Everything else runs in `loop()` on core 1. Core 0 has Wi-Fi and the OLED task. Anything that blocks delays audio. Files are sent 1 KB at a time with `serveVisitors()` in between, also while a slow phone takes nothing (`sendToPhone()`). A loop frozen for 60 s restarts the box (`main.cpp`), the log then says `BOOT` with `wdt`.
 - **Talking speed ends at 2x.** The card gives 116 KB/s at 1 MHz. 2x needs 88, 2.5x would need 110. A clip at 1x plays through the library decoder, a faster one through `processFast()`. While a dashboard file loads, a fast clip goes first (`needsTime()`).
-- **The OLED is drawn once per clip.** It is on bit-banged I2C, which blocks the CPU. Animations or progress bars make audio stutter.
+- **Only the OLED task draws.** Its bus is bit-banged and blocks a CPU for 17 to 50 ms a frame, so it runs on core 0. The `show` functions of `DisplayManagerImpl` leave a note and return at once. A screen is up to two lines, and a line that is too long scrolls by itself (`Marquee.h`). Lines for the waiting screen: `Splashes.h`. The audio driver takes the OLED pins when it starts, so `releasePins()` and `restorePins()` go around it.
+- **Sound, card and buttons stay on one core.** They share the card, the clip state and the external I2C bus. `audioGapMs` in `/health` is the longest time the last clip was not fed. Move the sound to its own task only when that shows a need.
 - **The card scan reads names only.** `openNextFile()` opens each file and took 71 s for 615 clips. Use `getNextFileName()`.
 - **SD writes wait for quiet.** `LogFlushPolicy` flushes 5 s after audio and input stop, or every 20 s while silent. At 80 of 100 queued events it writes even during playback.
 - **Firmware logs raw facts.** Sessions and every other interpretation belong to the dashboard. Event ids are never renumbered or reused ([event list](../docs/telemetry.md)).

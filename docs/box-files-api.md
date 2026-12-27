@@ -19,7 +19,7 @@ All of them except the page and the login need the cookie of the login. One sess
 | `GET /files/list` | `path` | `[{ name, folder }]`. No sizes, they would open every file |
 | `GET /files/info` | `path` | `{ size }` |
 | `GET /files/get` | `path`, `from` | 64 KB from there, whole size in `X-Size` |
-| `PUT /files/piece` | Header `X-Offset`, body up to 64 KB | `{ size }` of `/upload.part`. 409 when the offset does not fit, 507 when the card is full |
+| `PUT /files/piece` | Header `X-Offset`, body up to 64 KB. Best a multiple of 1436 bytes, the box waits 0.15 s for the rest of a block | `{ size }` of `/upload.part`. 409 when the offset does not fit, 507 when the card is full |
 | `POST /files/commit` | `path`, `size`, optional `replace=1`, `expected` | Puts the upload in place. 409 name taken or file changed (`expected` is its size when opened), 422 when the box cannot read a config or settings file |
 | `POST /files/move` | `from`, `to` | Never overwrites |
 | `POST /files/mkdir` | `path` | |

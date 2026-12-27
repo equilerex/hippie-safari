@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
+import { gunzipSync } from 'node:zlib';
 import { bundlePage } from '../../box/bundle-page.mjs';
 import { PASSWORD, makeCard, startBox } from '../../box/serve.mjs';
 import { PRESETS, isOpenAt, presetSchedule, readSchedule, scheduleProblem, writeSchedule } from '../../../box-page/schedule.js';
@@ -190,6 +191,18 @@ test('replacing and deleting go through the trash and come back', () => withBox(
     }
   }
   assert.equal((await card.list('/audio/types/02_peacocks')).length, 2);
+}));
+
+test('a dashboard file gets a compressed copy of its own version', () => withBox(undefined, async (card, root) => {
+  await card.login('hippie-safari');
+  for (const text of ['first '.repeat(500), 'second version '.repeat(900)]) {
+    await card.write('/logs/extra.js', new Blob([text]), { replace: true });
+    const packed = fs.readFileSync(path.join(root, 'logs/extra.js.gz'));
+    assert.equal(gunzipSync(packed).toString(), text);
+    assert.equal(packed.readUInt32LE(packed.length - 4), text.length);  // What the firmware compares
+  }
+  await card.write('/logs/note.txt', new Blob(['x']));
+  assert.ok(!fs.existsSync(path.join(root, 'logs/note.txt.gz')));
 }));
 
 test('a log that grew since it was opened is not overwritten', () => withBox(undefined, async (card, root) => {

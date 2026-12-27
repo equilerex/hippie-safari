@@ -1,5 +1,5 @@
 // The routes of the box (docs/box-files-api.md)
-export const PIECE_BYTES = 65536;
+export const PIECE_BYTES = 45 * 1436;  // Whole blocks of the web server on the box. It waits when the last one is not full
 const TRIES = 15;
 
 export class CardError extends Error {
@@ -95,6 +95,14 @@ export function connectCard({ base = '', onOffline = () => {}, pauseMs = 2000 } 
     await post('commit', { path, size: blob.size, ...(replace && { replace: 1 }), ...(expected !== undefined && { expected }) });
   }
 
+  // The box sends the compressed copy to phones, so the dashboard opens faster. It works without one.
+  async function writeWithCopy(path, blob, options) {
+    await write(path, blob, options);
+    if (!/^\/logs\/[^/]+\.(html|js)$/i.test(path) || !globalThis.CompressionStream) return;
+    const packed = await new Response(blob.stream().pipeThrough(new CompressionStream('gzip'))).blob();
+    await write(`${path}.gz`, packed, { replace: true });
+  }
+
   return {
     login: (password) => post('login', { password }),
     state: async () => (await get('state')).body,
@@ -102,7 +110,7 @@ export function connectCard({ base = '', onOffline = () => {}, pauseMs = 2000 } 
     size: async (path) => (await get('info', { path })).body.size,
     read,
     readText: async (path) => (await read(path)).text(),
-    write,
+    write: writeWithCopy,
     move: (from, to) => post('move', { from, to }),
     makeFolder: (path) => post('mkdir', { path }),
     toTrash: (path) => post('delete', { path }),

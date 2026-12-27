@@ -60,6 +60,18 @@ static const char* mimeTypeFor(const String& name) {
   return "text/plain";
 }
 
+// The compressed copy beside a file, if it was made from this version: its last 4 bytes hold the
+// size of the original
+static File openCompressed(const String& path, size_t originalSize) {
+  if (!SD.exists(path + ".gz")) return File();
+  File packed = SD.open(path + ".gz");
+  uint8_t end[4];
+  if (!packed || packed.size() < 18 || !packed.seek(packed.size() - 4) || packed.read(end, 4) != 4) return File();
+  uint32_t size = end[0] | end[1] << 8 | end[2] << 16 | (uint32_t)end[3] << 24;
+  if (size != originalSize || !packed.seek(0)) return File();
+  return packed;
+}
+
 void WebServerManagerImpl::serveLogsFile(const char* name) {
   String path = String(PATH_LOGS_ROOT) + "/" + name;
   if (!SD.exists(path)) {
@@ -70,6 +82,13 @@ void WebServerManagerImpl::serveLogsFile(const char* name) {
   if (!f) {
     server.send(500, "text/plain", "Failed to open file");
     return;
+  }
+  if ((path.endsWith(".html") || path.endsWith(".js")) && server.header("Accept-Encoding").indexOf("gzip") >= 0) {
+    if (File packed = openCompressed(path, f.size())) {
+      f.close();
+      f = packed;
+      server.sendHeader("Content-Encoding", "gzip");
+    }
   }
   // A ?v= address changes with the file, so phones keep it. The page and logs are always fresh.
   server.sendHeader("Cache-Control", server.hasArg("v") ? "public, max-age=31536000, immutable" : "no-cache");

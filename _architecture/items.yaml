@@ -141,13 +141,16 @@ items:
     ts_touched: 2026-12-23T14:13:24Z
   mm4y:
     title: Update the OLED without blocking audio
-    status: backlog
+    status: now
     priority: 10000
-    body: 'The OLED is on bit-banged I2C, so a redraw blocks the CPU and it is drawn once per clip. Options to try: hardware I2C on the external bus, or drawing from a FreeRTOS task on the second core. Only worth it if animations or progress are wanted.'
+    body: |-
+      The OLED is on bit-banged I2C, so a redraw blocks the CPU and it is drawn once per clip. Options to try: hardware I2C on the external bus, or drawing from a FreeRTOS task on the second core. Only worth it if animations or progress are wanted.
+
+      2026-12-27: built and flashed. A task on core 0 draws, long lines scroll in a loop, settings after boot, splashes while waiting. 33 to 50 ms a frame, no lost bytes on the bus. Open: audioGapMs in /health while clips with long names play, and the owner's look and listen.
     ts_created: 2026-12-23T14:13:24Z
-    ts_started: null
+    ts_started: 2026-12-27T12:12:20Z
     ts_done: null
-    ts_touched: 2026-12-23T14:13:24Z
+    ts_touched: 2026-12-27T12:12:20Z
   qwg0:
     title: Implement New Year clips that play before the defaults
     status: done
@@ -354,7 +357,9 @@ items:
       2026-12-27: built on branch edit-sd-card-over-wifi, all host and web tests pass, firmware compiles (44 % flash). Not flashed. Next: flash, deliverable 7 on the box, upload the new logs/index.html through the page (it has the link to /files), then merge.
 
       2026-12-27 12:44: flashed to the box. Starts in 5.1 s, 10 buttons, saved clip list valid, clock right. The page itself not tried on the box yet. Next: deliverable 7, upload logs/index.html through the page.
+
+      2026-12-27 13:12: tried on the box over Wi-Fi: login, wrong password, list, upload, download (identical), move, folder, trash, purge, restart. Fixed a 5 s wait per uploaded piece (356 s for 3.8 MB before, now about 60 KB/s). New dashboard with compressed copies is on the card. Logs from before are in D:/repos/Serenity/backup/hippie-safari-card-logs. Open: a power cut during an upload, a phone, a schedule change.
     ts_created: 2026-12-27T07:18:18Z
     ts_started: 2026-12-27T10:59:13Z
     ts_done: null
-    ts_touched: 2026-12-27T11:46:28Z
+    ts_touched: 2026-12-27T12:12:21Z

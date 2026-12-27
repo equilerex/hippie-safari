@@ -54,8 +54,8 @@ static size_t sizeOf(const std::string& path) {
 }
 
 void FileRoutes::begin() {
-  static const char* HEADERS[] = {"Cookie", "X-Offset"};
-  server.collectHeaders(HEADERS, 2);
+  static const char* HEADERS[] = {"Cookie", "X-Offset", "Accept-Encoding"};
+  server.collectHeaders(HEADERS, 3);
   if (strcmp(FILES_PASSWORD, "hippie-safari") == 0) {
     Serial.println("[WEB] The files page has the public default password. Set your own in local.ini");
   }
@@ -226,6 +226,7 @@ void FileRoutes::sendPiece() {
 // Called for every part of the body, before the library knows about ?arguments
 void FileRoutes::receivePiece() {
   HTTPRaw& raw = server.raw();
+  if (raw.status == RAW_START || raw.status == RAW_WRITE) server.waitForBody(server.clientContentLength() - raw.totalSize);
 
   if (raw.status == RAW_START) {
     uploadStatus = 200;
@@ -322,6 +323,7 @@ void FileRoutes::commit() {
   if (exists && server.arg("replace") != "1") return fail(409, "There is a file with this name");
 
   if (!prepareChange(path)) return fail(500, "The card takes no changes");
+  if (isLog) SD.remove((path + ".gz").c_str());  // Belongs to the old version. The page sends a new one
   if (exists && !trash(path)) return fail(500, "The old file could not be moved to the trash");
   if (!note(exists ? "replace" : "add", "", path) || !SD.rename(CardPath::UPLOAD, path.c_str())) {
     return fail(500, "The file could not be put in place");

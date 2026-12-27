@@ -9,6 +9,14 @@
 
 // The files page of the box and the routes behind it (docs/box-files-api.md). Everything runs
 // inside a web request. While nobody uses the page there is nothing to do.
+// The library reads an upload in blocks of 1436 bytes and waits the whole timeout, 5 s, for a block
+// that does not get full. So the wait is short while the last block of a body arrives.
+class BoxWebServer : public WebServer {
+public:
+  using WebServer::WebServer;
+  void waitForBody(size_t bytesLeft) { _currentClient.Stream::setTimeout(bytesLeft < HTTP_RAW_BUFLEN ? 150 : HTTP_MAX_POST_WAIT); }
+};
+
 class FileRoutes {
 public:
   struct Box {
@@ -24,7 +32,7 @@ public:
     std::function<time_t()> readClock;
   };
 
-  explicit FileRoutes(WebServer& server) : server(server) {}
+  explicit FileRoutes(BoxWebServer& server) : server(server) {}
   void setBox(const Box& connections) { box = connections; }
   void begin();
 
@@ -37,7 +45,7 @@ public:
 private:
   using Handler = void (FileRoutes::*)();
 
-  WebServer& server;
+  BoxWebServer& server;
   Box box;
   std::string session;  // Empty: nobody is logged in
   uint32_t lastRequestMs = 0;

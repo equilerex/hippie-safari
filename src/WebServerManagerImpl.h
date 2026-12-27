@@ -10,7 +10,7 @@
 
 class WebServerManagerImpl : public WebServerManager {
 private:
-  WebServer server{80};
+  BoxWebServer server{80};
   FileRoutes fileRoutes{server};
   DNSServer nameServer;
   char lastError[128] = {0};
