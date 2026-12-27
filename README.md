@@ -104,7 +104,7 @@ Keys `1` to `0` are the buttons from left to right `E` is the secret one and `S`
 
 ## Dashboard
 
-Join the box's `hippySafari` Wi-Fi network and open `http://192.168.4.1`. The password is set in [`WebServerManagerImpl.cpp`](src/WebServerManagerImpl.cpp). Change it before you put the box in public.
+Join the box's `hippySafari` Wi-Fi network and open `http://192.168.4.1`. The network has no password, so visitors can open it too. The page only shows what was played, nothing can be changed there.
 
 <div align="center">
 <img src="docs/dashboard.png" alt="Dashboard with press counts, listens per clip and most skipped clips" width="80%"><br>

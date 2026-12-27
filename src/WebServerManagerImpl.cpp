@@ -4,12 +4,12 @@
 #include "WebServerManagerImpl.h"
 #include "../include/Config.h"
 
+// Open on purpose: visitors may look at the dashboard. The server only reads.
 static const char* WIFI_AP_SSID = "hippySafari";
-static const char* WIFI_AP_PASSWORD = "removed-password";
 
 bool WebServerManagerImpl::initialize() {
   WiFi.mode(WIFI_AP);
-  if (!WiFi.softAP(WIFI_AP_SSID, WIFI_AP_PASSWORD)) {
+  if (!WiFi.softAP(WIFI_AP_SSID)) {
     snprintf(lastError, sizeof(lastError), "softAP() failed");
     return false;
   }
