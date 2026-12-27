@@ -215,6 +215,10 @@
   <nav aria-label="Sections"><a href="#top">Overview</a><a href="#when">When</a><a href="#what">Buttons</a><a href="#how">Listening</a><a href="#found">Eggs</a><a class="boxOnly" href="#box">Box</a></nav>
   <div class="desk">
     <div id="status" role="status">Select log files to begin.</div>
+    <div class="period" id="periodPicker" hidden>
+      <label>Period <select id="period"></select></label>
+      <span id="ownDates" hidden><label>From <input type="datetime-local" id="periodFrom"></label> <label>To <input type="datetime-local" id="periodTo"></label></span>
+    </div>
     <a id="welcome" hidden>Volume, speed and links</a>
     <a id="pickLogs" href="#keep">Open a file from the box</a>
   </div>
@@ -390,15 +394,21 @@ const SECRET_BUTTON = 255;
 const LONG_HOLD_MS = 3000;  // longHoldMs of the box: from here on a hold can be an egg
 const HEARTBEAT_LIMIT_S = 65 * 60;
 const CLOCK_SET_TS = 1577836800;  // 2020-01-01, anything earlier means the clock was unset
-const COUNT_FROM = Date.UTC(2026, 11, 28, 12) / 1000;  // Clock of the box. The dashboard on the box leaves out what was logged before: tests
+// The events the box was at, newest first. The dashboard on the box opens with the first one, so tests are left out.
+// Clock of the box, `to` is the first second after it
+const EVENTS = [
+  { name: 'Melting Point 2026', from: Date.UTC(2026, 11, 28, 12) / 1000, to: Date.UTC(2027, 0, 4) / 1000 }
+];
 const NEEDS_NEW = 'Needs logs from the current firmware.';
 
 // The published dashboard, not the one on the box or a file
 const onSite = location.pathname.startsWith('/telemetry/');
 
-let events = [];
+let loaded = [];  // Every line of the logs
+let events = [];  // Those of the chosen period
 let skippedLines = 0;
-let countFrom = 0;  // COUNT_FROM while the logs come from the box, 0 for picked files and web visits
+let period = null;  // { from, to } of `events`
+let source = { before: '', after: '' };  // Around the status, when the logs are not those of this box
 let sessionRows = [];
 let loadedModel = null;  // buildModel() of these events
 
@@ -446,34 +456,68 @@ function parseLog(text) {
     else lines.push(line);
   }
   for (const line of lines) {
-    try { events.push(JSON.parse(line)); }
+    try { loaded.push(JSON.parse(line)); }
     catch (error) { skippedLines++; }
   }
 }
 
 async function loadTexts(names, read) {
-  events = [];
+  loaded = [];
   skippedLines = 0;
   for (const name of names) {
     try { parseLog(await read(name)); }
     catch (error) { console.warn('Could not load', name, error); }
   }
-  // Without a clock nobody knows when it was. Those lines stay, or a broken clock would hide real presses
-  events = events.filter(e => e.ts >= countFrom || e.ts <= CLOCK_SET_TS);
-  showEvents();
 }
 
-function showEvents() {
-  events.sort((a, b) => a.ts - b.ts || (a.up || 0) - (b.up || 0));
+const inPeriod = ({ from, to }) => e => e.ts >= from && e.ts < to;
+
+// choice: a name in EVENTS or 'all'
+function showEvents(choice) {
+  loaded.sort((a, b) => a.ts - b.ts || (a.up || 0) - (b.up || 0));
   nameEnds();
+  $('period').value = choice;
+  period = null;
+  showPeriod();
+}
+
+function showPeriod() {
+  period = chosenPeriod();
+  $('eggFrom').value = $('eggTo').value = '';  // They belong to the period before
+  // Without a clock nobody knows when it was. Those lines stay, or a broken clock would hide real presses
+  const inside = inPeriod(period);
+  events = loaded.filter(e => e.ts <= CLOCK_SET_TS || inside(e));
   loadedModel = buildModel();
   render();
+}
+
+const minuteInput = ts => new Date(ts * 1000).toISOString().slice(0, 16);
+function chosenPeriod() {
+  const choice = $('period').value;
+  const opened = choice === 'own' && $('ownDates').hidden;
+  $('ownDates').hidden = choice !== 'own';
+  if (choice === 'all') return { from: 0, to: Infinity };
+  if (choice !== 'own') return EVENTS.find(event => event.name === choice);
+  // Own dates start as the period before, or as all there is
+  if (opened && period && !$('periodFrom').value && !$('periodTo').value) {
+    const clocked = loaded.filter(e => e.ts > CLOCK_SET_TS);
+    if (period.from || clocked.length) $('periodFrom').value = minuteInput(period.from || clocked[0].ts);
+    if (period.to < Infinity || clocked.length) $('periodTo').value = minuteInput(period.to < Infinity ? period.to : clocked.at(-1).ts + 60);
+  }
+  // An empty field is an open end
+  const read = (id, open) => $(id).value ? Date.parse($(id).value + 'Z') / 1000 : open;
+  const [from, to] = [read('periodFrom', 0), read('periodTo', Infinity)].sort((a, b) => a - b);
+  return { from, to };
+}
+function periodText() {
+  const minute = ts => when(ts).slice(0, 16);
+  return (period.from ? `, from ${minute(period.from)}` : '') + (period.to < Infinity ? `${period.from ? '' : ','} to ${minute(period.to - 1)}` : '');
 }
 
 // An end line only says how it ended: the clip is the last one started on that box
 function nameEnds() {
   const playing = new Map();
-  events = events.filter(e => {
+  loaded = loaded.filter(e => {
     if (e.evt === EVT.BOOT) playing.delete(e.sid);
     if (e.evt === EVT.STARTED) playing.set(e.sid, e);
     if (e.evt !== EVT.ENDED || e.var !== undefined) return true;
@@ -506,21 +550,21 @@ async function loadPicked(fileList) {
   const files = Array.from(fileList).filter(f => f.name !== 'keymap.json').sort((a, b) => a.name.localeCompare(b.name));
   if (!files.length) return;
   picked = true;
-  countFrom = 0;
   document.querySelectorAll('.boxOnly').forEach(node => { node.hidden = false; });
   await loadTexts(files, file => file.text());
-  $('status').textContent = events.length
-    ? `${files.length === 1 ? files[0].name : files.length + ' files'}: ${$('status').textContent}. Reload the page to close.`
-    : 'No telemetry found in that file.';
-  if (events.length) scrollTo(0, 0);
+  source = { before: `${files.length === 1 ? files[0].name : files.length + ' files'}: `, after: '. Reload the page to close.' };
+  // Logs of another time are shown whole
+  showEvents(EVENTS.find(event => loaded.some(inPeriod(event)))?.name ?? 'all');
+  if (loaded.length) scrollTo(0, 0);
+  else $('status').textContent = 'No telemetry found in that file.';
 }
 
 // Served by the box itself: fetch the log list
 async function loadFromDevice() {
   try {
     const names = await (await fetch('/logs/list')).json();
-    countFrom = COUNT_FROM;
     await loadTexts(names.sort(), async name => (await fetch('/' + name)).text());
+    showEvents(EVENTS[0].name);
   } catch (error) {
     $('status').textContent = 'No device log list. Select log files.';
   }
@@ -589,7 +633,7 @@ let cardClips = null;
 async function loadCardClips(read) {
   try {
     cardClips = await read();
-    if (events.length) drawIn('allClips', () => renderAllClips(loadedModel));
+    if (loadedModel) drawIn('allClips', () => renderAllClips(loadedModel));
   } catch (error) { /* The list then has the clips of the logs */ }
 }
 const clipsOfEvent = event => loadCardClips(async () => {
@@ -624,10 +668,10 @@ async function loadFromWeb(event) {
     if (!response.ok) throw new Error(response.status);
     const visits = unpackEvents(await response.json());
     if (picked) return;
-    events = visits;
+    loaded = visits;
     skippedLines = 0;
-    showEvents();
-    $('status').textContent = `${shortType(event)}, web visits. ${$('status').textContent}, times in UTC`;
+    source = { before: `${shortType(event)}, web visits. `, after: ', times in UTC' };
+    showEvents('all');
   } catch (error) {
     if (picked) return;
     $('status').textContent = 'Telemetry is not available right now. You can still select log files.';
@@ -638,7 +682,7 @@ async function loadFromWeb(event) {
 
 // Raw events -> presses, clip starts and clip ends, for both log formats
 function buildModel() {
-  const isNew = events.some(e => (e.evt === EVT.PRESS && e.btn !== undefined) || e.evt === EVT.HEARTBEAT || e.evt === EVT.BOOT);
+  const isNew = loaded.some(e => (e.evt === EVT.PRESS && e.btn !== undefined) || e.evt === EVT.HEARTBEAT || e.evt === EVT.BOOT);
   // Which folder a button plays can change with the card, so map it per boot. In web
   // logs every visit (sid) is its own box, and visits overlap.
   const typesNow = new Map();  // sid -> button -> type since the last boot
@@ -1099,12 +1143,15 @@ const timesText = changes => {
 function renderSettings() {
   const own = onlyClocked(events.filter(e => e.sid === undefined));
   const changes = own.filter(e => (e.evt === EVT.VOLUME || e.evt === EVT.SPEED) && e.from !== undefined);
-  $('loudness').hidden = !own.some(e => e.volume !== undefined);
+  // The box can have started long before this period
+  const before = loaded.findLast(e => e.sid === undefined && e.volume !== undefined && e.ts > CLOCK_SET_TS && e.ts < own[0]?.ts);
+  $('loudness').hidden = !before && !own.some(e => e.volume !== undefined);
   if ($('loudness').hidden) return;
 
   // The level is known from a start or a change on, and only as long as the box logs
   const levels = [], hours = new Map();
-  let level = null, last = null;
+  let level = before?.volume ?? null, last = null;
+  if (before) levels.push([own[0].ts * 1000, level]);
   for (const e of own) {
     if (last && level !== null) {
       if (e.evt === EVT.BOOT || e.ts - last.ts > HEARTBEAT_LIMIT_S) {
@@ -1264,7 +1311,7 @@ function renderAllClips(model) {
 
 // How hard each gesture is to find or do, judged from docs/easter-eggs.md
 const EGG_LEVELS = ['Easy', 'Medium', 'Hard', 'Very hard'];
-const EGG_LEVEL = { 1: 0, 6: 0, 10: 0, 11: 0, 4: 1, 7: 1, 8: 1, 2: 2, 5: 2, 9: 2, 12: 2, 3: 3 };
+const EGG_LEVEL = { 1: 0, 6: 0, 13: 0, 10: 0, 11: 0, 4: 1, 7: 1, 8: 1, 2: 2, 5: 2, 9: 2, 12: 2, 3: 3 };
 // Speckles from a fixed sequence, so an egg looks the same on every visit
 const speckles = id => Array.from({ length: 26 }, (_, i) => {
   const chance = n => { const x = Math.sin(id * 91.7 + i * 47.3 + n * 13.1) * 43758.5; return x - Math.floor(x); };
@@ -1733,12 +1780,12 @@ function render() {
   drawIn('uptime', () => renderUptime(model));
   renderHealth(model);
 
-  const hasLogs = events.length > 0 || countFrom > 0;  // The box can have nothing to count yet
-  $('pickLogs').hidden = hasLogs && !onSite;
-  $('keepOpen').hidden = hasLogs && !onSite && location.protocol.startsWith('http');
-  $('status').textContent = `${events.length} events loaded` + (skippedLines ? `, ${skippedLines} unreadable lines skipped` : '') +
-    (countFrom ? `, counted from ${when(countFrom).slice(0, 16)}` : '') +
-    (model.isNew || !events.length ? '' : '. Old log format: some views need logs from the current firmware.');
+  $('pickLogs').hidden = loaded.length > 0 && !onSite;
+  $('keepOpen').hidden = loaded.length > 0 && !onSite && location.protocol.startsWith('http');
+  $('periodPicker').hidden = !loaded.length;
+  const partOf = events.length < loaded.length ? ` of ${loaded.length}` : '';
+  $('status').textContent = `${source.before}${events.length}${partOf} events` + periodText() + (skippedLines ? `, ${skippedLines} unreadable lines skipped` : '') +
+    (model.isNew || !loaded.length ? '' : '. Old log format: some views need logs from the current firmware') + source.after;
 }
 
 function download(name, type, text) {
@@ -1763,7 +1810,9 @@ function exportCsv() {
 }
 
 $('files').addEventListener('change', e => loadPicked(e.target.files));
-const drawAgain = () => { if (events.length) render(); };
+const drawAgain = () => { if (loadedModel) render(); };
+$('period').innerHTML = EVENTS.map(({ name }) => `<option>${escapeHtml(name)}</option>`).join('') + '<option value="all">Everything</option><option value="own">Own dates</option>';
+['period', 'periodFrom', 'periodTo'].forEach(id => $(id).addEventListener('change', () => loaded.length && showPeriod()));
 ['sessionGapSec', 'minListenMs', 'showUnfinished', 'finishedOverTime', 'attentionSeconds'].forEach(id => $(id).addEventListener('change', drawAgain));
 ['eggPeriod', 'eggFrom', 'eggTo'].forEach(id => $(id).addEventListener('change', () => events.length && drawIn('eggTimes', () => renderEggTimes(loadedModel))));
 $('export').addEventListener('click', exportCsv);

@@ -201,4 +201,4 @@ The box writes one file per day, `logs/YYYY-MM-DD.json`. Two ways to see them:
 - **On the spot:** join the `hippySafari` Wi-Fi, no password. A welcome page with a button to the dashboard opens. If it does not, open `http://192.168.4.1`.
 - **On a computer:** open `logs/index.html` from the card and pick the log files.
 
-The dashboard on the box counts from 28 December 2026 12:00, so earlier tests are left out. For another event, change `COUNT_FROM` in `logs/index.html`. Lines written without a clock always count: delete `unsynced.json` before an event. Picked files are shown whole. Keep `index.html`, `highcharts.js`, `heatmap.js`, `camp.webp` and `keymap.json`.
+The dashboard opens with the period of the event, 28 December 2026 12:00 to the end of 3 January 2027, so earlier tests are left out. **Period** at the top shows everything or your own dates. For another event, add a line to `EVENTS` in `logs/index.html`. Lines written without a clock are in every period: delete `unsynced.json` before an event. Keep `index.html`, `highcharts.js`, `heatmap.js`, `camp.webp` and `keymap.json`.

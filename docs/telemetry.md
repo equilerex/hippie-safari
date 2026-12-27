@@ -6,7 +6,7 @@ Firmware logs raw facts only, one JSON object per line in `/logs/YYYY-MM-DD.json
 
 Every line has `ts` (epoch s), `up` (ms since boot), `evt`. Lines written while the clock is unset go to `/logs/unsynced.json`.
 
-The dashboard on the box leaves out lines from before `COUNT_FROM`, but keeps lines without a clock, so a failed clock chip does not hide real presses. Files picked by hand are not filtered.
+The dashboard counts one period, chosen at the top. The events are in `EVENTS` in the page, newest first. The box opens with the first one. A picked file opens with the event it has lines of, or whole. Web visits open whole. Lines without a clock are in every period, so a failed clock chip does not hide real presses.
 
 | `evt` | Event | Fields |
 |---|---|---|

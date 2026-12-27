@@ -7,6 +7,7 @@ Changes to the box, the web version and the dashboard. Dates are the days they w
 ### Added
 
 - 26 new drawings on the waiting screen: safari animals, creatures from the taxidermist, trophy heads, an explorer, a robot vacuum cleaner with and without a cat, and the Man. They take turns with 80 of the old animals, most of them never shown before.
+- Dashboard: **Period** at the top chooses what is counted. The box opens with Melting Point, 28 December 12:00 to the end of 3 January, so tests are left out. The log files keep them.
 - The title melts into a puddle now and then, and pulls itself together again.
 
 ### Changed
@@ -16,7 +17,6 @@ Changes to the box, the web version and the dashboard. Dates are the days they w
 - Tracks page: everybody can read the notes. Writing them still needs the password.
 - The old pig, dog, sheep and snail are gone from the waiting screen.
 - Tracks page: a link to GitHub. The next track comes from the voice that plays, also while you look at another one.
-- The dashboard on the box counts from 28 December 2026 12:00. Tests before that are left out, the log files keep them.
 - The page that opens when you join the Wi-Fi only gives the address for your normal browser. How to look at saved telemetry is on the dashboard.
 
 ### Fixed
