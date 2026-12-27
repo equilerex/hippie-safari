@@ -54,6 +54,8 @@ Dashboard, section "How they listen", beside "Talking speed":
 - **Volume**, new: a step chart of the level over time with a mark at each change, and a line such as "Changed 6 times, 4 at the box. Left on 60 %. Most of the time: 70 %". "Most of the time" counts only hours the box was on.
 - **Changes**, new: a list with time, volume or speed, from, to, steps, and box or page.
 - **Talking speed**: counts changes at the box and on the page apart.
+- **Longest hold**, new, in "Sessions": the longest time one button was held in each session. Shows the record with its button and time, the typical longest hold of a session, and how many sessions had one of 3 s or more (`longHoldMs`, where the hold eggs start). From `hold` of `BUTTON_RELEASED`, so it works for old logs too. Presses during an egg lockout count, the hand was on the button.
+- A hold of the secret button that opened the settings is not a visitor playing: its `BUTTON_RELEASED` line gets `set:true` and is left out of the longest hold.
 - Logs without these fields show as before, without empty charts.
 - The files page of the box (`box-page/telemetry.js`) names event 20, and a change made at the box belongs to the visit around it.
 
@@ -67,8 +69,8 @@ Any visitor who finds the secret button can do this too. Default: allowed, becau
 - [ ] 2. `InteractionCoordinator::setSettingsAccess()`: change a setting by steps, read both. `SystemManagerImpl` connects it to the same code as `/volume` and `/speed` (limits, apply, save when quiet, log).
 - [ ] 3. `DisplayManager::showSettings(speed, volume)`. Shares its two lines with `showReady()`, without going to standby by itself. Empty for screens that have none.
 - [ ] 4. Host tests in `test_interaction`: nothing before 3 s, each button and both limits, no clip or egg from presses inside, release in either order, clip end keeps the screen, timeout with the button still down, lockout, box with fewer than 4 buttons, no mode without access, the existing 12 hour soak with holds added.
-- [ ] 5. Log: event 20, new fields of 15 and 19, both sources. Tests: one line per hold and setting, up and down again, nothing for an untouched setting, no `BUTTON_RELEASED` or `PLAYBACK_STARTED` from presses inside, the secret clip finishes with `done`.
-- [ ] 6. Dashboard: the volume chart, the list, the counts, `scripts/generate-sample-log.js` with such lines, the files page. Tests with old and new logs. Copied to the card over Wi-Fi.
+- [ ] 5. Log: event 20, new fields of 15 and 19, both sources. Tests: one line per hold and setting, up and down again, nothing for an untouched setting, no `BUTTON_RELEASED` or `PLAYBACK_STARTED` from presses inside, the secret clip finishes with `done`, `set:true` only on a hold that opened the settings.
+- [ ] 6. Dashboard: the volume chart, the list, the counts, the longest hold per session, `scripts/generate-sample-log.js` with such lines, the files page. Tests with old and new logs. Copied to the card over Wi-Fi.
 - [ ] 7. One `npm run box:flash`, then by hand: hold, change all four, hear it, restart, values still there, all eggs as before.
 
 ## Fold-out
