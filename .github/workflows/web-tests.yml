@@ -39,7 +39,7 @@ jobs:
       # For ArduinoJson
       - run: pip install platformio && pio pkg install -e native
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
-      - run: pio pkg install -g --storage-dir .tools/pio-libs -l olikraus/U8g2@2.36.18
+      - run: mkdir -p .tools/pio-libs && pio pkg install -g --storage-dir .tools/pio-libs -l olikraus/U8g2@2.36.18
       - run: npm run setup:wasm
       - run: npm run wasm
       - run: npm run test:web

@@ -28,10 +28,10 @@ if (process.platform === 'win32' && fs.existsSync(pythonRoot)) {
   if (fs.existsSync(python)) env.EMSDK_PYTHON = python;
 }
 
-// The drawing library of the box. The firmware build has it, or: pio pkg install -g --storage-dir .tools/pio-libs -l olikraus/U8g2@2.36.18
+// The drawing library of the box. The firmware build has it, or: mkdir -p .tools/pio-libs && pio pkg install -g --storage-dir .tools/pio-libs -l olikraus/U8g2@2.36.18
 const u8g2 = ['.pio/libdeps/esp32-a1s-audiokit/U8g2/src/clib', '.tools/pio-libs/U8g2/src/clib']
   .map((folder) => path.join(repoRoot, folder)).find((folder) => fs.existsSync(folder));
-if (!u8g2) fail('U8g2 not found. Run: pio pkg install -g --storage-dir .tools/pio-libs -l olikraus/U8g2@2.36.18');
+if (!u8g2) fail('U8g2 not found. Run: mkdir -p .tools/pio-libs && pio pkg install -g --storage-dir .tools/pio-libs -l olikraus/U8g2@2.36.18');
 
 // Compiled once and kept, its fonts are large. The linker takes only what is used
 function u8g2Library() {
