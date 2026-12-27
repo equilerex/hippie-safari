@@ -37,7 +37,9 @@ bool parseModeConfigJson(const char* json, const char* modeName, ModeConfig& out
 
   outConfig.modeName = modeName;
   outConfig.timeWindows.clear();
-  outConfig.prepend = doc["prepend"] | false;
+  // Both add clips to the normal ones and follow the same rules. Only the order differs.
+  outConfig.append = doc["append"] | false;
+  outConfig.prepend = outConfig.append || (doc["prepend"] | false);
   int rootPriority = doc["priority"] | 0;
 
   if (doc.containsKey("timeWindows")) {

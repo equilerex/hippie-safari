@@ -103,7 +103,7 @@ void test_new_year_window_covers_exactly_1_and_2_january() {
   TEST_ASSERT_FALSE(active(json, parseIso8601Utc("2027-01-03T00:00:00Z")));
 }
 
-void test_highest_priority_prepend_mode_wins_and_no_clock_opens_none() {
+void test_every_open_adding_mode_counts_and_no_clock_opens_none() {
   FakeContentManager content;
   content.addTypes(1);
   ModeConfig low, high;
@@ -111,9 +111,9 @@ void test_highest_priority_prepend_mode_wins_and_no_clock_opens_none() {
   TEST_ASSERT_TRUE(parseModeConfigJson("{\"prepend\":true,\"priority\":2,\"startTime\":\"00:00\",\"endTime\":\"23:59\"}", "high", high));
   content.types[0].modes = {low, high};
   ConfigLoaderImpl loader(&content);
-  TEST_ASSERT_EQUAL(2, loader.activePrependMode(0, monday(12, 0)));
-  TEST_ASSERT_EQUAL(0, loader.activePrependMode(0, 0));
-  TEST_ASSERT_EQUAL(0, loader.activePrependMode(9, monday(12, 0)));
+  TEST_ASSERT_EQUAL(0b11, loader.openAddModes(0, monday(12, 0)));
+  TEST_ASSERT_EQUAL(0, loader.openAddModes(0, 0));
+  TEST_ASSERT_EQUAL(0, loader.openAddModes(9, monday(12, 0)));
 }
 
 int main(int, char**) {
@@ -128,6 +128,6 @@ int main(int, char**) {
   RUN_TEST(test_broken_or_windowless_config_is_rejected);
   RUN_TEST(test_prepend_flag_is_read_and_reset);
   RUN_TEST(test_new_year_window_covers_exactly_1_and_2_january);
-  RUN_TEST(test_highest_priority_prepend_mode_wins_and_no_clock_opens_none);
+  RUN_TEST(test_every_open_adding_mode_counts_and_no_clock_opens_none);
   return UNITY_END();
 }

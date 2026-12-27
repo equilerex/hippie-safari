@@ -21,7 +21,7 @@ Every line has `ts` (epoch s), `up` (ms since boot), `evt`. Lines written while 
 | 15 | `BOOT` | `reason` |
 | 16 | `HEARTBEAT` | hourly: `uptime`, `q`, `fails`, `dropped` (queue full), `presses` |
 
-For button clips `var` includes the folder, such as `default/01.wav`, and `mode` is the active mode. With a `prepend` mode the two can differ. For eggs `var` is the file name only. Older logs have no folder in `var`.
+For button clips `var` includes the folder, such as `default/01.wav`, and `mode` is the active mode. With an adding mode the two can differ. For eggs `var` is the file name, with its folder only for a timed clip, such as `new-year/01.wav`. Older logs have no folder in `var`.
 
 To try the dashboard without a box, open `sd-card-sample/logs/index.html` and select [samples/2026-07-05.json](samples/2026-07-05.json). `node scripts/generate-sample-log.js` writes one in the current format. Keep sample logs off the card: the dashboard loads every log it finds there.
 

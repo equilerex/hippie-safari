@@ -1,10 +1,23 @@
 #include <Arduino.h>
+#include <algorithm>
 #include <ctime>
 #include <cstring>
 #include "ConfigLoaderImpl.h"
 #include "../include/Config.h"
 
 ModeSelectionResult ConfigLoaderImpl::selectModeForTime(uint8_t typeIndex, time_t currentTime) {
+  const TypeContent* type = contentMgr ? contentMgr->getType(typeIndex) : nullptr;
+  if (type) return selectMode(*type, currentTime);
+
+  ModeSelectionResult result;
+  result.modeFound = true;
+  result.modeIndex = 0;
+  result.modeName = "default";
+  result.reason = "default mode (no config)";
+  return result;
+}
+
+ModeSelectionResult ConfigLoaderImpl::selectMode(const TypeContent& content, time_t currentTime) {
   ModeSelectionResult result;
   result.modeFound = false;
   result.modeIndex = 0xFF;
@@ -12,106 +25,65 @@ ModeSelectionResult ConfigLoaderImpl::selectModeForTime(uint8_t typeIndex, time_
   result.appliedPriority = -1;
   result.reason = "default mode (no config)";
 
-  if (!contentMgr) {
-    result.modeFound = true;
-    result.modeIndex = 0;
-    return result;
-  }
-
-  const TypeContent* type = contentMgr->getType(typeIndex);
-  if (!type) {
-    result.modeFound = true;
-    result.modeIndex = 0;
-    return result;
-  }
-
   // No clock (0): no window can be trusted, stay on default
   if (currentTime == 0) return result;
 
-  uint8_t prependMode = activePrependMode(typeIndex, currentTime);
-  if (prependMode != 0) {
-    result.modeFound = true;
-    result.modeIndex = prependMode;
-    result.modeName = type->modes[prependMode - 1].modeName;
-    result.prepend = true;
-    result.reason = "prepend window matched";
-    return result;
-  }
+  result.modeFound = true;
+  result.modeIndex = 0;
+  result.reason = "no custom mode active";
 
-  int highestPriority = -1;
-  int selectedModeIdx = -1;
-
-  for (size_t i = 0; i < type->modes.size(); i++) {
-    const ModeConfig& mode = type->modes[i];
-    if (mode.prepend) continue;  // None is open, see above
-    bool modeActive = false;
-    int modePriority = -1;
-    
-    for (const auto& window : mode.timeWindows) {
-      bool active = isTimeWindowActive(window, currentTime);
-      if (window.type == TimeWindowType::ABSOLUTE_EVENT) {
-        Serial.printf("[MODE-DBG] type=%u mode=%s window(ABSOLUTE start=%ld end=%ld prio=%d) now=%ld active=%d\n",
-                      typeIndex, mode.modeName.c_str(),
-                      (long)window.absoluteStartTime, (long)window.absoluteEndTime,
-                      window.priority, (long)currentTime, active ? 1 : 0);
-      } else {
-        Serial.printf("[MODE-DBG] type=%u mode=%s window(%s dayMask=0x%02x %02u:%02u-%02u:%02u prio=%d) now=%ld active=%d\n",
-                      typeIndex, mode.modeName.c_str(),
-                      window.type == TimeWindowType::DAY_SPECIFIC ? "DAY_SPECIFIC" : "DAILY_RECURRING",
-                      window.dayMask, window.startHour, window.startMin, window.endHour, window.endMin,
-                      window.priority, (long)currentTime, active ? 1 : 0);
-      }
-      if (active) {
-        modeActive = true;
-        if (window.priority > modePriority) {
-          modePriority = window.priority;
-        }
-      }
-    }
-    
-    if (modeActive) {
-      if (modePriority > highestPriority) {
-        highestPriority = modePriority;
-        selectedModeIdx = i;
-      }
+  // One replacing mode wins. Every adding mode takes part, the highest priority first.
+  std::vector<std::pair<int, size_t>> adding;
+  for (size_t i = 0; i < content.modes.size(); i++) {
+    const ModeConfig& mode = content.modes[i];
+    int priority = openPriority(mode, currentTime);
+    if (priority < 0) continue;
+    if (mode.prepend) {
+      adding.push_back({priority, i});
+    } else if (priority > result.appliedPriority) {
+      result.appliedPriority = priority;
+      result.modeIndex = i + 1;  // index 0 is reserved for default mode
+      result.modeName = mode.modeName;
+      result.reason = "time window matched";
     }
   }
+  result.baseMode = result.modeName;
+  if (result.modeIndex > 0) result.openModes |= 1UL << (result.modeIndex - 1);
+  if (adding.empty()) return result;
 
-  if (selectedModeIdx != -1) {
-    result.modeFound = true;
-    result.modeIndex = selectedModeIdx + 1; // index 0 is reserved for default mode
-    result.modeName = type->modes[selectedModeIdx].modeName;
-    result.appliedPriority = highestPriority;
-    result.reason = "time window matched";
-  } else {
-    result.modeFound = true;
-    result.modeIndex = 0;
-    result.modeName = "default";
-    result.appliedPriority = -1;
-    result.reason = "no custom mode active";
+  std::stable_sort(adding.begin(), adding.end(),
+    [](const std::pair<int, size_t>& a, const std::pair<int, size_t>& b) { return a.first > b.first; });
+  for (const auto& entry : adding) {
+    const ModeConfig& mode = content.modes[entry.second];
+    (mode.append ? result.after : result.before).push_back(mode.modeName);
+    result.openModes |= 1UL << entry.second;
   }
-
+  result.prepend = true;
+  result.modeIndex = adding[0].second + 1;
+  result.modeName = content.modes[adding[0].second].modeName;
+  result.appliedPriority = adding[0].first;
+  result.reason = "adding window matched";
   return result;
 }
 
+int ConfigLoaderImpl::openPriority(const ModeConfig& mode, time_t currentTime) {
+  int highest = -1;
+  for (const auto& window : mode.timeWindows) {
+    if (window.priority > highest && isTimeWindowActive(window, currentTime)) highest = window.priority;
+  }
+  return highest;
+}
+
 // Runs for every type on each click: no Serial output here
-uint8_t ConfigLoaderImpl::activePrependMode(uint8_t typeIndex, time_t currentTime) {
+uint32_t ConfigLoaderImpl::openAddModes(uint8_t typeIndex, time_t currentTime) {
   const TypeContent* type = contentMgr ? contentMgr->getType(typeIndex) : nullptr;
   if (!type || currentTime == 0) return 0;
 
-  int highestPriority = -1;
-  uint8_t selected = 0;
+  uint32_t open = 0;
   for (size_t i = 0; i < type->modes.size(); i++) {
-    const ModeConfig& mode = type->modes[i];
-    if (!mode.prepend) continue;
-    for (const auto& window : mode.timeWindows) {
-      if (window.priority > highestPriority && isTimeWindowActive(window, currentTime)) {
-        highestPriority = window.priority;
-        selected = i + 1;
-      }
-    }
+    if (type->modes[i].prepend && openPriority(type->modes[i], currentTime) >= 0) open |= 1UL << i;
   }
-  return selected;
+  return open;
 }
 
 bool ConfigLoaderImpl::isTimeWindowActive(const TimeWindow& window, time_t currentTime) {

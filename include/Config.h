@@ -240,7 +240,8 @@ struct ModeConfig
 {
   std::string modeName;
   std::vector<TimeWindow> timeWindows; // Multiple windows with priorities
-  bool prepend = false;                // Play before the default clips instead of replacing them
+  bool prepend = false;                // Add to the default clips instead of replacing them
+  bool append = false;                 // With prepend: play after the default clips, not before
 };
 
 // ============================================================================
@@ -349,7 +350,8 @@ inline const char *getEggMomentName(EggMoment moment)
 
 struct EasterEggState
 {
-  uint8_t patternLoopIndex[EASTER_EGG_PATTERN_COUNT] = {0}; // Per-pattern variant index, indexed by (uint8_t)EasterEggPattern. Never reset except by power loss.
+  uint8_t patternLoopIndex[EASTER_EGG_PATTERN_COUNT] = {0}; // Per-pattern index in the clips that play now, indexed by (uint8_t)EasterEggPattern. Reset by power loss and when the egg's mode changes.
+  uint32_t patternModes[EASTER_EGG_PATTERN_COUNT] = {0};    // ModeSelectionResult::openModes at the last trigger
 };
 
 // ============================================================================

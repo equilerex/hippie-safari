@@ -12,17 +12,19 @@ private:
   ContentState state;
   char lastError[256] = {0};
 
-  // Easter egg cache: per-pattern variant lists
-  std::map<EasterEggPattern, std::vector<std::string>> cachedEasterEggVariants;
+  std::map<EasterEggPattern, TypeContent> cachedEasterEggs;
 
   // Helper: scan single type folder for mode folders
   bool scanTypeFolder(uint8_t typeIndex, File& typeFolder, TypeContent& outContent);
+
+  // Helper: add the clips and time windows of every mode folder. True if there were clips.
+  bool scanModeFolders(File& parent, const std::string& parentPath, TypeContent& outContent);
 
   // Helper: collect .wav files from folder
   bool collectVariants(File& folder, std::vector<std::string>& outVariants);
 
   // Helper: load config from a mode folder
-  bool loadModeFolderConfig(uint8_t typeIndex, const char* typeFolderName, const char* modeFolderName, ModeConfig& outConfig);
+  bool loadModeFolderConfig(const std::string& parentPath, const char* modeFolderName, ModeConfig& outConfig);
 
   // Helper: deprecated - kept for reference only
   bool loadModeConfig(uint8_t typeIndex, const char* folderPath, TypeContent& outContent);
@@ -42,7 +44,7 @@ public:
   const ContentState& getContentState() const override;
   bool retrySDMount() override;
   bool discoverEasterEggs() override;
-  std::vector<std::string> getEasterEggVariants(EasterEggPattern pattern) override;
+  const TypeContent* getEasterEgg(EasterEggPattern pattern) const override;
   const char* getEasterEggVariantPath(EasterEggPattern pattern, uint8_t variantIndex) const override;
   const char* getLastError() const override;
 };

@@ -21,7 +21,7 @@ private:
   PlaybackState currentState;
   std::vector<uint8_t> variantIndices;  // Per-type index storage
   std::vector<uint8_t> currentModeIndices;  // Per-type current mode
-  std::vector<uint8_t> openPrependModes;  // Per-type open prepend mode at the last click, 0 = none
+  std::vector<uint32_t> openAddModes;  // Per-type open adding modes at the last click, one bit each
   bool inStandby = false;
   char lastError[256] = {0};
 
@@ -31,6 +31,11 @@ private:
   uint32_t clipLengthMs = 0;
   EasterEggPattern currentEgg = EasterEggPattern::NONE;  // Playing egg, if any
   uint32_t eggStartMs = 0;
+
+  // The egg clip picked last (pending until notifyEasterEggStarted)
+  EasterEggPattern pickedEgg = EasterEggPattern::NONE;
+  std::string eggClip;
+  size_t eggClipCount = 0;
 
 public:
   PlaybackControllerImpl(ContentManager* contentMgr, ConfigLoader* configLoader, PlaybackLogger* logger)
@@ -44,6 +49,7 @@ public:
   void notifyClipFailed() override;
   void notifyClipFinished() override;
   void endCurrent(EndReason reason) override;
+  const char* pickEasterEgg(EasterEggPattern pattern, time_t eventTime) override;
   void notifyEasterEggStarted(EasterEggPattern pattern, EggMoment at) override;
   const PlaybackState& getCurrentState() const override;
   uint8_t getVariantIndex(uint8_t typeIndex) const override;
@@ -56,13 +62,13 @@ public:
   void setEasterEggState(EasterEggState* eggState) override;
 
 private:
-  // Active mode variant filtering. usedDefaultFallback (optional) is set true
-  // when modeName had no variants and the "default/" variants were returned.
-  // prepend: the mode's variants first, then the "default/" ones.
-  std::vector<std::string> getActiveVariants(uint8_t typeIndex, const char* modeName, bool prepend, bool* usedDefaultFallback = nullptr);
-  // Every type starts over when any type's prepend window opened or closed
-  void resetAllOnPrependChange(time_t now);
-  uint8_t toUnfilteredIndex(uint8_t typeIndex, const std::string& variant);
+  // The clips that play in this selection, in order. usedDefaultFallback
+  // (optional) is set true when a chosen mode had no variants.
+  // Default variants are in "default/", or in no folder at all (easter eggs).
+  static std::vector<std::string> getActiveVariants(const TypeContent& content, const ModeSelectionResult& mode, bool* usedDefaultFallback = nullptr);
+  // Every type starts over when any type's adding window opened or closed
+  void resetAllOnAddChange(time_t now);
+  static uint8_t toUnfilteredIndex(const TypeContent& content, const std::string& variant);
 };
 
 

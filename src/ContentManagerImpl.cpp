@@ -103,10 +103,12 @@ bool ContentManagerImpl::discoverContent() {
 
 bool ContentManagerImpl::scanTypeFolder(uint8_t typeIndex, File& typeFolder, TypeContent& outContent) {
   outContent.typeIndex = typeIndex;
+  return scanModeFolders(typeFolder, std::string(PATH_TYPES_ROOT) + "/" + outContent.folderName, outContent);
+}
 
-  // Scan for mode folders within this type
-  typeFolder.rewindDirectory();
-  File modeFolder = typeFolder.openNextFile();
+bool ContentManagerImpl::scanModeFolders(File& parent, const std::string& parentPath, TypeContent& outContent) {
+  parent.rewindDirectory();
+  File modeFolder = parent.openNextFile();
   bool foundVariants = false;
 
   while (modeFolder) {
@@ -126,14 +128,14 @@ bool ContentManagerImpl::scanTypeFolder(uint8_t typeIndex, File& typeFolder, Typ
       }
 
       // Only process optional mode configs for non-default folders
-      if (strcmp(modeName, "default") != 0) {
+      if (strcmp(modeName, "default") != 0 && outContent.modes.size() < MAX_MODES_PER_TYPE) {
         ModeConfig modeConfig;
-        if (loadModeFolderConfig(typeIndex, outContent.folderName.c_str(), modeName, modeConfig)) {
+        if (loadModeFolderConfig(parentPath, modeName, modeConfig)) {
           outContent.modes.push_back(modeConfig);
         }
       }
     }
-    modeFolder = typeFolder.openNextFile();
+    modeFolder = parent.openNextFile();
   }
 
   return foundVariants;
@@ -161,9 +163,9 @@ bool ContentManagerImpl::collectVariants(File& folder, std::vector<std::string>&
   return outVariants.size() > 0;
 }
 
-bool ContentManagerImpl::loadModeFolderConfig(uint8_t typeIndex, const char* typeFolderName, const char* modeFolderName, ModeConfig& outConfig) {
+bool ContentManagerImpl::loadModeFolderConfig(const std::string& parentPath, const char* modeFolderName, ModeConfig& outConfig) {
   char configPath[256];
-  snprintf(configPath, sizeof(configPath), "%s/%s/%s/%s", PATH_TYPES_ROOT, typeFolderName, modeFolderName, CONFIG_FILENAME);
+  snprintf(configPath, sizeof(configPath), "%s/%s/%s", parentPath.c_str(), modeFolderName, CONFIG_FILENAME);
 
   File configFile = SD.open(configPath);
   if (!configFile) {
@@ -271,7 +273,7 @@ bool ContentManagerImpl::discoverEasterEggs() {
     return true;  // Not a directory; skip
   }
 
-  cachedEasterEggVariants.clear();
+  cachedEasterEggs.clear();
 
   // Iterate through easter egg pattern folders
   File patternFolder;
@@ -293,22 +295,12 @@ bool ContentManagerImpl::discoverEasterEggs() {
     }
 
     if (pattern != EasterEggPattern::NONE) {
-      // Scan for clips in this folder
-      std::vector<std::string> variants;
-      File variantFile;
-      while (variantFile = patternFolder.openNextFile()) {
-        const char* fileName = variantFile.name();
-        if (isClipFileName(fileName)) {
-          variants.push_back(fileName);
-        }
-        variantFile.close();
-      }
-
-      if (!variants.empty()) {
-        // Sort variants alphabetically for consistent ordering
-        std::sort(variants.begin(), variants.end());
-        cachedEasterEggVariants[pattern] = variants;
-      }
+      TypeContent egg;
+      egg.typeIndex = 0xFF;
+      egg.folderName = patternName;
+      collectVariants(patternFolder, egg.variants);
+      scanModeFolders(patternFolder, std::string(PATH_EASTER_EGG) + "/" + egg.folderName, egg);
+      if (!egg.variants.empty()) cachedEasterEggs[pattern] = egg;
     }
 
     patternFolder.close();
@@ -318,23 +310,20 @@ bool ContentManagerImpl::discoverEasterEggs() {
   return true;
 }
 
-std::vector<std::string> ContentManagerImpl::getEasterEggVariants(EasterEggPattern pattern) {
-  auto it = cachedEasterEggVariants.find(pattern);
-  if (it != cachedEasterEggVariants.end()) {
-    return it->second;
-  }
-  return std::vector<std::string>();
+const TypeContent* ContentManagerImpl::getEasterEgg(EasterEggPattern pattern) const {
+  auto it = cachedEasterEggs.find(pattern);
+  return it == cachedEasterEggs.end() ? nullptr : &it->second;
 }
 
 const char* ContentManagerImpl::getEasterEggVariantPath(EasterEggPattern pattern, uint8_t variantIndex) const {
-  auto it = cachedEasterEggVariants.find(pattern);
-  if (it == cachedEasterEggVariants.end() || variantIndex >= it->second.size()) {
+  const TypeContent* egg = getEasterEgg(pattern);
+  if (!egg || variantIndex >= egg->variants.size()) {
     return nullptr;
   }
 
   static char fullPath[256];
   snprintf(fullPath, sizeof(fullPath), "%s/%s/%s",
-           PATH_EASTER_EGG, getEasterEggPatternName(pattern), it->second[variantIndex].c_str());
+           PATH_EASTER_EGG, egg->folderName.c_str(), egg->variants[variantIndex].c_str());
   return fullPath;
 }
 

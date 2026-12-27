@@ -21,7 +21,7 @@ const sampleRate = (bitrate) => (bitrate === 16 ? 16000 : 22050);
 const listDir = (dir) => (fs.existsSync(dir) ? fs.readdirSync(dir, { withFileTypes: true }) : []);
 const byName = (a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
 
-// The files the firmware scans: types/<type>/<mode>/<file> and easter-egg/<egg>/<file>
+// The files the firmware scans: types/<type>/<mode>/<file> and easter-egg/<egg>/[<mode>/]<file>
 function scanSource(source) {
   const clips = [];
   const texts = [];
@@ -35,13 +35,16 @@ function scanSource(source) {
   const eggs = path.join(source, 'audio', 'easter-egg');
   for (const egg of listDir(eggs).filter((entry) => entry.isDirectory()).sort(byName)) {
     folders.push(`audio/easter-egg/${egg.name}`);
+    for (const mode of listDir(path.join(eggs, egg.name)).filter((entry) => entry.isDirectory()).sort(byName)) {
+      folders.push(`audio/easter-egg/${egg.name}/${mode.name}`);
+    }
   }
 
   for (const folder of folders) {
     const chosen = new Map();  // One clip per name: an MP3 beats the WAV beside it
     for (const entry of listDir(path.join(source, folder)).sort(byName)) {
       if (!entry.isFile()) continue;
-      if (entry.name === 'config.json' && folder.startsWith('audio/types/')) texts.push(`${folder}/${entry.name}`);
+      if (entry.name === 'config.json') texts.push(`${folder}/${entry.name}`);
       const match = /^(.+)\.(wav|mp3)$/i.exec(entry.name);
       if (!match) continue;
       const stem = match[1].toLowerCase();

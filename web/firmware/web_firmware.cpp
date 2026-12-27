@@ -274,7 +274,10 @@ EMSCRIPTEN_KEEPALIVE const char* fw_selection_json(double epoch) {
     entry["folder"] = type->folderName;
     entry["mode"] = selection.modeName;
     entry["prepend"] = selection.prepend;
+    entry["base"] = selection.baseMode;
+    entry["open"] = selection.openModes;
     entry["hasClips"] = hasClips(*type, selection.modeName);
+    entry["baseHasClips"] = hasClips(*type, selection.baseMode);
   }
   return toResult(doc);
 }

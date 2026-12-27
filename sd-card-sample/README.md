@@ -56,7 +56,7 @@ In Audacity: set the project rate to `22050`, then export as WAV with `Signed 16
 
 ## Clips for certain times
 
-Add a folder next to `default/` with clips and a `config.json`. While it is active, its clips **replace** `default/` for that button, or play before it with `"prepend": true`. Any folder name works. Each button that should change needs its own copy.
+Add a folder next to `default/` with clips and a `config.json`. While it is active, its clips **replace** `default/` for that button, or are added to it with `"prepend": true` (in front) or `"append": true` (at the end). Any folder name works. Each button that should change needs its own copy.
 
 **Every Friday:**
 
@@ -100,7 +100,8 @@ Add a folder next to `default/` with clips and a `config.json`. While it is acti
 ```
 
 - Every button starts from its first clip when the window opens, and again when it closes.
-- It wins over Friday, night and other replacing folders while it is open.
+- Several adding folders can be open at once. All of them play, the higher `priority` first.
+- An open replacing folder, such as Friday, takes the place of `default/` only.
 - For the next year, change the dates or add a second window to the list.
 
 **Rules for all of them:**
@@ -116,6 +117,8 @@ Add a folder next to `default/` with clips and a `config.json`. While it is acti
 ## Easter eggs
 
 Make a folder in `easter-egg/` with the exact pattern name and put clips in it. The [easter egg guide](audio/easter-egg/README.md) lists all twelve and how to trigger them.
+
+Timed folders work here too: `easter-egg/SECRET_BUTTON/new-year/` with clips and a `config.json`. The normal clips stay directly in `SECRET_BUTTON/`.
 
 ## Tuning
 

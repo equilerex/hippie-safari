@@ -18,6 +18,7 @@ class FakeContentManager : public ContentManager {
 public:
   std::vector<TypeContent> types;
   std::map<EasterEggPattern, std::vector<std::string>> eggs;
+  std::map<EasterEggPattern, std::vector<ModeConfig>> eggModes;
   ContentState state;
   bool cardPresent = true;
 
@@ -61,9 +62,15 @@ public:
     return cardPresent;
   }
   bool discoverEasterEggs() override { return true; }
-  std::vector<std::string> getEasterEggVariants(EasterEggPattern pattern) override {
+  const TypeContent* getEasterEgg(EasterEggPattern pattern) const override {
     auto found = eggs.find(pattern);
-    return found == eggs.end() ? std::vector<std::string>() : found->second;
+    if (found == eggs.end() || found->second.empty()) return nullptr;
+    eggContent = TypeContent();
+    eggContent.folderName = getEasterEggPatternName(pattern);
+    eggContent.variants = found->second;
+    auto modes = eggModes.find(pattern);
+    if (modes != eggModes.end()) eggContent.modes = modes->second;
+    return &eggContent;
   }
   const char* getEasterEggVariantPath(EasterEggPattern pattern, uint8_t variant) const override {
     auto found = eggs.find(pattern);
@@ -76,6 +83,7 @@ public:
 private:
   mutable std::string variantPath;
   mutable std::string eggPath;
+  mutable TypeContent eggContent;
 };
 
 class FakeAudioPlayer : public IAudioPlayer {

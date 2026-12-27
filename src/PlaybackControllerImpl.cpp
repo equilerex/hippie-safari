@@ -3,11 +3,6 @@
 #include <cstring>
 #include "PlaybackControllerImpl.h"
 
-static const char* baseName(const char* path) {
-  const char* slash = strrchr(path, '/');
-  return slash ? slash + 1 : path;
-}
-
 bool PlaybackControllerImpl::initialize() {
   if (!contentMgr || !configLoader || !logger) {
     snprintf(lastError, sizeof(lastError), "Dependencies not set");
@@ -23,7 +18,7 @@ bool PlaybackControllerImpl::initialize() {
   // Initialize variant index storage (all start at 0)
   variantIndices.resize(typeCount, 0);
   currentModeIndices.resize(typeCount, 0);
-  openPrependModes.resize(typeCount, 0);
+  openAddModes.resize(typeCount, 0);
 
   currentState.currentTypeIndex = 0xFF;  // No type selected yet
   currentState.currentVariantIndex = 0;
@@ -49,7 +44,7 @@ PlaybackRequest PlaybackControllerImpl::handleButtonEvent(uint8_t typeIndex, tim
     return request;
   }
 
-  resetAllOnPrependChange(eventTime);
+  resetAllOnAddChange(eventTime);
 
   ModeSelectionResult modeResult = configLoader->selectModeForTime(typeIndex, eventTime);
   const char* typeName = typeContent->folderName.c_str();
@@ -63,7 +58,7 @@ PlaybackRequest PlaybackControllerImpl::handleButtonEvent(uint8_t typeIndex, tim
   }
 
   bool usedDefaultFallback = false;
-  std::vector<std::string> activeVariants = getActiveVariants(typeIndex, modeName, modeResult.prepend, &usedDefaultFallback);
+  std::vector<std::string> activeVariants = getActiveVariants(*typeContent, modeResult, &usedDefaultFallback);
   if (usedDefaultFallback) {
     logger->logFallbackUsed(typeName, modeName);
   }
@@ -79,7 +74,7 @@ PlaybackRequest PlaybackControllerImpl::handleButtonEvent(uint8_t typeIndex, tim
   if (!activeVariants.empty()) {
     // Logged with its folder: "new-year/01.wav" and "default/01.wav" can play in one window
     clipFile = activeVariants[variantIndices[typeIndex]];
-    clip = toUnfilteredIndex(typeIndex, clipFile);
+    clip = toUnfilteredIndex(*typeContent, clipFile);
     variantIndices[typeIndex] = (variantIndices[typeIndex] + 1) % activeVariants.size();
   }
 
@@ -134,20 +129,40 @@ void PlaybackControllerImpl::endCurrent(EndReason reason) {
   currentState.currentTypeIndex = 0xFF;
 }
 
+const char* PlaybackControllerImpl::pickEasterEgg(EasterEggPattern pattern, time_t eventTime) {
+  pickedEgg = EasterEggPattern::NONE;
+  const TypeContent* egg = contentMgr->getEasterEgg(pattern);
+  if (!egg || !eggState) return nullptr;
+
+  uint8_t id = (uint8_t)pattern;
+  ModeSelectionResult mode = configLoader->selectMode(*egg, eventTime);
+  // Mode switched: the clip list is different, start it from the top
+  if (eggState->patternModes[id] != mode.openModes) {
+    eggState->patternModes[id] = mode.openModes;
+    eggState->patternLoopIndex[id] = 0;
+  }
+
+  std::vector<std::string> clips = getActiveVariants(*egg, mode);
+  if (clips.empty()) return nullptr;
+
+  pickedEgg = pattern;
+  eggClipCount = clips.size();
+  eggClip = clips[eggState->patternLoopIndex[id] % eggClipCount];
+  return contentMgr->getEasterEggVariantPath(pattern, toUnfilteredIndex(*egg, eggClip));
+}
+
 void PlaybackControllerImpl::notifyEasterEggStarted(EasterEggPattern pattern, EggMoment at) {
   if (pattern == EasterEggPattern::NONE || !eggState) return;
   endCurrent(EndReason::EGG);
+  if (pickedEgg != pattern) return;
+  pickedEgg = EasterEggPattern::NONE;
 
-  size_t variantCount = contentMgr->getEasterEggVariants(pattern).size();
-  if (variantCount == 0) return;
-  uint8_t clip = eggState->patternLoopIndex[(uint8_t)pattern] % variantCount;
-  const char* path = contentMgr->getEasterEggVariantPath(pattern, clip);
-  if (!path) return;
-
+  uint8_t& next = eggState->patternLoopIndex[(uint8_t)pattern];
+  uint8_t clip = next % eggClipCount;
   currentEgg = pattern;
   eggStartMs = millis();
-  logger->logEasterEggTriggered(pattern, clip, baseName(path), at);
-  eggState->patternLoopIndex[(uint8_t)pattern] = (clip + 1) % variantCount;
+  logger->logEasterEggTriggered(pattern, clip, eggClip.c_str(), at);
+  next = (clip + 1) % eggClipCount;
 }
 
 const PlaybackState& PlaybackControllerImpl::getCurrentState() const {
@@ -170,41 +185,34 @@ void PlaybackControllerImpl::setVariantIndex(uint8_t typeIndex, uint8_t index) {
   }
 }
 
-std::vector<std::string> PlaybackControllerImpl::getActiveVariants(uint8_t typeIndex, const char* modeName, bool prepend, bool* usedDefaultFallback) {
-  if (usedDefaultFallback) *usedDefaultFallback = false;
+std::vector<std::string> PlaybackControllerImpl::getActiveVariants(const TypeContent& content, const ModeSelectionResult& mode, bool* usedDefaultFallback) {
   std::vector<std::string> result;
-  const TypeContent* type = contentMgr->getType(typeIndex);
-  if (!type) return result;
-
-  std::string prefix = std::string(modeName) + "/";
-  for (const auto& var : type->variants) {
-    if (var.rfind(prefix, 0) == 0) { // starts with prefix
-      result.push_back(var);
+  auto add = [&](const std::string& modeName) {
+    size_t count = result.size();
+    for (const auto& var : content.variants) {
+      bool inFolder = var.rfind(modeName + "/", 0) == 0;
+      if (inFolder || (modeName == "default" && var.find('/') == std::string::npos)) result.push_back(var);
     }
+    return result.size() > count;
+  };
+
+  bool found = true;
+  for (const auto& name : mode.before) found = add(name) && found;
+  if (!add(mode.baseMode) && mode.baseMode != "default") {
+    add("default");
+    found = false;
   }
-
-  // Add "default/" after a prepend mode, or as fallback for a mode without variants
-  bool modeHasNoVariants = result.empty();
-  if ((modeHasNoVariants || prepend) && strcmp(modeName, "default") != 0) {
-    for (const auto& var : type->variants) {
-      if (var.rfind("default/", 0) == 0) {
-        result.push_back(var);
-      }
-    }
-    if (modeHasNoVariants && !result.empty() && usedDefaultFallback) {
-      *usedDefaultFallback = true;
-    }
-  }
-
+  for (const auto& name : mode.after) found = add(name) && found;
+  if (usedDefaultFallback) *usedDefaultFallback = !found && !result.empty();
   return result;
 }
 
-void PlaybackControllerImpl::resetAllOnPrependChange(time_t now) {
+void PlaybackControllerImpl::resetAllOnAddChange(time_t now) {
   bool changed = false;
-  for (size_t type = 0; type < openPrependModes.size(); type++) {
-    uint8_t open = configLoader->activePrependMode(type, now);
-    if (open != openPrependModes[type]) {
-      openPrependModes[type] = open;
+  for (size_t type = 0; type < openAddModes.size(); type++) {
+    uint32_t open = configLoader->openAddModes(type, now);
+    if (open != openAddModes[type]) {
+      openAddModes[type] = open;
       changed = true;
     }
   }
@@ -213,11 +221,9 @@ void PlaybackControllerImpl::resetAllOnPrependChange(time_t now) {
   }
 }
 
-uint8_t PlaybackControllerImpl::toUnfilteredIndex(uint8_t typeIndex, const std::string& variant) {
-  const TypeContent* type = contentMgr->getType(typeIndex);
-  if (!type) return 0;
-  for (size_t i = 0; i < type->variants.size(); i++) {
-    if (type->variants[i] == variant) return i;
+uint8_t PlaybackControllerImpl::toUnfilteredIndex(const TypeContent& content, const std::string& variant) {
+  for (size_t i = 0; i < content.variants.size(); i++) {
+    if (content.variants[i] == variant) return i;
   }
   return 0;
 }

@@ -79,12 +79,8 @@ bool InteractionCoordinator::playEgg(EasterEggPattern pattern, EggMoment at, uin
   Serial.println(getEasterEggPatternName(pattern));
 
   // An egg without a clip changes nothing
-  size_t variants = modules.content->getEasterEggVariants(pattern).size();
-  if (variants == 0) return false;
-
-  // Read the clip before notifyEasterEggStarted() advances the index
-  uint8_t clip = modules.eggState->patternLoopIndex[(uint8_t)pattern] % variants;
-  const char* path = modules.content->getEasterEggVariantPath(pattern, clip);
+  // Current time selects the mode, as for a click
+  const char* path = modules.playback->pickEasterEgg(pattern, modules.rtc->now());
   if (!path) return false;
 
   // One port read shares one timestamp. isLocked() is an unsigned subtract, so

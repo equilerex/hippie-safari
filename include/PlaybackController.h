@@ -29,7 +29,11 @@ public:
   // Cut off whatever is playing. No-op when nothing is.
   virtual void endCurrent(EndReason reason) = 0;
 
-  // An egg clip is now playing: logs it and advances that egg's clip index
+  // The clip this egg plays next, as a full path, or nullptr if it has none now.
+  // Follow with notifyEasterEggStarted() once it plays.
+  virtual const char* pickEasterEgg(EasterEggPattern pattern, time_t eventTime) = 0;
+
+  // The picked egg clip is now playing: logs it and advances that egg's clip index
   virtual void notifyEasterEggStarted(EasterEggPattern pattern, EggMoment at) = 0;
 
   virtual const PlaybackState& getCurrentState() const = 0;

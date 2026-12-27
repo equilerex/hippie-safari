@@ -1,6 +1,6 @@
 # Easter egg system
 
-Hidden audio triggered by button gestures. Each egg has a folder of `.wav` files under `/audio/easter-egg/`.
+Hidden audio triggered by button gestures. Each egg has a folder of `.wav` files under `/audio/easter-egg/`. A subfolder with a `config.json` holds [clips for certain times](behavior.md#modes).
 
 ## Gesture model
 
@@ -59,6 +59,6 @@ Every egg except `SECRET_BUTTON` locks all input for `eggLockoutMs` (3000). The 
 | `ContentManagerImpl` | finds egg folders at boot, hands out variants |
 | `PlaybackControllerImpl` | plays the variant, logs triggered and ended |
 
-Variant index per egg is kept in RAM. Only power loss resets it.
+Variant index per egg is kept in RAM. Power loss and a change of the egg's timed folders reset it.
 
 Tuning keys live in `safari-conf.json` on the SD card (`RuntimeTuning`).

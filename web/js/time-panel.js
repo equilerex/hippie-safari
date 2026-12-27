@@ -27,29 +27,29 @@ export function buildShortcuts(windows, selectionAt, now) {
     for (const { mode } of special) if (modes.has(mode)) buttons.set(mode, (buttons.get(mode) ?? 0) + 1);
     if (!buttons.size) continue;
     const [mode] = [...buttons].sort((a, b) => b[1] - a[1])[0];
-    const state = special.map((type) => `${type.index}:${type.mode}`).join();
+    const state = special.map((type) => `${type.index}:${type.mode}:${type.open ?? ''}`).join();
     const same = shortcuts.get(state);
     if (!same || (same.start < now && start >= now)) shortcuts.set(state, { mode, start, jump });
   }
   return [...shortcuts.values()].sort((a, b) => a.start - b.start);
 }
 
-// Titles for buttons whose clips are all replaced right now. A prepend mode only
-// adds clips, so its button keeps its title. "title" in the mode's config.json
+// Titles for buttons whose clips are all replaced right now. A mode that
+// only adds clips changes no title. "title" in the mode's config.json
 // beats the folder name.
 export function replacedTitles(selection, files = []) {
   const titles = new Map();
-  for (const type of selection) {
-    if (type.mode === 'default' || type.prepend || !type.hasClips) continue;
+  for (const { index, folder, base, baseHasClips } of selection) {
+    if (base === 'default' || !baseHasClips) continue;
     let title;
     try {
-      const path = `/audio/types/${type.folder}/${type.mode}/config.json`;
+      const path = `/audio/types/${folder}/${base}/config.json`;
       title = JSON.parse(files.find((file) => file.path === path).text).title;
     } catch {
       // No title there: use the folder name
     }
-    const name = prettyName(type.mode);
-    titles.set(type.index, typeof title === 'string' && title ? title : name[0].toUpperCase() + name.slice(1));
+    const name = prettyName(base);
+    titles.set(index, typeof title === 'string' && title ? title : name[0].toUpperCase() + name.slice(1));
   }
   return titles;
 }

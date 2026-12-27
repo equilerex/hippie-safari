@@ -43,8 +43,10 @@ public:
 
   // Easter egg content
   virtual bool discoverEasterEggs() = 0;  // Scan /audio/easter-egg/ folders for patterns with .wav files
-  virtual std::vector<std::string> getEasterEggVariants(EasterEggPattern pattern) = 0;  // Get .wav files in pattern folder
-  virtual const char* getEasterEggVariantPath(EasterEggPattern pattern, uint8_t variantIndex) const = 0;  // Get full path to variant
+  // An egg folder in the shape of a button folder, nullptr if it has no clips. Clips
+  // directly in it are the normal ones ("x.wav"), a mode folder's are "new-year/x.wav".
+  virtual const TypeContent* getEasterEgg(EasterEggPattern pattern) const = 0;
+  virtual const char* getEasterEggVariantPath(EasterEggPattern pattern, uint8_t variantIndex) const = 0;  // Full path, index in getEasterEgg()->variants
 
   // Get last discovery error
   virtual const char* getLastError() const = 0;

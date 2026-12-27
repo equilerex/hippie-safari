@@ -39,7 +39,13 @@ struct ModeSelectionResult {
   uint8_t modeIndex = 0xFF;
   std::string modeName;
   int appliedPriority = -1;
-  bool prepend = false;  // The mode's clips go before the default clips
+  bool prepend = false;  // Modes that add clips are open. modeName is the first of them.
+
+  // What plays: the clips of before, then of baseMode, then of after
+  std::vector<std::string> before;
+  std::string baseMode = "default";  // The replacing mode with the highest priority, else default
+  std::vector<std::string> after;
+  uint32_t openModes = 0;  // One bit per mode that takes part. Another value is another clip list.
   std::string reason;  // Why this mode was selected (or not)
 };
 

@@ -30,6 +30,15 @@ struct Harness {
     return content.types[type].variants[request.variantIndex];
   }
 
+  // Trigger an egg and start its clip; returns the clip's path
+  std::string egg(EasterEggPattern pattern, time_t at = 0) {
+    const char* path = playback.pickEasterEgg(pattern, at);
+    if (!path) return "";
+    std::string picked = path;
+    playback.notifyEasterEggStarted(pattern, EggMoment::RELEASE);
+    return picked;
+  }
+
   std::string log() {
     logger.flushQueue();
     std::string all;
@@ -115,14 +124,14 @@ void test_egg_ends_the_clip_and_each_egg_cycles_its_own_clips() {
   h.content.eggs[EasterEggPattern::HAMMER_SINGLE] = {"h1.wav", "h2.wav"};
   h.content.eggs[EasterEggPattern::TEAM_EFFORT] = {"t1.wav", "t2.wav"};
   h.press(0);
-  h.playback.notifyEasterEggStarted(EasterEggPattern::HAMMER_SINGLE, EggMoment::RELEASE);
+  h.egg(EasterEggPattern::HAMMER_SINGLE);
   TEST_ASSERT_TRUE(h.logged("\"end\":\"egg\""));
   TEST_ASSERT_EQUAL(1, h.eggState.patternLoopIndex[(int)EasterEggPattern::HAMMER_SINGLE]);
   TEST_ASSERT_EQUAL(0, h.eggState.patternLoopIndex[(int)EasterEggPattern::TEAM_EFFORT]);
   h.playback.notifyClipFinished();
-  h.playback.notifyEasterEggStarted(EasterEggPattern::HAMMER_SINGLE, EggMoment::RELEASE);
+  h.egg(EasterEggPattern::HAMMER_SINGLE);
   h.playback.notifyClipFinished();
-  h.playback.notifyEasterEggStarted(EasterEggPattern::HAMMER_SINGLE, EggMoment::RELEASE);
+  h.egg(EasterEggPattern::HAMMER_SINGLE);
   TEST_ASSERT_TRUE(h.logged("\"clip\":1,\"var\":\"h2.wav\""));
   TEST_ASSERT_EQUAL(1, h.eggState.patternLoopIndex[(int)EasterEggPattern::HAMMER_SINGLE]);
 }
@@ -164,7 +173,7 @@ static void addSpecials(Harness& h) {
 void test_prepend_mode_plays_its_clips_then_the_defaults_and_wraps() {
   Harness h;
   addSpecials(h);
-  // Friday is open too, with a higher priority: New Year still wins, over the defaults
+  h.content.types[0].modes = {newYearMode()};
   const char* order[] = {"new-year/N1.wav", "new-year/N2.wav", "default/A1.wav",
                          "default/A2.wav", "default/A3.wav", "new-year/N1.wav"};
   for (const char* clip : order) TEST_ASSERT_EQUAL_STRING(clip, h.press(0, NEW_YEAR).c_str());
@@ -212,6 +221,93 @@ void test_prepend_mode_without_clips_plays_the_defaults() {
   TEST_ASSERT_TRUE(h.logged("\"evt\":14,\"type\":\"A\",\"mode\":\"new-year\""));
 }
 
+// An egg folder follows the rules of a button folder. Its normal clips are directly in it.
+static const char* const SECRET_CLIPS[] = {"S1.wav", "S2.wav"};
+static std::string eggPlays(Harness& h, time_t at) {
+  return h.egg(EasterEggPattern::SECRET_BUTTON, at).substr(strlen("/audio/easter-egg/SECRET_BUTTON/"));
+}
+static void addSecret(Harness& h, ModeConfig mode) {
+  h.content.eggs[EasterEggPattern::SECRET_BUTTON] = {SECRET_CLIPS[0], SECRET_CLIPS[1], mode.modeName + "/N1.wav"};
+  h.content.eggModes[EasterEggPattern::SECRET_BUTTON] = {mode};
+}
+static void expectEggClips(Harness& h, time_t at, std::initializer_list<const char*> clips) {
+  for (const char* clip : clips) TEST_ASSERT_EQUAL_STRING(clip, eggPlays(h, at).c_str());
+}
+
+void test_egg_modes_add_before_add_after_and_replace() {
+  Harness before, after, replace;
+  addSecret(before, newYearMode());
+  expectEggClips(before, NEW_YEAR, {"new-year/N1.wav", "S1.wav", "S2.wav", "new-year/N1.wav"});
+
+  ModeConfig append;
+  parseModeConfigJson("{\"append\":true,\"timeWindows\":[{\"startDateTime\":\"2027-01-01T00:00:00Z\","
+                      "\"endDateTime\":\"2027-01-02T23:59:59Z\"}]}", "new-year", append);
+  addSecret(after, append);
+  expectEggClips(after, NEW_YEAR, {"S1.wav", "S2.wav", "new-year/N1.wav", "S1.wav"});
+  TEST_ASSERT_TRUE(after.logged("\"var\":\"new-year/N1.wav\""));
+
+  addSecret(replace, fridayMode());
+  expectEggClips(replace, NEXT_FRIDAY, {"friday/N1.wav", "friday/N1.wav"});
+}
+
+void test_egg_mode_clips_stay_silent_outside_their_window() {
+  Harness h;
+  addSecret(h, newYearMode());
+  expectEggClips(h, BEFORE, {"S1.wav", "S2.wav", "S1.wav"});
+  expectEggClips(h, NEW_YEAR, {"new-year/N1.wav"});
+  expectEggClips(h, AFTER, {"S1.wav", "S2.wav"});
+  // No clock: only the normal clips
+  expectEggClips(h, 0, {"S1.wav", "S2.wav", "S1.wav"});
+}
+
+void test_egg_with_only_a_closed_mode_has_no_clip() {
+  Harness h;
+  h.content.eggs[EasterEggPattern::SECRET_BUTTON] = {"new-year/N1.wav"};
+  h.content.eggModes[EasterEggPattern::SECRET_BUTTON] = {newYearMode()};
+  TEST_ASSERT_EQUAL_STRING("", h.egg(EasterEggPattern::SECRET_BUTTON, BEFORE).c_str());
+}
+
+void test_append_mode_on_a_button_plays_after_the_defaults() {
+  Harness h;
+  addSpecials(h);
+  h.content.types[0].modes = {newYearMode()};
+  h.content.types[0].modes[0].append = true;
+  const char* order[] = {"default/A1.wav", "default/A2.wav", "default/A3.wav", "new-year/N1.wav", "new-year/N2.wav"};
+  for (const char* clip : order) TEST_ASSERT_EQUAL_STRING(clip, h.press(0, NEW_YEAR).c_str());
+}
+
+static ModeConfig nightMode(int priority) {
+  ModeConfig mode;
+  std::string json = "{\"prepend\":true,\"priority\":" + std::to_string(priority) +
+                     ",\"startTime\":\"11:00\",\"endTime\":\"13:00\"}";
+  parseModeConfigJson(json.c_str(), "night", mode);
+  return mode;
+}
+
+void test_adding_modes_stack_by_priority() {
+  Harness low, high;
+  for (Harness* h : {&low, &high}) {
+    h->content.types[0].variants = {"default/A1.wav", "new-year/N1.wav", "night/E1.wav"};
+  }
+  low.content.types[0].modes = {nightMode(0), newYearMode()};
+  low.content.types[0].modes[1].timeWindows[0].priority = 5;
+  high.content.types[0].modes = {nightMode(9), newYearMode()};
+  for (const char* clip : {"new-year/N1.wav", "night/E1.wav", "default/A1.wav", "new-year/N1.wav"})
+    TEST_ASSERT_EQUAL_STRING(clip, low.press(0, NEW_YEAR).c_str());
+  for (const char* clip : {"night/E1.wav", "new-year/N1.wav", "default/A1.wav"})
+    TEST_ASSERT_EQUAL_STRING(clip, high.press(0, NEW_YEAR).c_str());
+  // One closes, the other stays: the list is new and starts over
+  TEST_ASSERT_EQUAL_STRING("new-year/N1.wav", low.press(0, NEW_YEAR + 7200).c_str());
+  TEST_ASSERT_EQUAL_STRING("default/A1.wav", low.press(0, NEW_YEAR + 7200).c_str());
+}
+
+void test_adding_mode_on_top_of_a_replacing_one() {
+  Harness h;
+  addSpecials(h);  // New Year's Day is a Friday
+  for (const char* clip : {"new-year/N1.wav", "new-year/N2.wav", "friday/F1.wav", "new-year/N1.wav"})
+    TEST_ASSERT_EQUAL_STRING(clip, h.press(0, NEW_YEAR).c_str());
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_presses_walk_every_clip_and_wrap);
@@ -226,5 +322,11 @@ int main(int, char**) {
   RUN_TEST(test_log_tells_same_named_clips_apart);
   RUN_TEST(test_every_button_restarts_when_a_prepend_window_opens_and_closes);
   RUN_TEST(test_prepend_mode_without_clips_plays_the_defaults);
+  RUN_TEST(test_egg_modes_add_before_add_after_and_replace);
+  RUN_TEST(test_egg_mode_clips_stay_silent_outside_their_window);
+  RUN_TEST(test_egg_with_only_a_closed_mode_has_no_clip);
+  RUN_TEST(test_append_mode_on_a_button_plays_after_the_defaults);
+  RUN_TEST(test_adding_modes_stack_by_priority);
+  RUN_TEST(test_adding_mode_on_top_of_a_replacing_one);
   return UNITY_END();
 }

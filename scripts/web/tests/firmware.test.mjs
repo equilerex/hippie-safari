@@ -25,6 +25,7 @@ function card() {
     'types/03_gamma/default/C1.wav', 'types/03_gamma/special/CS.wav', 'types/03_gamma/friday/CF.wav',
     'types/03_gamma/friday/ignored.ogg',
     'easter-egg/FAST_CLICK_PAIR/PAIR.wav', 'easter-egg/SECRET_BUTTON/SECRET.mp3',
+    'easter-egg/SECRET_BUTTON/new-year/SN.wav',
   ].map((relative) => ({ path: `/audio/${relative}`, url: `generated/audio/${relative}`, durationMs: 1500 }));
   const config = (folder, json) => ({ path: `/audio/types/${folder}/config.json`, text: JSON.stringify(json) });
   return {
@@ -33,6 +34,8 @@ function card() {
       config('02_beta/new-year', { prepend: true, timeWindows: [window_('2027-01-01T00:00', '2027-01-02T23:59')] }),
       // No clips in this one: it falls back to the default clips
       config('01_alpha/new-year', { priority: 10, timeWindows: [window_('2027-01-01T00:00', '2027-01-02T23:59')] }),
+      { path: '/audio/easter-egg/SECRET_BUTTON/new-year/config.json',
+        text: JSON.stringify({ append: true, timeWindows: [window_('2027-01-01T00:00', '2027-01-02T23:59')] }) },
       config('03_gamma/special', { priority: 10, timeWindows: [window_('2027-03-01T00:00', '2027-03-01T23:59')] }),
       config('03_gamma/friday', { timeWindows: [{ days: ['friday'], startTime: '22:00', endTime: '23:00' }] }),
     ],
@@ -130,6 +133,16 @@ test('the secret button plays its egg', async () => {
   assert.equal(box.played.at(-1), 'SECRET.mp3');
 });
 
+test('an egg folder has dated clips too', async () => {
+  const box = await boot(at('2027-01-01T12:00'));
+  for (let press = 0; press < 3; press++) box.click(SECRET_BUTTON);
+  assert.deepEqual(box.played, ['SECRET.mp3', 'SN.wav', 'SECRET.mp3']);
+  box.epoch = at('2027-01-05T12:00');
+  box.click(SECRET_BUTTON);
+  box.click(SECRET_BUTTON);
+  assert.deepEqual(box.played.slice(-2), ['SECRET.mp3', 'SECRET.mp3']);
+});
+
 test('jumping into a prepend window, a replacing window and back', async () => {
   const box = await boot();
   box.click(1);
@@ -169,10 +182,10 @@ test('one shortcut per moment, and one for moments that do the same', () => {
 });
 
 test('only a fully replaced button gets a new title', () => {
-  const type = (index, mode, extra) => ({ index, folder: '01_a', mode, prepend: false, hasClips: true, ...extra });
+  const type = (index, mode, extra) => ({ index, folder: '01_a', base: mode, baseHasClips: true, ...extra });
   const files = [{ path: '/audio/types/01_a/glados/config.json', text: '{"title":"GLaDOS"}' }];
-  const titles = replacedTitles([type(0, 'default'), type(1, 'new-year', { prepend: true }),
-    type(2, 'borderland-fridays'), type(3, 'glados'), type(4, 'empty', { hasClips: false })], files);
+  const titles = replacedTitles([type(0, 'default'), type(1, 'default', { mode: 'new-year' }),
+    type(2, 'borderland-fridays'), type(3, 'glados'), type(4, 'empty', { baseHasClips: false })], files);
   assert.deepEqual([...titles], [[2, 'Borderland fridays'], [3, 'GLaDOS']]);
 });
 

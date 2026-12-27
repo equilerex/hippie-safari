@@ -19,7 +19,7 @@ Each button has its own index into its own clip list.
 | Click | Plays the clip at the index, then moves to the next. Wraps at the end |
 | Other buttons, clip end, easter eggs | Kept |
 | The button's mode changes | Back to the first clip, because the list is different |
-| A `prepend` window opens or closes on any button | **Every** button goes back to its first clip |
+| A window of an adding mode opens or closes on any button | **Every** button goes back to its first clip |
 | Power loss | Back to the first clip. Indices live in RAM |
 
 Example: press A, B, A. The box plays A1, B1, A2.
@@ -34,26 +34,28 @@ A button folder holds `default/` and any number of mode folders. A mode folder h
 - No active mode: `default/` plays.
 - One active mode: its clips **replace** `default/`.
 - Several active: the highest `priority` wins.
-- A mode with `"prepend": true` is different: see below.
+- A mode with `"prepend": true` or `"append": true` adds clips instead: see below.
 - The active mode has no clips: `default/` plays and `FALLBACK_USED` is logged.
 - The mode is picked on each click, per button. Nothing changes until someone presses.
 - `config.json` missing or broken: that mode never activates.
 
-### Prepend modes
+### Adding modes
 
-For an occasion such as New Year. The clips are **added in front of** `default/`, so visitors hear the special ones first and then the normal ones.
+For an occasion such as New Year. The clips are **added** to what the button plays: `"prepend": true` puts them in front, `"append": true` at the end.
 
 | Open windows | The button's clip list |
 |---|---|
 | None | `default/` |
 | `friday/` | `friday/` |
 | `new-year/` (prepend) | `new-year/`, then `default/` |
-| Both | `new-year/`, then `default/` |
+| `new-year/` and `evening/` (both prepend) | Both, the higher `priority` first, then `default/` |
+| `new-year/` (prepend) and `friday/` | `new-year/`, then `friday/` |
 
-- An open prepend mode beats every replacing mode, whatever the `priority`. Between two prepend modes, the higher `priority` wins.
-- When its window opens or closes, every button starts from its first clip. This happens on the first click after the change.
+- Every open adding mode takes part, so overlapping windows need no combined folder.
+- Of the replacing modes only one plays, the one with the highest `priority`. Added clips go around that one.
+- When an adding window opens or closes, every button starts from its first clip. This happens on the first click after the change.
 - A button without the folder keeps its normal rules and only starts over.
-- Easter egg clip order is not affected.
+- At most 10 timed folders per button or egg. More are ignored.
 
 ### Time windows
 
@@ -74,6 +76,8 @@ For an occasion such as New Year. The clips are **added in front of** `default/`
 - An RTC that lost power or reads earlier than 2025 is set to the firmware's build time at boot. A plausible but wrong RTC is not corrected.
 
 ## Easter eggs
+
+Egg folders take timed folders with the same rules. Their normal clips are directly in the egg folder, not in `default/`. When an egg's timed folder opens or closes, only that egg starts over.
 
 Twelve gestures play hidden clips: holds, sweeps, taps, chords and mashing. An egg cuts off the current clip and all buttons are ignored for 3 seconds, except after the secret button. Rules and timings: [easter-eggs.md](easter-eggs.md).
 
