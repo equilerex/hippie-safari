@@ -20,7 +20,7 @@ private:
   audio_tools::StreamCopy* copier = nullptr;
   bool playing = false;
   uint32_t durationMs = 0;
-  float currentVolume = 0.8f;
+  float currentVolume = 0.9f;
   char lastError[256] = {0};
   AudioStreamState streamState;
 
