@@ -48,10 +48,12 @@ items:
       2026-12-27 23:00: SHRUG firmware flashed and committed (3fde6fd), dashboard with a period picker on the box, data server deployed with SHRUG in EGG_FOLDERS. unsynced.json (3 lines of a start without a card) is in the trash of the card. Still by hand: the shrug itself on the real buttons.
 
       2026-12-27 23:55: card in the box equals staging by name and size (593 clips), firmware 3aa00f6 (an upload stops the playing clip). The card is nearly full because of /bl26 (643 old files): when a sync says the card is full, clear /trash first.
+
+      2026-12-28: every failed card write used to be reported as 'card is full', the 64 GB card has 61 GB free. Fixed, the errno is logged and the upload repeats. Phones correct the clock (up to 10 minutes) through the welcome page and the dashboard, the DS3231 here gains about 5 s a day. Shrug drawing runs until the clip ends. 'hippie intro' deleted from the secret button, 592 clips. By hand: first and last button together, and join the Wi-Fi with a phone.
     ts_created: 2026-12-27T15:42:35Z
     ts_started: 2026-12-27T15:42:35Z
     ts_done: null
-    ts_touched: 2026-12-27T22:37:00Z
+    ts_touched: 2026-12-27T23:45:31Z
   r75j:
     title: New drawings and a melting title on the waiting screen, public notes readable by everybody
     status: done
