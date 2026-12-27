@@ -1,12 +1,12 @@
 #include "StandbyShow.h"
 
 #include <cmath>
+#include <utility>
 #include "Marquee.h"
 
 constexpr const char* TITLE = "Hippy Safari";
 constexpr int TITLE_Y = 28;
 constexpr int BOTTOM_Y = 56;
-constexpr uint32_t QUIET_MS = 9000;
 constexpr uint32_t WAVE_MS = 5000;
 
 // Numbers of u8g2_font_unifont_t_animals. All look to the left, where they go (118 does not). Drawn at double size.
@@ -38,40 +38,51 @@ static int titleX(u8g2_t* screen) {
   return (Marquee::SCREEN_WIDTH - u8g2_GetStrWidth(screen, TITLE)) / 2;
 }
 
-void StandbyShow::begin(Act next, uint32_t nowMs) {
-  act = next;
-  actStartMs = nowMs;
+void StandbyShow::start(uint32_t nowMs) {
+  begin(top, Act::QUIET, nowMs);
+  begin(bottom, Act::QUIET, nowMs);
+}
+
+StandbyShow::Act StandbyShow::pickAct(Line& line) {
+  if (!line.left) line.left = ACTS;
+  uint8_t picked = random() % line.left;
+  std::swap(line.acts[picked], line.acts[--line.left]);
+  return line.acts[line.left];
+}
+
+void StandbyShow::begin(Line& line, Act act, uint32_t nowMs) {
+  line.act = act;
+  line.startMs = nowMs;
   // Never the same twice in a row
   auto another = [this](uint32_t last, uint32_t count) { return (last + 1 + random() % (count - 1)) % count; };
+  if (act == Act::QUIET) line.restMs = line.minRestMs + random() % (line.maxRestMs - line.minRestMs);
   if (act == Act::SPLASH) splash = splashes.next(random);
   if (act == Act::PARADE) parade = another(parade, PARADE_COUNT);
   if (act == Act::VISITOR) visitor = another(visitor, VISITOR_COUNT);
 }
 
-StandbyShow::Act StandbyShow::pickAct() {
-  uint32_t dice = random() % 10;
-  if (dice < 6) return Act::SPLASH;
-  if (dice < 8) return Act::PARADE;
-  return dice < 9 ? Act::VISITOR : Act::WAVE;
-}
-
 StandbyShow::Frame StandbyShow::draw(u8g2_t* screen, uint32_t nowMs) {
-  if (act == Act::QUIET && nowMs - actStartMs >= QUIET_MS) begin(pickAct(), nowMs);
-  Act drawn = act;
-  if (act != Act::QUIET && !drawAct(screen, nowMs - actStartMs)) begin(Act::QUIET, nowMs);
-  if (act != Act::PARADE && act != Act::WAVE) {
-    int x = titleX(screen);
-    u8g2_DrawStr(screen, x, TITLE_Y, TITLE);
-  }
   Frame frame;
-  // The last picture of an act is the quiet screen, and it has to be sent as well
-  frame.topMoves = drawn == Act::PARADE || drawn == Act::WAVE;
-  frame.bottomMoves = drawn == Act::SPLASH || drawn == Act::VISITOR;
-  if (act == Act::QUIET) frame.waitMs = QUIET_MS - (nowMs - actStartMs);
+  uint32_t topWaitMs = 0, bottomWaitMs = 0;
+  frame.topMoves = drawLine(screen, top, nowMs, topWaitMs);
+  frame.bottomMoves = drawLine(screen, bottom, nowMs, bottomWaitMs);
+  if (top.act == Act::QUIET) u8g2_DrawStr(screen, titleX(screen), TITLE_Y, TITLE);
+  frame.waitMs = topWaitMs < bottomWaitMs ? topWaitMs : bottomWaitMs;
   return frame;
 }
 
-bool StandbyShow::drawAct(u8g2_t* screen, uint32_t ms) {
+bool StandbyShow::drawLine(u8g2_t* screen, Line& line, uint32_t nowMs, uint32_t& waitMs) {
+  if (line.act == Act::QUIET && nowMs - line.startMs >= line.restMs) {
+    begin(line, pickAct(line), nowMs);
+  }
+  // The last picture of an act is the quiet line, and it has to be sent as well
+  bool moves = line.act != Act::QUIET;
+  if (moves && !drawAct(screen, line.act, nowMs - line.startMs)) begin(line, Act::QUIET, nowMs);
+  if (line.act == Act::QUIET) waitMs = line.restMs - (nowMs - line.startMs);
+  return moves;
+}
+
+bool StandbyShow::drawAct(u8g2_t* screen, Act act, uint32_t ms) {
   int moved = Marquee::movedBy(ms);
   switch (act) {
     case Act::SPLASH:
