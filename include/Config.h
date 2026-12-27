@@ -368,7 +368,6 @@ constexpr uint32_t LED_BLINK_INTERVAL_MS = 500;        // LED blink when SD unav
 constexpr size_t MAX_LOG_QUEUE_SIZE = 100;             // Max events in RAM before flush
 constexpr size_t MAX_VARIANTS_PER_TYPE = 256;
 constexpr size_t MAX_MODES_PER_TYPE = 10;
-constexpr size_t MAX_TIME_WINDOWS_PER_MODE = 5;
 
 // ============================================================================
 // SYSTEM STATE
