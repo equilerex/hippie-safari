@@ -456,7 +456,9 @@ items:
       Also: the human eyes were redrawn (owner: lemon shaped), and `box:flash` no longer waits for a quiet box (owner: the box saves first and heals itself).
 
       Owner: it keeps the size of the old screen in the photo, tiny is fine. The click to enlarge is out again.
+
+      The side panel closes when a time is picked (owner). The GitHub build needs .tools/pio-libs to exist before pio pkg install --storage-dir.
     ts_created: 2026-12-27T14:36:08Z
     ts_started: 2026-12-27T14:36:08Z
     ts_done: 2026-12-27T14:36:08Z
-    ts_touched: 2026-12-27T14:37:14Z
+    ts_touched: 2026-12-27T14:43:05Z

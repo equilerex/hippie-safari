@@ -77,6 +77,12 @@ export function createTimePanel({ firmware, elements, onTime }) {
     refresh();
   }
 
+  // Picked in the panel: out of the way, so the box is in view
+  function pick(target) {
+    jumpTo(target);
+    close.click();
+  }
+
   function refresh() {
     onTime(firmware.selection(epoch()));
     const text = `${offset ? 'Box is at' : 'Now:'} ${formatEpoch(epoch(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`;
@@ -87,9 +93,6 @@ export function createTimePanel({ firmware, elements, onTime }) {
       if (time.textContent !== text) time.textContent = text;
     }
   }
-  function backToNow() {
-    jumpTo(wallEpoch());
-  }
   function render() {
     shortcuts.replaceChildren();
     const list = buildShortcuts(firmware.windows(wallEpoch()), firmware.selection, wallEpoch());
@@ -99,7 +102,7 @@ export function createTimePanel({ firmware, elements, onTime }) {
       button.type = 'button';
       element('span', prettyName(mode), button);
       element('small', formatEpoch(start, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }), button);
-      button.addEventListener('click', () => jumpTo(jump));
+      button.addEventListener('click', () => pick(jump));
     }
   }
 
@@ -128,9 +131,9 @@ export function createTimePanel({ firmware, elements, onTime }) {
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     const target = epochFromInput(input.value);
-    if (!Number.isNaN(target)) jumpTo(target);
+    if (!Number.isNaN(target)) pick(target);
   });
-  reset.addEventListener('click', backToNow);
+  reset.addEventListener('click', () => pick(wallEpoch()));
   refresh();
   setInterval(() => {
     refresh();
