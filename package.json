@@ -26,6 +26,7 @@
     "box:check": "node scripts/box/check.mjs",
     "box:flash": "node scripts/box/flash.mjs",
     "web:sync": "node scripts/web/sync.mjs",
+    "web:notes": "node scripts/web/notes-report.mjs",
     "web:votes": "node scripts/web/votes-report.mjs",
     "web:publish": "node scripts/web/publish.mjs",
     "test:web": "node --test \"scripts/web/tests/*.test.mjs\"",

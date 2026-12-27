@@ -30,6 +30,7 @@ private:
 
   // Streams a file from SD at PATH_LOGS_ROOT/<name> with the right content-type.
   void serveLogsFile(const char* name);
+  void serveCardFile(const String& path);
 
 public:
   WebServerManagerImpl() = default;

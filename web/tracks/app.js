@@ -1,4 +1,5 @@
 import { createApp } from 'vue'
+import NotesLogin from './components/notes-login.js'
 import PanelBox from './components/panel-box.js'
 import PlayButton from './components/play-button.js'
 import PlayerDeck from './components/listen-deck.js'
@@ -17,7 +18,7 @@ const views = [
 const viewInAddress = () => views.find(({ id }) => id === location.hash.slice(1))?.id ?? views[0].id
 
 const app = createApp({
-  components: { PlayerDeck, SpeedSlider },
+  components: { NotesLogin, PlayerDeck, SpeedSlider },
   data: () => ({ state, view: viewInAddress() }),
   computed: { voted() { return state.recordings.filter(myVote).length } },
   created() {
@@ -34,6 +35,7 @@ const app = createApp({
         <status-light :state="view === id ? 'making-steady' : 'none'" />{{ name }}
       </a>
     </nav>
+    <notes-login v-if="state.canVote" />
     <p class="hud__run"><a href="../index.html">Play the box</a>You voted on {{ voted }} of {{ state.recordings.length }}</p>
   </header>
   <div class="notices">

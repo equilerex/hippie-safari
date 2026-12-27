@@ -7,7 +7,14 @@
 .votes__key--like[aria-pressed=true] { color: var(--led-green); border-color: var(--led-green); }
 .votes__key--dislike[aria-pressed=true] { color: var(--text-bad); border-color: var(--text-bad); }
 .take, .deck__end { display: inline-flex; align-items: center; gap: .4rem; }
+.notes-login { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.notes-login input { width: 11rem; }
+.notes-login__problem { color: var(--text-bad); font-size: var(--text-sm); }
+.note-field { max-width: 72ch; }
+.deck .note-field { grid-column: 1 / -1; max-width: none; }
+.script__own-note { padding: 0 1rem .5rem; color: var(--text-warn); font-size: var(--text-sm); white-space: pre-line; overflow-wrap: anywhere; }
 @media (max-width: 900px) {
+  .segments { flex-wrap: wrap; }
   .votes__key, .play { min-height: 2.5rem; }
   .script__title { flex-basis: 100%; }
 }

@@ -11,6 +11,7 @@ import { appendVote, byRecording, manifestFiles, manifestReader, rating, votesRe
 const ID = /^[0-9a-f]{32}$/;
 const SESSION = /^[0-9a-f]{8}$/;  // Only keeps visits at the same time apart
 const MAX_VOTE_BODY = 2048;
+const MAX_NOTE_BODY = 8192;
 const MAX_LOG_BODY = 64 * 1024;
 const MAX_LINES = 100;
 const MAX_VOTES_FILE = 10e6;
@@ -86,7 +87,7 @@ export function cleanLine(line, { up, session, nowMs }) {
   return JSON.stringify(clean);
 }
 
-export function createApi({ generated, votesFile, telemetryDir }) {
+export function createApi({ generated, votesFile, telemetryDir, notesPassword }) {
   const clips = manifestReader(generated);
   const votes = votesReader(votesFile);
   const plays = playCounter(telemetryDir);
@@ -116,6 +117,23 @@ export function createApi({ generated, votesFile, telemetryDir }) {
       appendVote(votesFile, { time: new Date().toISOString(), visitor, clip, vote, hash: played });
       return reply(res, 200, summary(current, clip));
     });
+  }
+
+  // Notes of tracks/, by sourceHash. Closed without the password
+  const notesFile = path.join(path.dirname(votesFile), 'notes.jsonl');
+  function notes(req, res) {
+    if (!notesPassword || req.headers['x-notes-password'] !== notesPassword) return reply(res, 401, { error: 'wrong password' });
+    if (req.method === 'POST') {
+      return readBody(req, res, MAX_NOTE_BODY, ({ hash, clip, text }) => {
+        if (typeof hash !== 'string' || typeof clip !== 'string' || typeof text !== 'string' || text.length > 1500) return reply(res, 400, { error: 'bad note' });
+        appendVote(notesFile, { hash, clip, text: text.trim(), changed: new Date().toISOString() });
+        return reply(res, 200, { saved: 1 });
+      });
+    }
+    const latest = new Map();
+    const lines = fs.existsSync(notesFile) ? fs.readFileSync(notesFile, 'utf8').split('\n').filter(Boolean) : [];
+    for (const { hash, ...note } of lines.map((line) => JSON.parse(line))) latest.set(hash, note);
+    return reply(res, 200, { notes: Object.fromEntries([...latest].filter(([, { text }]) => text)) });
   }
 
   const days = (event) => {
@@ -168,14 +186,15 @@ export function createApi({ generated, votesFile, telemetryDir }) {
     const known = origin === `http://${host}` || origin === `https://${host}`;
     if (route === 'status') return reply(res, 200, { ok: true });
     if (route === 'recordings') return reply(res, 200, { recordings: byRecording(votes()) });
-    if (route !== 'votes' && route !== 'telemetry') return reply(res, 404, { error: 'not found' });
+    if (!['votes', 'telemetry', 'notes'].includes(route)) return reply(res, 404, { error: 'not found' });
     if (req.method === 'POST') {
       if (!known) return reply(res, 403, { error: 'same origin only' });
       if (tooMany(req)) return reply(res, 429, { error: 'too many requests' });
-      return route === 'votes' ? takeVote(req, res) : takeTelemetry(req, res);
+      return { votes: takeVote, telemetry: takeTelemetry, notes }[route](req, res);
     }
     if (req.method !== 'GET') return reply(res, 405, { error: 'GET or POST' });
     const query = new URLSearchParams(req.url.split('?')[1] ?? '');
+    if (route === 'notes') return notes(req, res);
     if (route === 'telemetry') return sendTelemetry(req, res, query.get('event'));
     const current = clips();
     if (!current.has(query.get('clip'))) return reply(res, 404, { error: 'unknown clip' });

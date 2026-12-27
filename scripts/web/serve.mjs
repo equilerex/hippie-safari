@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
+import { filesPassword } from '../files-password.mjs';
 import { fileURLToPath } from 'node:url';
 import { createApi, reply } from './api.mjs';
 import { repoRoot } from './sdk.mjs';
@@ -28,9 +29,9 @@ function parseRange(header, size) {
 }
 
 // base: path the site sits under, to test the GitHub Pages layout
-export function createServer({ webRoot, votesFile, telemetryDir, dashboardRoot, base = '/' }) {
+export function createServer({ webRoot, votesFile, telemetryDir, dashboardRoot, notesPassword, base = '/' }) {
   const root = path.resolve(webRoot);
-  const api = votesFile && createApi({ generated: path.join(root, 'generated'), votesFile, telemetryDir });
+  const api = votesFile && createApi({ generated: path.join(root, 'generated'), votesFile, telemetryDir, notesPassword });
   return http.createServer((req, res) => {
     let target;
     try {
@@ -89,6 +90,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     votesFile: path.join(dataDir, 'votes.jsonl'),
     telemetryDir: path.join(dataDir, 'telemetry'),
     dashboardRoot: path.join(repoRoot, 'sd-card-sample', 'logs'),
+    notesPassword: filesPassword(),
   });
   server.on('error', (error) => {
     console.error(error.code === 'EADDRINUSE' ? `Port ${port} is in use. Try: npm run web -- ${port + 1}` : error.message);

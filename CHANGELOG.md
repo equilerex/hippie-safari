@@ -15,6 +15,7 @@ On the box since 2026-12-27, still to be tried by hand.
 - The dashboard on the box links to the welcome page, and that one to the online version and GitHub.
 - Dashboard: the clips heard to the end, as totals or over time.
 - Dashboard: easter eggs made with a combination of buttons have a bar of their own, one layer per kind. They are counted apart from the secret button.
+- Dashboard: all clips, button by button, with how often each was started and heard to the end. Clips that never played are listed too.
 - Shrugs (the first and the last button together) are logged and counted on the dashboard.
 - Dashboard: volume over time, a list of all changes, and the longest time a button was held in each session.
 
@@ -23,6 +24,7 @@ On the box since 2026-12-27, still to be tried by hand.
 - Dashboard: the buttons have the names on the box, in its order, also those nobody pressed.
 - The two lines of the waiting screen move on their own: the animal parade and the wave take turns at the top, texts and a single animal at the bottom, after pauses of different lengths, 10 seconds at most.
 - Now and then, and right after the start, the logo fades out and something looks back from the dark: a pair of eyes, one that winks, a cat, a chameleon, a predator or HAL 9000.
+- Tracks page: notes about clips, in the list and at the player, behind the password of the files page. `npm run web:notes` lists all of them.
 - Web version: the side panel closes when a special event or another time is picked.
 - The web version shows the real screen of the box: the same code draws it, with all animations.
 - A play button that moves instead of the word "Playing".

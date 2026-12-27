@@ -29,7 +29,7 @@ async function site(t, clips = [[ONE, 'h1'], [TWO, 'h2']]) {
   writeManifest(manifest, clips);
   fs.writeFileSync(path.join(webRoot, "a clip's #1 50%.mp3"), '0123456789');
   fs.writeFileSync(path.join(dir, 'secret.txt'), 'no');
-  const server = createServer({ webRoot, votesFile, telemetryDir: path.join(dir, 'telemetry') });
+  const server = createServer({ webRoot, votesFile, telemetryDir: path.join(dir, 'telemetry'), notesPassword: 'test' });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   t.after(() => {
     server.closeAllConnections();
@@ -96,6 +96,22 @@ test('the page can read a clip rating, and gets it back after voting', async (t)
   assert.equal((await fetch(`${s.url}/api/votes?clip=nothing`)).status, 404);
   const { recordings } = await (await fetch(`${s.url}/api/recordings`)).json();
   assert.deepEqual(recordings.h1, { likes: { people: 0, taps: 0 }, dislikes: { people: 1, taps: 1 } });
+});
+
+test('notes are closed without the password, and the latest text counts', async (t) => {
+  const s = await site(t);
+  const ask = (password, note) => fetch(`${s.url}/api/notes`, {
+    headers: { 'Content-Type': 'application/json', Origin: s.url, 'X-Notes-Password': password },
+    ...(note && { method: 'POST', body: JSON.stringify(note) }),
+  });
+  assert.equal((await ask('wrong')).status, 401);
+  assert.equal((await ask('wrong', { hash: 'h1', clip: ONE, text: 'x' })).status, 401);
+  for (const [hash, text] of [['h1', 'wrong'], ['h1', 'wrong group'], ['h2', 'x'], ['h2', '']]) {
+    assert.equal((await ask('test', { hash, clip: ONE, text })).status, 200);
+  }
+  const { notes } = await (await ask('test')).json();
+  assert.deepEqual(Object.keys(notes), ['h1']);
+  assert.equal(notes.h1.text, 'wrong group');
 });
 
 test('a cut off last line is survived', async (t) => {

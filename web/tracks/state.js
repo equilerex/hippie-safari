@@ -1,10 +1,10 @@
 // The published page's own state. It has the names that the shared components of app/ use, and only listening and voting.
 import { computed, markRaw, reactive, watch } from 'vue'
-import { canVote, readClips, readStored, readTexts, readVotes, sendVote, visitorId, writeStored } from './api.js'
+import { canVote, readClips, readNotes, readStored, readTexts, readVotes, sendNote, sendVote, visitorId, writeStored } from './api.js'
 import { validSpeed } from './config.js'
 import { describeDocuments, groupByCardFolder } from './scripts.js'
 
-const STORED = { open: 'listen.open', mine: 'hippie.votes', speed: 'hippie.speed' } // votes and speed belong to the page with the box too
+const STORED = { open: 'listen.open', mine: 'hippie.votes', speed: 'hippie.speed', password: 'listen.notes-password', unsent: 'listen.unsent-notes' } // votes and speed belong to the page with the box too
 const NONE = { likes: { people: 0, taps: 0 }, dislikes: { people: 0, taps: 0 } }
 
 export const state = reactive({
@@ -18,6 +18,9 @@ export const state = reactive({
   speed: validSpeed(readStored(STORED.speed, 1)),
   playing: null, // { title, voice, file, made, hash, keys }
   mine: readStored(STORED.mine, {}), // path of a clip on the box -> 'like' or 'dislike', the latest one
+  canNote: false, // the password was right
+  password: '',
+  notes: {}, // hash of a clip -> { text, clip }, and while it is on its way { sent, failed }
   votes: {}, // hash of a clip -> { likes: { people, taps }, dislikes: { people, taps } }
 
   documents: computed(() => describeDocuments(state.loaded, {})),
@@ -52,6 +55,44 @@ export function vote({ hash, keys }, choice) {
   })
 }
 
+const NO_NOTE = { text: '' }
+export const noteOf = ({ hash }) => state.notes[hash] ?? NO_NOTE
+// What has not arrived is kept in the browser, so a lost connection loses no text.
+const keepUnsent = () => writeStored(STORED.unsent, Object.fromEntries(Object.entries(state.notes).filter(([, { sent }]) => sent === false)))
+export function saveNote({ hash, keys }, text) {
+  state.notes[hash] = { text, clip: keys[0], sent: false }
+  keepUnsent()
+  sending = sending.then(() => deliverNote(hash))
+}
+async function deliverNote(hash) {
+  const { text, clip, sent = true } = state.notes[hash] ?? {}
+  if (sent) return
+  let failed = false
+  try { await sendNote(state.password, { hash, clip, text }) } catch (error) { failed = true; if (error.status === 401) lockNotes() }
+  if (state.notes[hash]?.text !== text) return // changed meanwhile, that one is next in line
+  if (!failed && !text) delete state.notes[hash]
+  else state.notes[hash] = { text, clip, sent: !failed, failed }
+  keepUnsent()
+}
+
+// Shows the notes and the fields for them. Returns what went wrong, or nothing.
+export async function openNotes(password) {
+  try { state.notes = { ...await readNotes(password), ...readStored(STORED.unsent, {}) } } catch (error) {
+    if (error.status !== 401) return 'The notes cannot be reached right now. Try again in a moment.'
+    lockNotes()
+    return 'Wrong password.'
+  }
+  state.password = password
+  state.canNote = true
+  writeStored(STORED.password, password)
+  Object.keys(state.notes).forEach((hash) => { sending = sending.then(() => deliverNote(hash)) })
+}
+export function lockNotes() {
+  state.canNote = false
+  state.password = ''
+  writeStored(STORED.password, '')
+}
+
 export const play = (title, voice, track) => { state.playing = { ...track, title, voice } }
 // The next one in the order of the list.
 export function playNext() {
@@ -82,4 +123,6 @@ export async function start() {
   } catch { state.error = 'The clips could not be loaded. Reload the page to try again.' }
   state.loading = false
   refreshVotes()
+  const password = readStored(STORED.password, '')
+  if (canVote && password) openNotes(password)
 }

@@ -1,8 +1,9 @@
 // Listen to one voice and vote.
 import DocumentList from '../components/document-list.js'
+import NoteField from '../components/note-field.js'
 import { nextTick } from 'vue'
 import { groupByCardFolder } from '../scripts.js'
-import { myVote, state } from '../state.js'
+import { myVote, noteOf, state } from '../state.js'
 
 const voteOn = ({ tracks }) => tracks.map(myVote)
 const FILTERS = [
@@ -10,15 +11,16 @@ const FILTERS = [
   { id: 'open', name: 'Not voted', fits: (script) => voteOn(script).includes(undefined) },
   { id: 'like', name: 'Liked', fits: (script) => voteOn(script).includes('like') },
   { id: 'dislike', name: 'Disliked', fits: (script) => voteOn(script).includes('dislike') },
+  { id: 'noted', name: 'With a note', fits: ({ tracks }) => tracks.some((track) => noteOf(track).text) },
 ]
 
 export default {
-  components: { DocumentList },
+  components: { DocumentList, NoteField },
   data: () => ({ state, search: '', filter: 'all', expanded: '' }),
   computed: {
     document() { return state.documents.find(({ document }) => document === state.open) },
     scripts() { return this.document?.scripts ?? [] },
-    filters() { return FILTERS.map((filter) => ({ ...filter, count: this.scripts.filter(filter.fits).length })) },
+    filters() { return FILTERS.filter(({ id }) => id !== 'noted' || state.canNote).map((filter) => ({ ...filter, count: this.scripts.filter(filter.fits).length })) },
     shown() {
       const wanted = this.search.trim().toLowerCase()
       const { fits } = FILTERS.find(({ id }) => id === this.filter)
@@ -26,6 +28,7 @@ export default {
     },
     groups() { return groupByCardFolder(this.shown) },
   },
+  methods: { noteOf },
   watch: { 'state.open'() { this.search = ''; this.filter = 'all'; this.expanded = ''; this.$refs.list?.scrollTo(0, 0) } },
   async mounted() {
     if (!state.wanted) return
@@ -56,9 +59,12 @@ export default {
                     <span v-for="track in script.tracks" :key="track.hash" class="take">
                       <play-button :track="track" :title="script.title" :voice="track.voice" /><vote-buttons :track="track" :title="script.title" />
                     </span>
+                    <button v-if="state.canNote" type="button" class="link" :aria-label="(noteOf(script.tracks[0]).text ? 'Change the note about ' : 'Add a note about ') + script.title" @click="expanded = script.name">Note</button>
                   </span>
                 </div>
+                <p v-if="state.canNote && expanded !== script.name && noteOf(script.tracks[0]).text" class="script__own-note">{{ noteOf(script.tracks[0]).text }}</p>
                 <div v-if="expanded === script.name" class="script__detail">
+                  <note-field v-if="state.canNote" :track="script.tracks[0]" :title="script.title" />
                   <p class="script__text">{{ script.text || 'The text of this clip is not known.' }}</p>
                 </div>
               </li>

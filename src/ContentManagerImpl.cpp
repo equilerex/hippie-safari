@@ -65,13 +65,12 @@ void ContentManagerImpl::forgetSavedList() {}
 #else
 // First line, then the lines of ClipList, then "END" with their hash. A file that a power cut
 // left unfinished has no matching end and is not used. Another format needs another number.
-static const char* SAVED_LIST_PATH = "/clip-list.txt";
 static const char* SAVED_LIST_START = "hippie-safari-clips 1";
 static const char* SAVED_LIST_END = "END ";
 
 bool ContentManagerImpl::loadSavedList() {
-  if (!SD.exists(SAVED_LIST_PATH)) return false;
-  File file = SD.open(SAVED_LIST_PATH);
+  if (!SD.exists(PATH_CLIP_LIST)) return false;
+  File file = SD.open(PATH_CLIP_LIST);
   if (!file) return false;
 
   content = ClipList();
@@ -112,7 +111,7 @@ bool ContentManagerImpl::loadSavedList() {
 void ContentManagerImpl::scanCard() {
   content = ClipList();
   LineHash hash;
-  File file = SD.open(SAVED_LIST_PATH, FILE_WRITE);
+  File file = SD.open(PATH_CLIP_LIST, FILE_WRITE);
   if (file) file.printf("%s\n", SAVED_LIST_START);
 
   CardScanner scanner;
@@ -156,12 +155,12 @@ bool ContentManagerImpl::cardChanged() {
   }
   cardCheck.reset();
   // With the old list still there, the box would restart again and again
-  return SD.remove(SAVED_LIST_PATH);
+  return SD.remove(PATH_CLIP_LIST);
 }
 
 void ContentManagerImpl::forgetSavedList() {
   cardCheck.reset();  // It holds a folder open
-  if (SD.exists(SAVED_LIST_PATH)) SD.remove(SAVED_LIST_PATH);
+  if (SD.exists(PATH_CLIP_LIST)) SD.remove(PATH_CLIP_LIST);
 }
 #endif
 

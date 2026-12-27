@@ -264,6 +264,7 @@ constexpr const char *PATH_AUDIO_ROOT = "/audio";
 constexpr const char *PATH_TYPES_ROOT = "/audio/types";
 constexpr const char *PATH_EASTER_EGG = "/audio/easter-egg";
 constexpr const char *PATH_LOGS_ROOT = "/logs";
+constexpr const char *PATH_CLIP_LIST = "/clip-list.txt";  // Written after a scan of the card, see ClipList.h
 
 // Config file for each type (relative to /audio/types/{type}/)
 constexpr const char *CONFIG_FILENAME = "config.json";

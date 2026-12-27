@@ -29,6 +29,8 @@ bool WebServerManagerImpl::initialize() {
   server.on("/welcome", HTTP_GET, [this]() { server.send(200, "text/html", WELCOME_PAGE); });
   server.on("/", HTTP_GET, [this]() { handleRoot(); });
   server.on("/logs/list", HTTP_GET, [this]() { handleLogList(); });
+  // Every clip on the card, for the dashboard. Missing after a change of the card until the next start
+  server.on("/clip-list", HTTP_GET, [this]() { serveCardFile(PATH_CLIP_LIST); });
   server.on("/health", HTTP_GET, [this]() {
     std::string json = healthProvider ? healthProvider() : "{}";
     server.send(200, "application/json", json.c_str());
@@ -73,7 +75,10 @@ static File openCompressed(const String& path, size_t originalSize) {
 }
 
 void WebServerManagerImpl::serveLogsFile(const char* name) {
-  String path = String(PATH_LOGS_ROOT) + "/" + name;
+  serveCardFile(String(PATH_LOGS_ROOT) + "/" + name);
+}
+
+void WebServerManagerImpl::serveCardFile(const String& path) {
   if (!SD.exists(path)) {
     server.send(404, "text/plain", "Not found");
     return;

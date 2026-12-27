@@ -1,7 +1,7 @@
 // The real box over its Wi-Fi, for the scripts in this folder
 import { execFileSync } from 'node:child_process';
-import fs from 'node:fs';
 import { connectCard } from '../../box-page/card.js';
+import { filesPassword } from '../files-password.mjs';
 
 export const BASE = 'http://192.168.4.1';
 const WIFI = 'hippySafari';
@@ -37,10 +37,8 @@ export async function openCard() {
     return response;
   };
   const card = connectCard({ base: BASE });
-  const settings = new URL('../../local.ini', import.meta.url);
-  const password = fs.existsSync(settings) ? fs.readFileSync(settings, 'utf8').match(/^files_password\s*=\s*(.*\S)/m)?.[1] : null;
   try {
-    await card.login(password ?? 'hippie-safari');
+    await card.login(filesPassword());
   } catch (error) {
     // The password was changed in local.ini and the box has the one from before until it is flashed
     if (error.status !== 401 || !process.env.OLD_FILES_PASSWORD) throw error;

@@ -3,7 +3,7 @@ import config from '../config.js'
 
 async function request(url, options) {
   const response = await fetch(url, { cache: 'no-cache', signal: AbortSignal.timeout(15000), ...options })
-  if (!response.ok) throw new Error(`Request failed (${response.status})`)
+  if (!response.ok) throw Object.assign(new Error(`Request failed (${response.status})`), { status: response.status })
   return response.json()
 }
 
@@ -24,6 +24,11 @@ export const readTexts = () => request('texts.json')
 export const canVote = Boolean(config.api)
 export const readVotes = async () => (await request(`${config.api}recordings`, { cache: 'no-store' })).recordings
 export const sendVote = (vote) => request(`${config.api}votes`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(vote) })
+
+// The notes are closed: the server wants the password with every request. An empty text removes the note.
+const withPassword = (password) => ({ 'x-notes-password': password })
+export const readNotes = async (password) => (await request(`${config.api}notes`, { cache: 'no-store', headers: withPassword(password) })).notes
+export const sendNote = (password, note) => request(`${config.api}notes`, { method: 'POST', headers: { 'content-type': 'application/json', ...withPassword(password) }, body: JSON.stringify(note) })
 
 export const audioUrl = ({ file }) => file
 

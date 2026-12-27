@@ -462,3 +462,16 @@ items:
     ts_started: 2026-12-27T14:36:08Z
     ts_done: 2026-12-27T14:36:08Z
     ts_touched: 2026-12-27T14:43:05Z
+  t34p:
+    title: Notes on the Tracks page, all clips on the telemetry page
+    status: done
+    priority: 29000
+    body: |-
+      - `tracks/`: notes per clip (by sourceHash, one per clip, shared), behind the files page password. Checked on the data server (`GET/POST notes`, header `X-Notes-Password`, salted hash in `/srv/pages-data/hippie-safari-notes.txt`, set with `npm run notes:password` in jookoi-pages-data). The box page, votes and telemetry stay open (owner).
+      - `npm run web:notes` lists them. The owner uses them to mark wrong groups and hands them over for moving in jookoi-text-to-voice.
+      - Telemetry: "All clips, button by button", from `generated/<event>.json` on the site and `/clip-list` (the saved clip list) on the box.
+      - Rejected: notes on the local workshop page, the owner only uses the live one.
+    ts_created: 2026-12-27T15:25:55Z
+    ts_started: 2026-12-27T15:25:55Z
+    ts_done: 2026-12-27T15:25:55Z
+    ts_touched: 2026-12-27T15:25:55Z
