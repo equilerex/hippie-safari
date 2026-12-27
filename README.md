@@ -100,7 +100,7 @@ npm run web:publish -- --dry-run  # check the GitHub Pages bundle
 npm run web:publish             # push it to the gh-pages branch
 ```
 
-Keys `1` to `0` are the buttons from left to right `E` is the secret one and `S` stops the clip or plays it again. Link to an event with `?event=borderland-2026`. Special events, above the little screen, changes the box's time. It turns blue when that is not the real time. The page is published at `safari.jookoi.com` (GitHub Pages). Code pushed to `main` is published by GitHub itself with the clips already online. New clips need `web:sync` and `web:publish` from the computer that has them. Publishing makes every clip publicly downloadable. Details: [web/CONTEXT.md](web/CONTEXT.md).
+Keys `1` to `0` are the buttons from left to right `E` is the secret one and `S` stops the clip or plays it again. Link to an event with `?event=borderland-2026`. Special events, above the little screen, changes the box's time. The time on it is highlighted when that is not the real time. The page is published at `safari.jookoi.com` (GitHub Pages). Code pushed to `main` is published by GitHub itself with the clips already online. New clips need `web:sync` and `web:publish` from the computer that has them. Publishing makes every clip publicly downloadable. Details: [web/CONTEXT.md](web/CONTEXT.md).
 
 ## Dashboard
 
