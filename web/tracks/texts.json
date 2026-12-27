@@ -1505,6 +1505,12 @@
   "group": "Naughty",
   "text": "Naughty, naughty. This individual is not very well behaved, and we love them for that. Where else than a burn can you truly be on your worst behaviour? But naughty hippies would be wise to remember that their actions usually have consequences."
  },
+ "796fedc7ae84ab026d791181a3cf30b2827a24221e4bccda43f52f590adb1282": {
+  "title": "021. The Unicorn",
+  "voice": "borat",
+  "group": "Naughty",
+  "text": "Very sad news.\n\nBeautiful married couple from Malmö have been searching for unicorn for six years.\n\nThey tell me unicorn must be bisexual woman, very attractive, emotionally independent, interested equally in both of them, and available only when children are with grandparents.\n\nI ask, what you offer this magnificent creature in return?\n\nThey look at each other.\n\nThen husband say...\n\nWell... both of us."
+ },
  "79e58babf02353220cab59be6b93d40f2494c2b181346a0594483a8b44c45ffa": {
   "title": "Free Shrugs",
   "voice": "david",
@@ -2015,12 +2021,6 @@
   "group": "Creatures",
   "text": "Observe the extraordinary lengths to which this magnificent canine has gone to reproduce the behaviour of his wild ancestors.\n\nHe walks on all fours, responds enthusiastically to praise, and has developed a particular fondness for having his bottom scratched.\n\nBut there are limits to his commitment.\n\nWhen another member of the pack approaches from behind and begins sniffing his arse, he turns abruptly.\n\nOh... the two have recognised one another.\n\nThey work in the same department at the Ministry of Finance."
  },
- "a14b801290cdaa1a387e417852a94141df502be62bc23b56ef5c5d4c36500123": {
-  "title": "021. The Unicorn",
-  "voice": "borat",
-  "group": "Naughty",
-  "text": "Very sad news.\n\nBeautiful married couple from Malmö have been searching for unicorn for six years.\n\nThey tell me unicorn must be bisexual woman, very attractive, emotionally independent, interested equally in both of them, and available only when children are with grandparents.\n\nI ask, what you offer this magnificent creature in return?\n\nThey look at each other.\n\nThen husband say...\n\nWell... both of us."
- },
  "a3062d29ed559fef3d81a2dd21f2c59d44abfc67f3b27f4a46110231ab7c3d59": {
   "title": "27. The Last Burn of the Year",
   "voice": "david",
@@ -2489,12 +2489,6 @@
   "group": "Naughty",
   "text": "For several weeks, she has been preparing her workshop.\n\nMaterials have been purchased. Music selected. Instructions rehearsed. A carefully constructed programme occupies fourteen pages of her notebook.\n\nAt the appointed hour, only two individuals arrive.\n\nOne of them thought this was the massage room.\n\nShe decides to continue.\n\nTwo hours later, all three are sitting on the floor, laughing helplessly, surrounded by the remains of an activity that bears almost no resemblance to her original plan.\n\nIt will be the highlight of somebody's burn."
  },
- "c87ae527af498e20535be73154fd1ebff8e60645b3e6983f3fe9e917ae942547": {
-  "title": "024. The Emotional Support Animal",
-  "voice": "borat",
-  "group": "Creatures",
-  "text": "Look! Very beautiful little doggie!\n\nHe wear ears, collar, little tail, and when beautiful woman scratch behind his ears, he make happy noise.\n\nI ask owner, is he house-trained?\n\nShe say, mostly.\n\nI ask, can he do tricks?\n\nShe say, yes. He can make complicated lighting installation, drive forklift, and has almost single-handedly manage finances of Borderland for last four years.\n\nClever boy!"
- },
  "c93092723ffa2e9b0bb120cc97843c999170d87cc38f04c06a2a6acbbc6db711": {
   "title": "6. Creatures — The Fireworks",
   "voice": "david",
@@ -2609,12 +2603,6 @@
   "group": "SECRET_BUTTON",
   "text": "The temporary autonomous bureaucracy. Remarkable. The tribe originally gathered to escape the machinery of modern administration and yet within 48 hours they have accidentally reconstructed a small Scandinavian municipality. There are now committees, subcommittees, a shared Google Drive, two unresolved interpersonal HR cases and a growing debate regarding whether the glitter cannon requires a sustainability impact assessment."
  },
- "d16f57457b51f9ffb7fb5aca5f91abcc6c55a3c3754e43438b8b6afa89080f9d": {
-  "title": "019. The Enlightened Man",
-  "voice": "borat",
-  "group": "Hippies",
-  "text": "I meet man who has completely destroy his ego.\n\nHe tell me this within first thirty seconds of meeting him.\n\nI ask, how you know when ego is completely gone?\n\nHe explain to me for two hours.\n\nThen another man arrive who also has completely destroy his ego.\n\nMy friend...\n\nYou should have seen these two bastards fight about which one destroy it first."
- },
  "d17200360e43b6c744d927d616246acc980dc9d8efab0335b9cd3c3620f9b661": {
   "title": "131. The Orange",
   "voice": "glados",
@@ -2723,6 +2711,12 @@
   "group": "MULTI_HOLD",
   "text": "Have a go at this! Maintaining several intimate connections simultaneously, and applying a remarkably even amount of pressure to each one!\n\nNow, this is an extremely delicate arrangement. You've gotta be sensitive to everybody's individual needs while making sure you're still comfortable yourself.\n\nHow's that feeling, mate? Getting a little cramped?\n\nOH, BEAUTIFUL! HE'S BROUGHT IN ANOTHER HAND!\n\nAnd now we get to find out whether everybody knew about it."
  },
+ "db9794946d8aacc9e2598c269470110beb3706ae33298b2026a326e4b734dba3": {
+  "title": "019. The Enlightened Man",
+  "voice": "borat",
+  "group": "Hippies",
+  "text": "I meet man who has completely destroy his ego.\n\nHe tell me this within first thirty seconds of meeting him.\n\nI ask, how you know when ego is completely gone?\n\nHe explain to me for two hours.\n\nThen another man arrive who also has completely destroy his ego.\n\nMy friend...\n\nYou should have seen these two bastards fight about which one destroy it first."
+ },
  "dbc0e70bdc3f168a9512d238c25f39da3f2a0ac378ab867ec5dd6900944b13d2": {
   "title": "169. Tash's Accordion",
   "voice": "david",
@@ -2806,6 +2800,12 @@
   "voice": "Original 2026",
   "group": "MULTI_CLICK",
   "text": "Multi-click? A conversation. The back and forth rhythm suggests you're trying to mediate between two opposing factions. Perhaps the builders versus the consumers. It's a classic community tension, but I'm afraid this device lacks a mechanism for formal consensus. Keep debating though. The folklore needs more drama."
+ },
+ "e2dd5faf4c5276bd6aafa13c35fa03a21442564cb9f85b4d0137c76ee3dc67f4": {
+  "title": "024. The Emotional Support Animal",
+  "voice": "borat",
+  "group": "Creatures",
+  "text": "Look! Very beautiful little doggie!\n\nHe wear ears, collar, little tail, and when beautiful woman scratch behind his ears, he make happy noise.\n\nI ask owner, is he house-trained?\n\nShe say, mostly.\n\nI ask, can he do tricks?\n\nShe say, yes. He can make complicated lighting installation, drive forklift, and has almost single-handedly manage finances of Borderland for last four years.\n\nClever boy!"
  },
  "e2fc5a14d66e9e8a2752cf9a7cbb673a1d5ef483895ca91c815e898effe2944e": {
   "title": "23. The Newcomer's Contribution",

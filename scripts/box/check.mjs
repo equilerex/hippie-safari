@@ -21,12 +21,13 @@ report(health.audioGapMs < 30, `sound: ${health.audioGapMs} ms longest gap in th
 const localNow = () => Math.floor(Date.now() / 1000) - new Date().getTimezoneOffset() * 60;
 const { ts } = await get('/clock');
 const ahead = ts - localNow();
+const CLOCK_OFF_S = 60;  // The timed clips go by minutes
 if (Math.abs(ahead) > 2 && options.includes('clock')) {
   await fetch(`${BASE}/clock`, { method: 'POST', body: new URLSearchParams({ ts: localNow() }) });
   const left = (await get('/clock')).ts - localNow();
-  report(Math.abs(left) <= 2, `clock: was ${ahead} s ahead, now ${left} s`);
+  report(Math.abs(left) <= CLOCK_OFF_S, `clock: was ${ahead} s ahead, now ${left} s`);
 } else {
-  report(Math.abs(ahead) <= 2, `clock: ${ahead} s ahead${Math.abs(ahead) > 2 ? '. Set it: npm run box:check clock' : ''}`);
+  report(Math.abs(ahead) <= CLOCK_OFF_S, `clock: ${ahead} s ahead${Math.abs(ahead) > CLOCK_OFF_S ? '. Set it: npm run box:check clock' : ''}`);
 }
 
 const card = await openCard();
