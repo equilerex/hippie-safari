@@ -199,6 +199,7 @@ void test_log_tells_same_named_clips_apart() {
 void test_every_button_restarts_when_a_prepend_window_opens_and_closes() {
   Harness h;
   addSpecials(h);
+  h.content.types[0].modes = {newYearMode()};
   h.press(0, BEFORE);
   h.press(2, BEFORE);
   // C has no New Year folder. It keeps its clips but starts over, also when
@@ -209,7 +210,7 @@ void test_every_button_restarts_when_a_prepend_window_opens_and_closes() {
   TEST_ASSERT_EQUAL_STRING("friday/G1.wav", h.press(1, NEW_YEAR).c_str());
   TEST_ASSERT_EQUAL_STRING("default/C1.wav", h.press(2, AFTER).c_str());
   TEST_ASSERT_EQUAL_STRING("default/A1.wav", h.press(0, AFTER).c_str());
-  TEST_ASSERT_EQUAL_STRING("friday/F1.wav", h.press(0, NEXT_FRIDAY).c_str());
+  TEST_ASSERT_EQUAL_STRING("friday/G1.wav", h.press(1, NEXT_FRIDAY).c_str());
   TEST_ASSERT_EQUAL_STRING("default/C2.wav", h.press(2, NEXT_FRIDAY).c_str());
 }
 
@@ -301,10 +302,10 @@ void test_adding_modes_stack_by_priority() {
   TEST_ASSERT_EQUAL_STRING("default/A1.wav", low.press(0, NEW_YEAR + 7200).c_str());
 }
 
-void test_adding_mode_on_top_of_a_replacing_one() {
+void test_replacing_mode_shuts_out_adding_ones() {
   Harness h;
   addSpecials(h);  // New Year's Day is a Friday
-  for (const char* clip : {"new-year/N1.wav", "new-year/N2.wav", "friday/F1.wav", "new-year/N1.wav"})
+  for (const char* clip : {"friday/F1.wav", "friday/F1.wav"})
     TEST_ASSERT_EQUAL_STRING(clip, h.press(0, NEW_YEAR).c_str());
 }
 
@@ -327,6 +328,6 @@ int main(int, char**) {
   RUN_TEST(test_egg_with_only_a_closed_mode_has_no_clip);
   RUN_TEST(test_append_mode_on_a_button_plays_after_the_defaults);
   RUN_TEST(test_adding_modes_stack_by_priority);
-  RUN_TEST(test_adding_mode_on_top_of_a_replacing_one);
+  RUN_TEST(test_replacing_mode_shuts_out_adding_ones);
   return UNITY_END();
 }

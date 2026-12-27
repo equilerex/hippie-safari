@@ -41,7 +41,8 @@ struct ModeSelectionResult {
   int appliedPriority = -1;
   bool prepend = false;  // Modes that add clips are open. modeName is the first of them.
 
-  // What plays: the clips of before, then of baseMode, then of after
+  // What plays: the clips of before, then of baseMode, then of after. before and
+  // after are empty while a replacing mode is open.
   std::vector<std::string> before;
   std::string baseMode = "default";  // The replacing mode with the highest priority, else default
   std::vector<std::string> after;

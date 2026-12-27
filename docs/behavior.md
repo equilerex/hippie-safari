@@ -49,10 +49,10 @@ For an occasion such as New Year. The clips are **added** to what the button pla
 | `friday/` | `friday/` |
 | `new-year/` (prepend) | `new-year/`, then `default/` |
 | `new-year/` and `evening/` (both prepend) | Both, the higher `priority` first, then `default/` |
-| `new-year/` (prepend) and `friday/` | `new-year/`, then `friday/` |
+| `new-year/` (prepend) and `friday/` | `friday/` only |
 
 - Every open adding mode takes part, so overlapping windows need no combined folder.
-- Of the replacing modes only one plays, the one with the highest `priority`. Added clips go around that one.
+- A replacing mode always plays alone. While one is open, adding modes on that button are ignored, whatever their `priority`.
 - When an adding window opens or closes, every button starts from its first clip. This happens on the first click after the change.
 - A button without the folder keeps its normal rules and only starts over.
 - At most 10 timed folders per button or egg. More are ignored.

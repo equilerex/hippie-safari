@@ -32,7 +32,7 @@ ModeSelectionResult ConfigLoaderImpl::selectMode(const TypeContent& content, tim
   result.modeIndex = 0;
   result.reason = "no custom mode active";
 
-  // One replacing mode wins. Every adding mode takes part, the highest priority first.
+  // One replacing mode wins and plays alone. Without one, every adding mode takes part, the highest priority first.
   std::vector<std::pair<int, size_t>> adding;
   for (size_t i = 0; i < content.modes.size(); i++) {
     const ModeConfig& mode = content.modes[i];
@@ -49,7 +49,7 @@ ModeSelectionResult ConfigLoaderImpl::selectMode(const TypeContent& content, tim
   }
   result.baseMode = result.modeName;
   if (result.modeIndex > 0) result.openModes |= 1UL << (result.modeIndex - 1);
-  if (adding.empty()) return result;
+  if (result.modeIndex > 0 || adding.empty()) return result;
 
   std::stable_sort(adding.begin(), adding.end(),
     [](const std::pair<int, size_t>& a, const std::pair<int, size_t>& b) { return a.first > b.first; });
@@ -81,7 +81,9 @@ uint32_t ConfigLoaderImpl::openAddModes(uint8_t typeIndex, time_t currentTime) {
 
   uint32_t open = 0;
   for (size_t i = 0; i < type->modes.size(); i++) {
-    if (type->modes[i].prepend && openPriority(type->modes[i], currentTime) >= 0) open |= 1UL << i;
+    if (openPriority(type->modes[i], currentTime) < 0) continue;
+    if (!type->modes[i].prepend) return 0;  // A replacing mode plays alone
+    open |= 1UL << i;
   }
   return open;
 }

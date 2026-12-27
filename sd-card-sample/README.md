@@ -101,7 +101,7 @@ Add a folder next to `default/` with clips and a `config.json`. While it is acti
 
 - Every button starts from its first clip when the window opens, and again when it closes.
 - Several adding folders can be open at once. All of them play, the higher `priority` first.
-- An open replacing folder, such as Friday, takes the place of `default/` only.
+- An open replacing folder, such as Friday, plays alone. Adding folders of that button are ignored until it closes.
 - For the next year, change the dates or add a second window to the list.
 
 **Rules for all of them:**
