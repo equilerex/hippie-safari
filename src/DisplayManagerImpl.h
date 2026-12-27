@@ -26,6 +26,7 @@ private:
     Line lines[2];
     char smallLine[20] = "";      // At the bottom, stands still
     int8_t startPercent = -1;     // Below the lines a progress bar, 0 to 100
+    bool playing = false;         // PlayDoodle instead of the first line
     bool standby = false;         // No lines, StandbyShow draws
     uint32_t doodleMs = 0;        // ShrugDoodle first, then the lines
     uint32_t standbyAfterMs = 0;  // Then the standby screen takes over

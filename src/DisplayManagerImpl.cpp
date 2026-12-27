@@ -4,6 +4,7 @@
 #include <soc/gpio_struct.h>
 #include "DisplayManagerImpl.h"
 #include "Marquee.h"
+#include "PlayDoodle.h"
 #include "ShrugDoodle.h"
 
 constexpr uint8_t PIN_OLED_SDA = 5;
@@ -149,7 +150,11 @@ DisplayManagerImpl::Screen DisplayManagerImpl::playingScreen(const char* title, 
   return screen;
 }
 
-void DisplayManagerImpl::showNowPlaying(const char* filename) { show(playingScreen("Playing:", filename)); }
+void DisplayManagerImpl::showNowPlaying(const char* filename) {
+  Screen screen = playingScreen("", filename);
+  screen.playing = true;
+  show(screen);
+}
 
 void DisplayManagerImpl::showEasterEgg(const char* eggTitle, const char* filename, bool shrug) {
   char title[sizeof(Line::text)];
@@ -287,6 +292,10 @@ uint32_t DisplayManagerImpl::draw(const Screen& screen, uint32_t shownMs, bool i
     display->drawUTF8(x, line.y, line.text);
     int nextX = x + width + Marquee::GAP;
     if (moves[i] && nextX < Marquee::SCREEN_WIDTH) display->drawUTF8(nextX, line.y, line.text);
+  }
+  if (screen.playing) {
+    PlayDoodle::draw(display->getU8g2(), shownMs);
+    moves[0] = true;
   }
   if (screen.startPercent >= 0) {
     display->drawFrame(14, 50, 100, 10);

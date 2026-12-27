@@ -80,7 +80,11 @@ void StandbyShow::begin(Line& line, Act act, uint32_t nowMs) {
   if (act == Act::QUIET) line.restMs = line.minRestMs + random() % (line.maxRestMs - line.minRestMs);
   if (act == Act::SPLASH) splash = splashes.next();
   if (act == Act::PARADE) parade = another(parade, PARADE_COUNT);
-  if (act == Act::EYES) eyes = another(eyes, EyesInTheDark::KIND_COUNT);
+  if (act == Act::EYES) {
+    // A wink first: whoever switches the box on sees that it is well
+    eyes = winked ? another(eyes, EyesInTheDark::KIND_COUNT) : (uint32_t)EyesInTheDark::Kind::WINK;
+    winked = true;
+  }
   if (act == Act::VISITOR) visitor = another(visitor, VISITOR_COUNT);
 }
 

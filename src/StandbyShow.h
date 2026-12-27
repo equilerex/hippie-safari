@@ -48,7 +48,8 @@ private:
   uint32_t parade = 0;
   uint32_t visitor = 0;
   uint32_t eyes = 0;
-  uint32_t eyesSinceMs = 0, eyesRestMs = 90000;  // Kept over a clip
+  bool winked = false;
+  uint32_t eyesSinceMs = 0, eyesRestMs = 0;  // Kept over a clip. Due at once after a start
 
   bool eyesDue(uint32_t nowMs) const { return nowMs - eyesSinceMs >= eyesRestMs; }
   Act pickAct(Line& line);
