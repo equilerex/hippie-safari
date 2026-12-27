@@ -328,7 +328,9 @@ items:
       Measured on the box 2026-12-27, amplifier off: no dropouts at 1.5, 1.8 and 2.0 for a clip alone. While a dashboard file loads it falls behind 26 to 47 times in 7 s, the owner accepts that.
       Rejected: speed per voice, the card does not say which voice a clip is.
       Next: owner listens at 2x on the box.
+
+      2026-12-27: final build flashed (start 5.8 s), site published and checked live. Committed ee7afe4. Next also: copy logs/index.html and README.md from _jookoi-new-sd to the card.
     ts_created: 2026-12-27T06:48:14Z
     ts_started: 2026-12-27T06:48:14Z
     ts_done: null
-    ts_touched: 2026-12-27T06:48:14Z
+    ts_touched: 2026-12-27T06:52:46Z
