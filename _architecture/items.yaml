@@ -400,10 +400,12 @@ items:
       2026-12-27: the text order started anew at every restart, so texts seemed to repeat. Now seed, count and position are in the flash (key splashes in FlashPositionStore), written every 8 texts, up to 8 are skipped after a restart. Six kinds of eyes (EyesInTheDark) take the whole screen every 90 to 150 s and go before the other acts. Moves ease in and out, pauses are 10 s at most. Watch: screenMisses was 2 at one start, before the eyes.
 
       2026-12-27, owner: the eyes come first after a start, with a wink. PlayDoodle replaces the word Playing (the bars do not follow the sound), easter egg screens stay as they were.
+
+      Owner: the first eyes after a start are random too, no fixed wink.
     ts_created: 2026-12-27T13:27:52Z
     ts_started: 2026-12-27T13:27:52Z
     ts_done: null
-    ts_touched: 2026-12-27T14:23:17Z
+    ts_touched: 2026-12-27T14:38:55Z
   f9ic:
     title: Say on the screen when somebody works on the box
     status: now

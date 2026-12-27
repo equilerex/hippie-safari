@@ -24,6 +24,7 @@ public:
   Frame draw(u8g2_t* screen, uint32_t nowMs);
   Act topAct() const { return top.act; }
   Act bottomAct() const { return bottom.act; }
+  uint32_t eyesKind() const { return eyes; }
   void setSplashes(SplashList&& list) { splashes = std::move(list); }
   uint32_t splashPosition() const { return splashes.position(); }
 
@@ -45,10 +46,8 @@ private:
   Line bottom{Act::SPLASH, Act::SPLASH, Act::VISITOR, 2000, 10000};
   SplashList splashes;
   std::string splash;  // A copy: the list can be replaced while it passes
-  uint32_t parade = 0;
-  uint32_t visitor = 0;
-  uint32_t eyes = 0;
-  bool winked = false;
+  static constexpr uint32_t NONE_YET = UINT32_MAX;
+  uint32_t parade = NONE_YET, visitor = NONE_YET, eyes = NONE_YET;  // The last one of each
   uint32_t eyesSinceMs = 0, eyesRestMs = 0;  // Kept over a clip. Due at once after a start
 
   bool eyesDue(uint32_t nowMs) const { return nowMs - eyesSinceMs >= eyesRestMs; }

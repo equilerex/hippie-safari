@@ -22,7 +22,7 @@ On the box since 2026-12-27, still to be tried by hand.
 
 - Dashboard: the buttons have the names on the box, in its order, also those nobody pressed.
 - The two lines of the waiting screen move on their own: the animal parade and the wave take turns at the top, texts and a single animal at the bottom, after pauses of different lengths, 10 seconds at most.
-- Now and then, and with a wink right after the start, the logo fades out and something looks back from the dark: a pair of eyes, one that winks, a cat, a chameleon, a predator or HAL 9000.
+- Now and then, and right after the start, the logo fades out and something looks back from the dark: a pair of eyes, one that winks, a cat, a chameleon, a predator or HAL 9000.
 - The web version shows the real screen of the box: the same code draws it, with all animations.
 - A play button that moves instead of the word "Playing".
 - The logo, the animals and long clip names start and stop softly.

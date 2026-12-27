@@ -76,15 +76,13 @@ void StandbyShow::begin(Line& line, Act act, uint32_t nowMs) {
   line.act = act;
   line.startMs = nowMs;
   // Never the same twice in a row
-  auto another = [this](uint32_t last, uint32_t count) { return (last + 1 + random() % (count - 1)) % count; };
+  auto another = [this](uint32_t last, uint32_t count) {
+    return last == NONE_YET ? random() % count : (last + 1 + random() % (count - 1)) % count;
+  };
   if (act == Act::QUIET) line.restMs = line.minRestMs + random() % (line.maxRestMs - line.minRestMs);
   if (act == Act::SPLASH) splash = splashes.next();
   if (act == Act::PARADE) parade = another(parade, PARADE_COUNT);
-  if (act == Act::EYES) {
-    // A wink first: whoever switches the box on sees that it is well
-    eyes = winked ? another(eyes, EyesInTheDark::KIND_COUNT) : (uint32_t)EyesInTheDark::Kind::WINK;
-    winked = true;
-  }
+  if (act == Act::EYES) eyes = another(eyes, EyesInTheDark::KIND_COUNT);
   if (act == Act::VISITOR) visitor = another(visitor, VISITOR_COUNT);
 }
 
