@@ -195,6 +195,15 @@ uint32_t DisplayManagerImpl::missedAnswerCount() const { return missedAnswers; }
 
 // ---- The task
 
+void DisplayManagerImpl::setSplashes(SplashList&& list) {
+  if (!available) return;
+  SplashList* arriving = new SplashList(std::move(list));
+  portENTER_CRITICAL(&noteLock);
+  std::swap(arriving, arrivedSplashes);
+  portEXIT_CRITICAL(&noteLock);
+  delete arriving;  // One the task never took
+}
+
 void DisplayManagerImpl::drawForever() {
   Screen screen;
   uint32_t number = 0, shownSinceMs = 0, waitMs = 0, repairedMisses = missedAnswers, repairedMs = 0;
@@ -205,7 +214,11 @@ void DisplayManagerImpl::drawForever() {
     bool isNew = wantedNumber != number;
     if (isNew) screen = wanted;
     number = wantedNumber;
+    SplashList* splashes = arrivedSplashes;
+    arrivedSplashes = nullptr;
     portEXIT_CRITICAL(&noteLock);
+    if (splashes) standbyShow.setSplashes(std::move(*splashes));
+    delete splashes;
     if (!isNew && screen.standbyAfterMs && millis() - shownSinceMs >= screen.standbyAfterMs) {
       screen = standbyScreen();
       isNew = true;

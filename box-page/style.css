@@ -7,6 +7,8 @@ header { display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: baseline
 h1 { font: 700 1.7rem/1.2 Georgia, serif; color: var(--gold); }
 h1 small { font: 1rem system-ui, sans-serif; color: var(--sand); }
 h2 { margin: 1.5rem 0 .5rem; font: 700 1.25rem Georgia, serif; color: var(--gold); }
+h3 { margin: 1.25rem 0 .25rem; font: 700 1.05rem Georgia, serif; }
+h3 small { color: var(--sand); font-weight: normal; }
 a { color: var(--gold); }
 p { max-width: 65ch; }
 .quiet { color: var(--sand); font-size: .95rem; }
@@ -38,6 +40,9 @@ li.dropped > button { background: #b08a4533; }
 .details { padding: 0 .25rem .75rem; }
 .details audio { display: block; width: 100%; margin: .5rem 0; }
 .row { display: flex; flex-wrap: wrap; gap: .25rem .75rem; align-items: center; justify-content: space-between; padding: .5rem .25rem; }
+.row .bar { margin: 0; }
+.row > div:first-child:not(:last-child) { flex: 1 1 16rem; }
+.gone > div:first-child { opacity: .6; text-decoration: line-through; }
 .row > div { min-width: 0; overflow-wrap: anywhere; }
 .open { color: var(--open); font-weight: 600; }
 .bad { color: var(--bad); }

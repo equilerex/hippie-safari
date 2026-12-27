@@ -11,6 +11,7 @@ constexpr const char* TRASH = "/trash";
 constexpr const char* CHANGES = "/card-changes.txt";
 constexpr const char* CLIP_LIST = "/clip-list.txt";
 constexpr const char* SETTINGS = "/safari-conf.json";
+constexpr const char* SPLASHES_FILE = "/splashes.txt";
 
 // Absolute, no "." or "..", no empty part. Enough to read a file that is there, "/" included.
 bool isSafe(const std::string& path);

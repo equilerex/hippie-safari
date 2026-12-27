@@ -32,6 +32,7 @@ private:
   bool available = false;
 
   Screen wanted;                                      // Shared with the task, behind noteLock
+  SplashList* arrivedSplashes = nullptr;              // The same, until the task takes it
   uint32_t wantedNumber = 0;                          // Counts the notes, so the task sees a new one
   portMUX_TYPE noteLock = portMUX_INITIALIZER_UNLOCKED;
   SemaphoreHandle_t pins = nullptr;                   // Held while something is sent to the display
@@ -68,6 +69,8 @@ public:
   // Started: the settings for a few seconds, then standby
   void showReady(uint8_t speedPercent, uint8_t volumePercent);
   void showSettings(uint8_t speedPercent, uint8_t volumePercent) override;
+  // The lines of the standby screen
+  void setSplashes(SplashList&& list);
   uint32_t slowestFrameUs() const { return frameUs; }
   uint32_t missedAnswerCount() const;
   // The audio driver takes over the pins of the display while it starts. Call these around it.

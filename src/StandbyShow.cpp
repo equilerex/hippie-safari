@@ -2,7 +2,6 @@
 
 #include <cmath>
 #include "Marquee.h"
-#include "Splashes.h"
 
 constexpr const char* TITLE = "Hippy Safari";
 constexpr int TITLE_Y = 28;
@@ -44,7 +43,7 @@ void StandbyShow::begin(Act next, uint32_t nowMs) {
   actStartMs = nowMs;
   // Never the same twice in a row
   auto another = [this](uint32_t last, uint32_t count) { return (last + 1 + random() % (count - 1)) % count; };
-  if (act == Act::SPLASH) splash = another(splash, SPLASH_COUNT);
+  if (act == Act::SPLASH) splash = splashes.next(random);
   if (act == Act::PARADE) parade = another(parade, PARADE_COUNT);
   if (act == Act::VISITOR) visitor = another(visitor, VISITOR_COUNT);
 }
@@ -77,8 +76,8 @@ bool StandbyShow::drawAct(u8g2_t* screen, uint32_t ms) {
   switch (act) {
     case Act::SPLASH:
       useTitleFont(screen);
-      if (Marquee::hasPassed(u8g2_GetStrWidth(screen, SPLASHES[splash]), ms)) return false;
-      u8g2_DrawStr(screen, Marquee::passX(ms), BOTTOM_Y, SPLASHES[splash]);
+      if (Marquee::hasPassed(u8g2_GetStrWidth(screen, splash.c_str()), ms)) return false;
+      u8g2_DrawStr(screen, Marquee::passX(ms), BOTTOM_Y, splash.c_str());
       return true;
 
     // The title leaves, the animals follow, the title comes back to where it was

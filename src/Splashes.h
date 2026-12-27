@@ -1,8 +1,7 @@
 #ifndef SPLASHES_H
 #define SPLASHES_H
 
-// Lines that pass under "Hippy Safari" while the box waits for a visitor. Add or change them freely.
-// Up to 99 bytes, letters of Western European languages only (the font has no others).
+// Shown when the card has no /splashes.txt. The real list is there, edited on the files page.
 constexpr const char* SPLASHES[] = {
     "Please do not feed the hippies",
     "The hippies can smell fear. And snacks.",
@@ -25,6 +24,5 @@ constexpr const char* SPLASHES[] = {
     "Scientists remain confused",
     "But who watches the watchers?",
 };
-constexpr unsigned SPLASH_COUNT = sizeof(SPLASHES) / sizeof(SPLASHES[0]);
 
 #endif  // SPLASHES_H

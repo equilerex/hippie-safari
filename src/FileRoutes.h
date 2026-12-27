@@ -33,6 +33,8 @@ public:
     std::function<bool()> flushLog;
     // The saved clip list is wrong from now on
     std::function<void()> forgetClipList;
+    // The lines of the standby screen were changed. They need no restart.
+    std::function<void()> splashesChanged;
     std::function<time_t()> readClock;
   };
 

@@ -8,6 +8,7 @@
 #include <SD.h>
 #include "SystemManagerImpl.h"
 #include "ButtonManagerImpl.h"
+#include "CardPath.h"
 #include "../include/Config.h"
 
 // Instantiate extern variables from Config.h
@@ -117,6 +118,7 @@ bool SystemManagerImpl::initialize() {
     return logger->getQueueSize() == 0;
   };
   filesBox.forgetClipList = [this]() { contentMgr->forgetSavedList(); };
+  filesBox.splashesChanged = [this]() { splashesUnread = true; };
   filesBox.readClock = []() { return time(nullptr); };
   webServerMgr->files().setBox(filesBox);
   webServerMgr->setPageListener([this]() {
@@ -293,6 +295,7 @@ bool SystemManagerImpl::initializeSubsystems() {
   // Optional /safari-conf.json override for button/easter-egg timings (SD already mounted above)
   uint8_t unsavedVolume = g_tuning.volumePercent, unsavedSpeed = g_tuning.speedPercent;
   g_tuning.loadFromSD();
+  loadSplashes();
   if (settingsUnsaved) {
     g_tuning.volumePercent = unsavedVolume;
     g_tuning.speedPercent = unsavedSpeed;
@@ -381,6 +384,7 @@ void SystemManagerImpl::update() {
   }
   serveVisitors();
   saveSettingsWhenQuiet();
+  if (splashesUnread && !audioPlayer->isPlaying()) loadSplashes();
   checkCardWhenQuiet();
   restartForChangedFiles();
   if (webServerMgr && webServerMgr->files().pauseRequested()) pauseForFlash();
@@ -404,6 +408,22 @@ void SystemManagerImpl::serveVisitors() {
   }
   if (audioPlayer->isPlaying()) lastUseMs = millis();
   else audioPlayer->process();  // Switches the amplifier off
+}
+
+// Read once into memory, while nothing plays: the screen never waits for the card, nor the sound for the screen
+void SystemManagerImpl::loadSplashes() {
+  splashesUnread = false;
+  std::string text;
+  File file = SD.open(CardPath::SPLASHES_FILE);
+  size_t size = file && !file.isDirectory() ? min(file.size(), SplashList::MAX_FILE_BYTES) : 0;
+  if (size && ESP.getMaxAllocHeap() < size * 3) return;  // The list from before stays
+  if (size) {
+    text.resize(size);
+    text.resize(file.read((uint8_t*)&text[0], size));
+  }
+  SplashList list(text);
+  Serial.printf("[SCREEN] %u texts%s\n", (unsigned)list.count(), size ? "" : " (built in)");
+  displayMgr->setSplashes(std::move(list));
 }
 
 void SystemManagerImpl::settingsChanged() {

@@ -4,6 +4,7 @@
 #include <lwip/sockets.h>
 #include "FileRoutes.h"
 #include "CardPath.h"
+#include "SplashList.h"
 #include "ModeConfigParser.h"
 #include "FilesPage.h"  // Generated from box-page/ by scripts/embed-files-page.py
 #include "../include/Config.h"
@@ -288,6 +289,7 @@ void FileRoutes::answerPiece() {
 
 // Nothing when the file can go into place
 const char* FileRoutes::problemInUpload(const std::string& path, size_t size) {
+  if (CardPath::isSame(path, CardPath::SPLASHES_FILE)) return size > SplashList::MAX_FILE_BYTES ? "The list of texts can be 24 KB at most" : nullptr;
   bool isConfig = CardPath::isTimeConfig(path), isSettings = CardPath::isSame(path, CardPath::SETTINGS);
   if (!isConfig && !isSettings) return nullptr;
   if (size == 0 || size > MAX_JSON_BYTES) return "The box cannot read this file: empty or over 8 KB";
@@ -383,6 +385,7 @@ void FileRoutes::requestPause() {
 bool FileRoutes::prepareChange(const std::string& path) {
   // Nothing locks a file on the card. Removing one that plays would damage others.
   if (CardPath::isInside(path, PATH_AUDIO_ROOT)) box.stopClip();
+  if (CardPath::isSame(path, CardPath::SPLASHES_FILE)) box.splashesChanged();
   if (!CardPath::needsRestart(path)) return true;
   if (!changed || SD.exists(CardPath::CLIP_LIST)) box.forgetClipList();
   changed = true;

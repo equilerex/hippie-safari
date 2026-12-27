@@ -10,7 +10,17 @@ On the box since 2026-12-27, still to be tried by hand.
 
 - Volume and talking speed at the box: hold the secret button for 3 s, then the first four buttons change them. The screen shows both.
 - Every volume change is logged with the old and the new level, and whether it was made at the box or on the page. Speed changes too.
+- 151 new texts for the waiting screen. They are in `splashes.txt` on the card, and the files page has a tab to add, change and remove them.
+- The dashboard on the box links to the welcome page, and that one to the online version and GitHub.
 - Dashboard: volume over time, a list of all changes, and the longest time a button was held in each session.
+
+### Changed
+
+- The waiting screen shows every text once in a random order before any comes again.
+
+### Fixed
+
+- `npm run box -- <folder>` did not start.
 
 ## 2026-12-27: Files page, livelier screen, safer updates
 

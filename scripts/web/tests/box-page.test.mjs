@@ -13,6 +13,7 @@ import { PRESETS, isOpenAt, presetSchedule, readSchedule, scheduleProblem, write
 import { PIECE_BYTES, connectCard, nameProblem, oldPlace, whyIgnored } from '../../../box-page/card.js';
 import { fitsTheBox, readWavHeader, writeWav } from '../../../box-page/sound.js';
 import { countText, groupVisits, matches, readLog, writeLog } from '../../../box-page/telemetry.js';
+import { MAX_TEXTS_BYTES, readTexts, textProblem, tidyText, writeTexts } from '../../../box-page/texts.js';
 import { bootFirmware } from '../../../web/js/firmware.js';
 import createModule from '../../../web/build/firmware.mjs';
 
@@ -228,3 +229,28 @@ test('a log that grew since it was opened is not overwritten', () => withBox(und
   await assert.rejects(card.write(log, new Blob(['x']), { replace: true, expected: size }), { status: 409 });
   await card.write(log, new Blob(['x']), { replace: true, expected: size + 11 });
 }));
+
+test('the texts of the screen come back as they were, with their headings', () => {
+  const content = '# Wildlife\nOne\nTwo\n\n# Empty\n\n# Wholesome\nThree\n';
+  assert.equal(writeTexts(readTexts(content)), content);
+  assert.deepEqual(readTexts('\ufeffLoose\r\n\r\n#Named\r\n One \r\n'), [{ heading: '', texts: ['Loose'] }, { heading: 'Named', texts: ['One'] }]);
+  assert.deepEqual(readTexts(''), [{ heading: '', texts: [] }]);
+  assert.equal(writeTexts(readTexts('')), '');
+});
+
+test('a text the screen cannot show is refused, what phones type is made to fit', () => {
+  assert.equal(tidyText('  It\u2019s \u201con\u201d \u2013 now\u2026 '), 'It\'s "on" - now...');
+  assert.equal(textProblem('K\u00f8benhavn'), '');
+  assert.match(textProblem('Love \u{1f49c}'), /cannot show \u{1f49c}/u);
+  assert.match(textProblem('# one'), /#/);
+  assert.match(textProblem('x'.repeat(100)), /100 letters/);
+  assert.notEqual(textProblem(''), '');
+});
+
+test('the list for the card has only texts the box shows whole', () => {
+  const content = fs.readFileSync(new URL('../../../sd-card-sample/splashes.txt', import.meta.url), 'utf8');
+  const texts = readTexts(content).flatMap((group) => group.texts);
+  assert.deepEqual(texts.filter((text) => textProblem(text)), []);
+  assert.equal(new Set(texts).size, texts.length);
+  assert.ok(content.length < MAX_TEXTS_BYTES);
+});

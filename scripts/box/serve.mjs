@@ -43,6 +43,7 @@ export function makeCard(root) {
     }
   }
   put('logs/2026-12-27.json', lines.map((line) => `${JSON.stringify(line)}\n`).join(''));
+  put('splashes.txt', '# Wildlife\nDo not feed the hippies\nCurrently in season: glitter\n\n# Wholesome\nSomeone saved you a seat\n');
   put('safari-conf.json', '{ "volumePercent": 60 }\n');
 }
 
@@ -86,6 +87,7 @@ export function startBox({ root, port = 0, lose = () => '' }) {
         const config = JSON.parse(fs.readFileSync(local('/upload.part'), 'utf8'));
         if (!config.timeWindows?.length && !config.startTime) throw fail(422, 'The box cannot read these times');
       }
+      if (file === '/splashes.txt' && Number(size) > 24000) throw fail(422, 'The list of texts can be 24 KB at most');
       if (expected !== undefined && sizeOf(file) !== Number(expected)) throw fail(409, 'The file changed since you opened it');
       if (exists(file) && replace !== '1') throw fail(409, 'There is a file with this name');
       change(file);

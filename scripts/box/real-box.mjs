@@ -39,6 +39,13 @@ export async function openCard() {
   const card = connectCard({ base: BASE });
   const settings = new URL('../../local.ini', import.meta.url);
   const password = fs.existsSync(settings) ? fs.readFileSync(settings, 'utf8').match(/^files_password\s*=\s*(.*\S)/m)?.[1] : null;
-  await card.login(password ?? 'hippie-safari');
+  try {
+    await card.login(password ?? 'hippie-safari');
+  } catch (error) {
+    // The password was changed in local.ini and the box has the one from before until it is flashed
+    if (error.status !== 401 || !process.env.OLD_FILES_PASSWORD) throw error;
+    await wait(2100);  // The box takes one try in two seconds
+    await card.login(process.env.OLD_FILES_PASSWORD);
+  }
   return card;
 }

@@ -75,12 +75,13 @@
   .filesLink { color: var(--ivory); padding: .6rem 0; }
   #boxNote:empty { display: none; }
   .controls label { display: flex; flex-direction: column; gap: .3rem; font-size: .95rem; color: var(--sand); max-width: 100%; }
-  input, button, #back, #pickLogs { font: inherit; font-size: 1rem; min-height: 44px; max-width: 100%; padding: .45rem .75rem; border: 1px solid var(--brass); border-radius: 2px; background: #0004; color: var(--ivory); color-scheme: dark; }
+  input, button, #back, #welcome, #pickLogs { font: inherit; font-size: 1rem; min-height: 44px; max-width: 100%; padding: .45rem .75rem; border: 1px solid var(--brass); border-radius: 2px; background: #0004; color: var(--ivory); color-scheme: dark; }
   input[type="number"] { width: 8rem; }
   ::file-selector-button { font: inherit; margin-right: .75rem; padding: 0 .75rem 0 0; border: 0; border-right: 1px solid var(--brass); background: none; color: var(--ivory); cursor: pointer; }
   button { cursor: pointer; background: linear-gradient(#d6b46d, #a37c37); color: #1d130c; }
   button:hover { filter: brightness(1.08); }
-  #back, #pickLogs { display: grid; place-items: center; text-decoration: none; }
+  #welcome[hidden] { display: none; }
+  #back, #welcome, #pickLogs { display: grid; place-items: center; text-decoration: none; }
   #back { position: absolute; z-index: 2; top: .75rem; left: .75rem; background: #120a06c0; }
   footer { max-width: 1400px; margin: 0 auto; padding: 0 clamp(.75rem, 2vw, 2rem) 2rem; font-size: .95rem; }
   /* The little screen on the box */
@@ -207,6 +208,7 @@
   <nav aria-label="Sections"><a href="#top">Overview</a><a href="#when">When</a><a href="#what">Buttons</a><a href="#how">Listening</a><a href="#found">Eggs</a><a class="boxOnly" href="#box">Box</a></nav>
   <div class="desk">
     <div id="status" role="status">Select log files to begin.</div>
+    <a id="welcome" hidden>Volume, speed and links</a>
     <a id="pickLogs" href="#keep">Open a file from the box</a>
   </div>
   <div class="tiles" id="tiles"></div>
@@ -522,6 +524,8 @@ async function loadBoxSettings() {
     askBox('/speed').then(answer => { speed.show(answer); $('speedLabel').hidden = false; }).catch(() => {});  // Newer than the other two
   } catch (error) { return; }
   $('boxSettings').hidden = false;
+  $('welcome').href = '/welcome';
+  $('welcome').hidden = false;
   setInterval(showClock, 1000);
   if (Math.abs(boxClockAhead) > 120) {
     $('settings').open = true;

@@ -20,7 +20,8 @@ input{display:block;width:100%;height:2.5rem;margin:0;accent-color:#d6b46d}
 <label>Talking speed <output></output><input type="range" id="speed" min="100" max="200" step="10"></label>
 <label>Volume <output></output><input type="range" id="volume" min="15" max="100" step="5"></label>
 <small id="note" role="status">Everybody at the box hears the change.</small></div>
-<p><small>To see the numbers later at home, open <a href="http://192.168.4.1/">http://192.168.4.1</a> in your normal browser and tap Save telemetry file at the bottom. Then open that file at <a href="https://safari.jookoi.com/telemetry/">safari.jookoi.com/telemetry</a>.</small></p></main><script>
+<p><small>To see the numbers later at home, open <a href="http://192.168.4.1/">http://192.168.4.1</a> in your normal browser and tap Save telemetry file at the bottom. Then open that file at <a href="https://safari.jookoi.com/telemetry/">safari.jookoi.com/telemetry</a>.</small></p>
+<p>Once you have internet again:<br><a href="https://safari.jookoi.com/">Play it online</a> &middot; <a href="https://github.com/equilerex/hippie-safari">How it is made</a></p></main><script>
 const ask=(path,method)=>fetch(path,{method}).then(r=>{if(!r.ok)throw 0;return r.json()});
 for(const id of ['speed','volume']){
 const slider=document.getElementById(id),out=slider.previousElementSibling;let timer=0;
