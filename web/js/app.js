@@ -137,9 +137,24 @@ async function start() {
   let isPlaying = false;
   let lastClip = null;
   let replaying = false;
+  // Like the screen of the box (src/Marquee.h): text that is too long waits, leaves to the left and
+  // comes in again from the right
+  const showLine = (line, text) => {
+    line.getAnimations().forEach((animation) => animation.cancel());
+    line.classList.remove('scrolls');
+    line.textContent = text;
+    const screenWidth = line.parentElement.clientWidth;
+    if (line.scrollWidth <= line.clientWidth || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    line.classList.add('scrolls');
+    const screens = line.offsetWidth / screenWidth;
+    const msPerScreen = 128 / 45 * 1000;
+    const start = `translateX(${100 / screens}%)`;
+    line.animate([{ transform: 'none' }, { transform: 'translateX(-100%)' }], { delay: 1200, duration: screens * msPerScreen });
+    line.animate([{ transform: start }, { transform: 'translateX(-100%)' }], { delay: 1200 + screens * msPerScreen, duration: (screens + 1) * msPerScreen, iterations: Infinity });
+  };
   const showDisplay = (line1, line2) => {
-    byId('oledLine1').textContent = line1;
-    byId('oledLine2').textContent = line2;
+    showLine(byId('oledLine1'), line1);
+    showLine(byId('oledLine2'), line2);
   };
   let display = ['', ''];
   const endReplay = () => {

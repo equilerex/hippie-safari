@@ -98,7 +98,7 @@ public:
   void showNowPlaying(const char* filename, size_t, size_t, bool egg) override {
     std::string name = filename ? filename : "";
     name = name.substr(0, name.rfind('.'));
-    hookDisplay(egg ? "Naughty <3:" : "Playing:", name.c_str());
+    hookDisplay(egg ? "Naughty <3: Easter egg" : "Playing:", name.c_str());
   }
   void showStandby() override { hookDisplay("Hippy Safari", ""); }
   void showDebug(const char* line1, const char* line2) override {

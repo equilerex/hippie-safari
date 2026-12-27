@@ -211,6 +211,7 @@ bool AudioPlayerImpl::playFile(const char* filePath) {
     decoded->begin();
 
     playing = true;
+    gapStartMs = gapMs = 0;
     sampleRate = wavInfo.sampleRate;
     dataStart = wavInfo.dataStart;
     dataEnd = min((uint32_t)currentFile.size(), wavInfo.dataStart + wavInfo.dataBytes);
@@ -270,6 +271,12 @@ bool AudioPlayerImpl::process() {
     if (ampOn && millis() - lastPlayingMs > AMP_OFF_AFTER_MS) setAmp(false);
     return true;
   }
+  // Time since the last call while a clip plays. The sound buffer runs dry when it is too long.
+  if (gapStartMs) gapMs = max<uint32_t>(gapMs, millis() - gapStartMs);
+  struct RememberEnd {
+    uint32_t& at;
+    ~RememberEnd() { at = millis(); }
+  } rememberEnd{gapStartMs};
   lastPlayingMs = millis();
   if (fast) return processFast();
 

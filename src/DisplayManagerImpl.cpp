@@ -1,153 +1,261 @@
-#include "DisplayManagerImpl.h"
 #include <Arduino.h>
-#include <string.h>
+#include <cstring>
+#include <driver/gpio.h>
+#include <soc/gpio_struct.h>
+#include "DisplayManagerImpl.h"
+#include "Marquee.h"
+#include "Splashes.h"
 
-void DisplayManagerImpl::truncateFilename(char *dest, size_t maxlen, const char *src)
-{
-  if (!src)
-  {
-    dest[0] = '\0';
-    return;
-  }
+constexpr uint8_t PIN_OLED_SDA = 5;
+constexpr uint8_t PIN_OLED_SCL = 22;
+constexpr uint32_t FRAME_MS = 30;            // Rest between two frames
+constexpr uint32_t SETTINGS_SHOWN_MS = 4000;
+constexpr uint32_t QUIET_MS = 9000;          // Between two splashes
+constexpr BaseType_t DRAWING_CORE = 0;     // loop() with the sound runs on core 1
+constexpr UBaseType_t DRAWING_PRIORITY = 1;  // Wi-Fi is on the same core and goes first
 
-  // Extract basename (after last /)
-  const char *basename = strrchr(src, '/');
-  if (basename)
-  {
-    basename++; // Skip the /
-  }
-  else
-  {
-    basename = src;
-  }
+// ---- Bits to the display. U8g2 sets up a pin again for every bit, which took 0.4 s for a screen.
+// These pins stay open drain and are only switched.
 
-  // Strip extension (.wav, .mp3, etc.)
-  size_t len = strlen(basename);
-  const char *ext = strrchr(basename, '.');
-  if (ext)
-  {
-    len = ext - basename;
-  }
+static uint32_t missedAnswers = 0;  // The display confirms every byte
 
-  // Truncate to maxlen
-  if (len > maxlen - 1)
-  {
-    len = maxlen - 1;
-  }
+static inline void setPin(uint8_t pin, bool high) {
+  if (high) GPIO.out_w1ts = 1UL << pin;
+  else GPIO.out_w1tc = 1UL << pin;
+}
+static inline void halfBit() { ets_delay_us(1); }
 
-  strncpy(dest, basename, len);
-  dest[len] = '\0';
+static void sendByte(uint8_t value) {
+  for (int bit = 7; bit >= 0; bit--) {
+    setPin(PIN_OLED_SDA, value >> bit & 1);
+    halfBit();
+    setPin(PIN_OLED_SCL, true);
+    halfBit();
+    setPin(PIN_OLED_SCL, false);
+  }
+  setPin(PIN_OLED_SDA, true);
+  halfBit();
+  setPin(PIN_OLED_SCL, true);
+  halfBit();
+  if (GPIO.in >> PIN_OLED_SDA & 1) missedAnswers++;
+  setPin(PIN_OLED_SCL, false);
 }
 
-bool DisplayManagerImpl::initialize(TwoWire *bus)
-{
-  this->bus = bus;
+static uint8_t sendToDisplay(u8x8_t* u8x8, uint8_t message, uint8_t count, void* data) {
+  switch (message) {
+    case U8X8_MSG_BYTE_INIT:
+      for (uint8_t pin : {PIN_OLED_SDA, PIN_OLED_SCL}) {
+        gpio_config_t config = {};
+        config.pin_bit_mask = 1ULL << pin;
+        config.mode = GPIO_MODE_INPUT_OUTPUT_OD;
+        config.pull_up_en = GPIO_PULLUP_ENABLE;
+        setPin(pin, true);
+        gpio_config(&config);
+      }
+      break;
+    case U8X8_MSG_BYTE_START_TRANSFER:
+      setPin(PIN_OLED_SDA, false);
+      halfBit();
+      setPin(PIN_OLED_SCL, false);
+      sendByte(u8x8_GetI2CAddress(u8x8));
+      break;
+    case U8X8_MSG_BYTE_SEND:
+      for (uint8_t i = 0; i < count; i++) sendByte(static_cast<uint8_t*>(data)[i]);
+      break;
+    case U8X8_MSG_BYTE_END_TRANSFER:
+      setPin(PIN_OLED_SDA, false);
+      halfBit();
+      setPin(PIN_OLED_SCL, true);
+      halfBit();
+      setPin(PIN_OLED_SDA, true);
+      halfBit();
+      break;
+  }
+  return 1;
+}
 
-  // Its own bus: GPIO 5 (SDA) and GPIO 22 (SCL). Slow, a full screen takes about 0.4 s
-  if (!display) display = new U8G2_SH1106_128X64_NONAME_F_SW_I2C(U8G2_R0, 22, 5, U8X8_PIN_NONE);
+// ---- Called from loop(): leave a note
+
+void DisplayManagerImpl::setLine(Screen& screen, uint8_t index, const char* text, uint8_t y, bool centered) {
+  Line& line = screen.lines[index];
+  snprintf(line.text, sizeof(line.text), "%s", text ? text : "");
+  line.y = y;
+  line.centered = centered;
+}
+
+bool DisplayManagerImpl::initialize(TwoWire*) {
+  if (available) return true;
+  display = new U8G2_SH1106_128X64_NONAME_F_SW_I2C(U8G2_R0, PIN_OLED_SCL, PIN_OLED_SDA, U8X8_PIN_NONE);
+  display->getU8x8()->byte_cb = sendToDisplay;
   display->initDisplay();
-  available = true;
-  showStarting(0);
+  Screen start;
+  setLine(start, 0, "Hippy Safari", 32, true);
+  start.startPercent = 0;
+  draw(start, 0, true);
   display->setPowerSave(0);  // On, after the noise in its memory is overwritten
-  return true;
-}
 
-void DisplayManagerImpl::showStarting(uint8_t percent)
-{
-  if (!available || !display)
-    return;
-
-  if (!startingShown)
-  {
-    display->clearBuffer();
-    display->setFont(u8g2_font_mystery_quest_24_tf);
-    display->drawStr((128 - display->getStrWidth("Hippy Safari")) / 2, 32, "Hippy Safari");
-  }
-  // Rows 6 and 7 of 8, so later calls can send only these
-  display->drawFrame(14, 50, 100, 10);
-  display->drawBox(14, 50, percent > 100 ? 100 : percent, 10);
-  if (startingShown)
-    display->updateDisplayArea(0, 6, 16, 2);
-  else
-    display->sendBuffer();
-  startingShown = true;
-}
-
-void DisplayManagerImpl::restorePins()
-{
-  if (!available || !display)
-    return;
-  display->initDisplay();
-  display->setPowerSave(0);
-}
-
-bool DisplayManagerImpl::isAvailable() const
-{
+  pins = xSemaphoreCreateMutex();
+  available = pins && xTaskCreatePinnedToCore([](void* self) { static_cast<DisplayManagerImpl*>(self)->drawForever(); }, "display",
+                                              4096, this, DRAWING_PRIORITY, &drawingTask, DRAWING_CORE) == pdPASS;
   return available;
 }
 
-void DisplayManagerImpl::showNowPlaying(const char *filename, size_t bytesRead, size_t totalBytes, bool isEasterEgg)
-{
-  if (!available || !display)
-    return;
-
-  // Mystery Quest 24 characters are wide; truncate to 12 chars to ensure it fits on screen
-  char basename[13];
-  truncateFilename(basename, sizeof(basename), filename);
-
-  display->clearBuffer();
-  display->setFont(u8g2_font_mystery_quest_24_tf);
-
-  // Draw header
-  display->drawStr(0, 24, isEasterEgg ? "Naughty <3:" : "Playing:");
-
-  // Draw track name
-  display->drawStr(0, 52, basename);
-
-  display->sendBuffer();
+void DisplayManagerImpl::show(const Screen& screen) {
+  if (!available) return;
+  portENTER_CRITICAL(&noteLock);
+  wanted = screen;
+  wantedNumber++;
+  portEXIT_CRITICAL(&noteLock);
+  xTaskNotifyGive(drawingTask);
 }
 
-void DisplayManagerImpl::showStandby()
-{
-  if (!available || !display)
-    return;
-
-  display->clearBuffer();
-  display->setFont(u8g2_font_mystery_quest_24_tf);
-  int w = display->getStrWidth("Hippy Safari");
-  display->drawStr((128 - w) / 2, 32, "Hippy Safari");
-  display->sendBuffer();
+void DisplayManagerImpl::showStarting(uint8_t percent) {
+  Screen screen;
+  setLine(screen, 0, "Hippy Safari", 32, true);
+  screen.startPercent = min<uint8_t>(percent, 100);
+  show(screen);
 }
 
-void DisplayManagerImpl::showDebug(const char *line1, const char *line2)
-{
-  if (!available || !display)
-    return;
+void DisplayManagerImpl::showReady(uint8_t speedPercent, uint8_t volumePercent) {
+  char speed[20], volume[20];
+  if (speedPercent % 10) snprintf(speed, sizeof(speed), "Speed %u.%02ux", speedPercent / 100, speedPercent % 100);
+  else if (speedPercent % 100) snprintf(speed, sizeof(speed), "Speed %u.%ux", speedPercent / 100, speedPercent % 100 / 10);
+  else snprintf(speed, sizeof(speed), "Speed %ux", speedPercent / 100);
+  snprintf(volume, sizeof(volume), "Volume %u%%", volumePercent);
+  Screen screen;
+  setLine(screen, 0, speed, 24, true);
+  setLine(screen, 1, volume, 52, true);
+  screen.standbyAfterMs = SETTINGS_SHOWN_MS;
+  show(screen);
+}
 
-  display->clearBuffer();
-  display->setFont(u8g2_font_mystery_quest_24_tf);
-  if (line1)
-  {
-    int w = display->getStrWidth(line1);
-    display->drawStr((128 - w) / 2, 28, line1);
+void DisplayManagerImpl::showNowPlaying(const char* filename, size_t, size_t, bool isEasterEgg) {
+  if (!filename) filename = "";
+  const char* slash = strrchr(filename, '/');
+  char name[sizeof(Line::text)];
+  snprintf(name, sizeof(name), "%s", slash ? slash + 1 : filename);
+  if (char* ending = strrchr(name, '.')) *ending = '\0';
+  Screen screen;
+  setLine(screen, 0, isEasterEgg ? "Naughty <3: Easter egg" : "Playing:", 24, false);
+  setLine(screen, 1, name, 52, false);
+  show(screen);
+}
+
+DisplayManagerImpl::Screen DisplayManagerImpl::standbyScreen() {
+  Screen screen;
+  setLine(screen, 0, "Hippy Safari", 28, true);
+  screen.splashes = true;
+  return screen;
+}
+
+void DisplayManagerImpl::showStandby() { show(standbyScreen()); }
+
+void DisplayManagerImpl::showDebug(const char* line1, const char* line2) {
+  Screen screen;
+  setLine(screen, 0, line1, 28, true);
+  setLine(screen, 1, line2, 56, true);
+  show(screen);
+}
+
+void DisplayManagerImpl::clear() { show(Screen()); }
+
+void DisplayManagerImpl::releasePins() {
+  if (available) xSemaphoreTake(pins, portMAX_DELAY);  // At most one screen, about 30 ms
+}
+
+void DisplayManagerImpl::restorePins() {
+  if (!available) return;
+  display->initDisplay();
+  display->setPowerSave(0);
+  portENTER_CRITICAL(&noteLock);
+  wantedNumber++;  // Draw everything again
+  portEXIT_CRITICAL(&noteLock);
+  xSemaphoreGive(pins);
+  xTaskNotifyGive(drawingTask);
+}
+
+uint32_t DisplayManagerImpl::missedAnswerCount() const { return missedAnswers; }
+
+// ---- The task
+
+void DisplayManagerImpl::drawForever() {
+  Screen screen;
+  uint32_t number = 0, shownSinceMs = 0, waitMs = 0;
+  while (true) {
+    ulTaskNotifyTake(pdTRUE, waitMs ? pdMS_TO_TICKS(waitMs) : portMAX_DELAY);
+
+    portENTER_CRITICAL(&noteLock);
+    bool isNew = wantedNumber != number;
+    if (isNew) screen = wanted;
+    number = wantedNumber;
+    portEXIT_CRITICAL(&noteLock);
+    if (!isNew && screen.standbyAfterMs && millis() - shownSinceMs >= screen.standbyAfterMs) {
+      screen = standbyScreen();
+      isNew = true;
+    }
+    if (isNew) shownSinceMs = millis();
+
+    xSemaphoreTake(pins, portMAX_DELAY);
+    uint32_t startUs = micros();
+    waitMs = draw(screen, millis() - shownSinceMs, isNew);
+    frameUs = max<uint32_t>(frameUs, micros() - startUs);
+    xSemaphoreGive(pins);
   }
-  if (line2)
-  {
-    int w = display->getStrWidth(line2);
-    display->drawStr((128 - w) / 2, 56, line2);
-  }
-  display->sendBuffer();
 }
 
-void DisplayManagerImpl::clear()
-{
-  if (!available || !display)
-    return;
+uint32_t DisplayManagerImpl::draw(const Screen& screen, uint32_t shownMs, bool isNew) {
   display->clearBuffer();
-  display->sendBuffer();
+  display->setFont(u8g2_font_mystery_quest_24_tf);
+
+  bool moves[2] = {false, false};
+  for (uint8_t i = 0; i < 2; i++) {
+    const Line& line = screen.lines[i];
+    if (!line.text[0]) continue;
+    int width = display->getUTF8Width(line.text);
+    moves[i] = Marquee::scrolls(width);
+    int x = line.centered && !moves[i] ? (Marquee::SCREEN_WIDTH - width) / 2 : Marquee::startX(width, shownMs);
+    display->drawUTF8(x, line.y, line.text);
+  }
+  if (screen.startPercent >= 0) {
+    display->drawFrame(14, 50, 100, 10);
+    display->drawBox(14, 50, screen.startPercent, 10);
+  }
+  uint32_t waitMs = 0;
+  if (screen.splashes) moves[1] = drawSplash(isNew, waitMs);
+  if (moves[0] || moves[1]) waitMs = FRAME_MS;
+  else if (screen.standbyAfterMs) waitMs = screen.standbyAfterMs > shownMs ? screen.standbyAfterMs - shownMs : 1;
+
+  // A line that stands still is not sent again. Rows are 8 pixels high, and letters of both lines
+  // reach into rows 3 and 4, so these go with either.
+  if (isNew || (moves[0] && moves[1])) display->sendBuffer();
+  else if (moves[0]) display->updateDisplayArea(0, 0, 16, 5);
+  else display->updateDisplayArea(0, 3, 16, 5);
+  return waitMs;
 }
 
-const char *DisplayManagerImpl::getLastError() const
-{
-  return lastError;
+// True while a splash passes. Otherwise waitMs is the time to the next one.
+bool DisplayManagerImpl::drawSplash(bool isNew, uint32_t& waitMs) {
+  uint32_t nowMs = millis();
+  if (isNew) splash = nullptr;
+  if (isNew) splashSinceMs = nowMs;
+  if (!splash) {
+    uint32_t quietMs = nowMs - splashSinceMs;
+    if (quietMs < QUIET_MS) {
+      waitMs = QUIET_MS - quietMs;
+      return false;
+    }
+    static uint32_t last = 0;
+    last = (last + 1 + esp_random() % (SPLASH_COUNT - 1)) % SPLASH_COUNT;  // Never the same twice in a row
+    splash = SPLASHES[last];
+    splashSinceMs = nowMs;
+  }
+  uint32_t passingMs = nowMs - splashSinceMs;
+  if (Marquee::hasPassed(display->getUTF8Width(splash), passingMs)) {
+    splash = nullptr;
+    splashSinceMs = nowMs;
+    waitMs = QUIET_MS;
+    return false;
+  }
+  display->drawUTF8(Marquee::passX(passingMs), 56, splash);
+  return true;
 }

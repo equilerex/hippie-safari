@@ -13,7 +13,7 @@ Checked against `include/Config.h`, the managers in `src/` and the audio driver'
 |---|---|---|---|
 | Internal I2C | SDA 33, SCL 32 | ES8388 codec | Owned by the audio library. Attach nothing |
 | External I2C (`extI2C`, `Wire1`) | SDA 18, SCL 23 | RTC, button expanders | New devices go here |
-| OLED, bit-banged I2C | SDA 5, SCL 22 | OLED only | Blocks the CPU. Draw rarely |
+| OLED, bit-banged I2C | SDA 5, SCL 22 | OLED only | Blocks a CPU. Only the OLED task on core 0 uses it |
 
 | Address | Device | Bus |
 |---|---|---|

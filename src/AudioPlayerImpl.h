@@ -24,6 +24,8 @@ private:
   bool playing = false;
   bool ampOn = false;
   uint32_t lastPlayingMs = 0;
+  uint32_t gapStartMs = 0;
+  uint32_t gapMs = 0;
   uint32_t durationMs = 0;
   float currentVolume = DEFAULT_VOLUME_PERCENT / 100.0f;
   char lastError[256] = {0};
@@ -61,6 +63,8 @@ public:
   void setVolume(float vol) override;
   void setSpeed(float speed) override;
   bool isPlayingFast() const override { return fast; }
+  // In the clip that plays or played last
+  uint32_t longestGapMs() const { return gapMs; }
   bool needsTime() const override;
   float getVolume() const override;
   const AudioStreamState& getStreamState() const override;

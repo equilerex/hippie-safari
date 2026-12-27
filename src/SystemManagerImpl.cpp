@@ -89,7 +89,10 @@ bool SystemManagerImpl::initialize() {
     if (coordinator) coordinator->healthJson(json, sizeof(json));
     std::string health = json;
     health.pop_back();
-    return health + (health.size() > 1 ? "," : "") + "\"freeHeap\":" + std::to_string(ESP.getFreeHeap()) + "}";
+    return health + (health.size() > 1 ? "," : "") + "\"freeHeap\":" + std::to_string(ESP.getFreeHeap()) +
+           ",\"audioGapMs\":" + std::to_string(audioPlayer ? audioPlayer->longestGapMs() : 0) +
+           ",\"screenFrameMs\":" + std::to_string(displayMgr->slowestFrameUs() / 1000) +
+           ",\"screenMisses\":" + std::to_string(displayMgr->missedAnswerCount()) + "}";
   });
   webServerMgr->setKeepPlaying([this]() {
     feedLoopWDT();
@@ -159,7 +162,7 @@ bool SystemManagerImpl::initialize() {
 
   displayMgr->showStarting(20);
   bool ok = initializeSubsystems();
-  if (ok) displayMgr->showStandby();
+  if (ok) displayMgr->showReady(g_tuning.speedPercent, g_tuning.volumePercent);
   else displayMgr->showDebug("Problem:", contentMgr->getContentState().contentDiscovered ? "sound" : contentMgr->getContentState().sdAvailable ? "no clips" : "SD card");
   // After the subsystems, so the clock is set when it can be
   logger->logBoot(resetReasonName());
@@ -316,6 +319,7 @@ bool SystemManagerImpl::initializeSubsystems() {
   Serial.println("[BOOT] Ready");
 
   if (systemState == SystemState::INITIALIZING) displayMgr->showStarting(80);
+  displayMgr->releasePins();
   bool audioReady = audioPlayer->initialize();
   displayMgr->restorePins();
   if (!audioReady) {

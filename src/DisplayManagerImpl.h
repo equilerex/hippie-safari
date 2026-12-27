@@ -1,43 +1,74 @@
 #ifndef DISPLAYMANAGERIMPL_H
 #define DISPLAYMANAGERIMPL_H
 
-#include <cstring>
 #include <U8g2lib.h>
+#include <freertos/FreeRTOS.h>
+#include <freertos/semphr.h>
+#include <freertos/task.h>
 #include "../include/DisplayManager.h"
 #include "../include/Config.h"
 
-// OLED: 128x64 SH1106 at I2C addr 0x3C
-// Using SW_I2C (bit-banging) on GPIO 5 (SDA) / GPIO 22 (SCL)
-// Separate from extI2C (GPIO 18/23), no mutex needed
-constexpr uint8_t OLED_ADDR = 0x3C;
-
+// OLED: 128x64 SH1106 on two pins of its own, GPIO 5 (SDA) and GPIO 22 (SCL). Both I2C units of
+// the chip are taken, so the bits are sent by software. A task on the core that does not play sound
+// does that. The show functions only leave a note for it and return at once.
 class DisplayManagerImpl : public DisplayManager {
 private:
-  U8G2_SH1106_128X64_NONAME_F_SW_I2C* display = nullptr;
-  TwoWire* bus = nullptr;
-  bool available = false;
-  bool startingShown = false;
-  char lastError[256] = {0};
+  struct Line {
+    char text[100] = {0};  // UTF-8. The longest clip name has 90 bytes
+    uint8_t y = 0;         // Of the baseline
+    bool centered = false;
+  };
+  // Every screen is up to two lines. Whatever does not fit scrolls, no screen has code for it.
+  struct Screen {
+    Line lines[2];
+    int8_t startPercent = -1;     // Below the lines a progress bar, 0 to 100
+    bool splashes = false;        // Now and then a funny line passes at the bottom
+    uint32_t standbyAfterMs = 0;  // Then the standby screen takes over
+  };
 
-  // Helper: truncate filename to fit on display
-  void truncateFilename(char* dest, size_t maxlen, const char* src);
+  U8G2_SH1106_128X64_NONAME_F_SW_I2C* display = nullptr;
+  bool available = false;
+
+  Screen wanted;                                      // Shared with the task, behind noteLock
+  uint32_t wantedNumber = 0;                          // Counts the notes, so the task sees a new one
+  portMUX_TYPE noteLock = portMUX_INITIALIZER_UNLOCKED;
+  SemaphoreHandle_t pins = nullptr;                   // Held while something is sent to the display
+  TaskHandle_t drawingTask = nullptr;
+
+  void show(const Screen& screen);
+  static Screen standbyScreen();
+  static void setLine(Screen& screen, uint8_t index, const char* text, uint8_t y, bool centered);
+
+  // Only the task uses these
+  const char* splash = nullptr;
+  uint32_t splashSinceMs = 0;  // Start of this splash, or of the quiet time before the next
+  uint32_t frameUs = 0;        // The slowest since the start
+  void drawForever();
+  // Draws the screen as it is after shownMs. Returns how long it stays like that, 0 for good.
+  uint32_t draw(const Screen& screen, uint32_t shownMs, bool isNew);
+  bool drawSplash(bool isNew, uint32_t& waitMs);
 
 public:
   DisplayManagerImpl() = default;
-  ~DisplayManagerImpl() override { if (display) delete display; }
+  ~DisplayManagerImpl() override = default;  // Lives as long as the box runs
 
   bool initialize(TwoWire* bus) override;
-  bool isAvailable() const override;
+  bool isAvailable() const override { return available; }
   void showNowPlaying(const char* filename, size_t bytesRead = 0, size_t totalBytes = 0, bool isEasterEgg = false) override;
   void showStandby() override;
   void showDebug(const char* line1, const char* line2 = nullptr) override;
   void clear() override;
 
-  // The start screen with a progress bar, 0 to 100. Later calls only redraw the bar.
+  // The start screen with a progress bar, 0 to 100
   void showStarting(uint8_t percent);
-  // The audio driver takes over the pins of the display. Call after it has started.
+  // Started: the settings for a few seconds, then standby
+  void showReady(uint8_t speedPercent, uint8_t volumePercent);
+  uint32_t slowestFrameUs() const { return frameUs; }
+  uint32_t missedAnswerCount() const;
+  // The audio driver takes over the pins of the display while it starts. Call these around it.
+  void releasePins();
   void restorePins();
-  const char* getLastError() const override;
+  const char* getLastError() const override { return ""; }
 };
 
 #endif // DISPLAYMANAGERIMPL_H
