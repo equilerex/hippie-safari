@@ -7,9 +7,11 @@ import PlayerDeck from './components/listen-deck.js'
 import SpeedSlider from './components/speed-slider.js'
 import StatusLight from './components/status-light.js'
 import VoteButtons from './components/vote-buttons.js'
-import { myVote, start, state } from './state.js'
+import { start } from './load.js'
+import { state } from './state.js'
 import ResultsView from './views/results-view.js'
 import ScriptsView from './views/scripts-view.js'
+import { myVote } from './votes.js'
 
 // A new view needs a line here. Its id is the address after #.
 const views = [
@@ -38,7 +40,7 @@ const app = createApp({
       </a>
     </nav>
     <notes-login v-if="state.canVote" />
-    <p class="hud__run"><a href="../index.html">Play the box</a>You voted on {{ voted }} of {{ state.recordings.length }}</p>
+    <p class="hud__run"><a href="../index.html">Play the box</a><a href="https://github.com/equilerex/hippie-safari">GitHub</a>You voted on {{ voted }} of {{ state.recordings.length }}</p>
   </header>
   <div class="notices">
     <p v-if="state.error" class="notice notice--bad" role="alert">{{ state.error }}</p>

@@ -11,7 +11,8 @@ const read = (name) => fs.readFileSync(path.join(pageDir, name), 'utf8').replace
 
 // Modules in the order they need each other, app.js last. They share one scope, so a name may
 // exist only once over all of them.
-const MODULES = ['schedule.js', 'telemetry.js', 'texts.js', 'sound.js', 'card.js', 'app.js'];
+const MODULES = ['schedule.js', 'telemetry.js', 'texts.js', 'sound.js', 'card.js', 'ui.js', 'box.js',
+  'files-view.js', 'schedule-view.js', 'logs-view.js', 'texts-view.js', 'app.js'];
 
 export function bundlePage() {
   const script = MODULES.map(read).join('\n')

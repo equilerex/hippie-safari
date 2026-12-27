@@ -1,7 +1,7 @@
 import { state } from '../state.js'
 
 export default {
-  props: { title: { type: String, default: 'Documents' }, find: { type: String, default: 'Find a document' } },
+  props: { title: { type: String, default: 'Documents' }, find: { type: String, default: 'Find a document' }, none: { type: String, default: 'No documents yet. Put a .md file in narrations/.' } },
   data: () => ({ state, search: '' }),
   computed: {
     shown() {
@@ -21,6 +21,6 @@ export default {
         </button>
       </li>
     </ul>
-    <p v-if="!shown.length" class="empty">{{ search ? 'No document has this in its name.' : 'No documents yet. Put a .md file in narrations/.' }}</p>
+    <p v-if="!shown.length" class="empty">{{ search ? 'Nothing has this in its name.' : none }}</p>
   </panel-box>`,
 }

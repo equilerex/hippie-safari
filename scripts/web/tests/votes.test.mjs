@@ -109,6 +109,7 @@ test('everybody reads the notes, only the password writes, and the latest text c
   for (const [hash, text] of [['h1', 'wrong'], ['h1', 'wrong group'], ['h2', 'x'], ['h2', '']]) {
     assert.equal((await ask('test', { hash, clip: ONE, text })).status, 200);
   }
+  fs.appendFileSync(path.join(s.dir, 'notes.jsonl'), '{"hash":"cut o');  // The computer went off while writing
   const { notes } = await (await fetch(`${s.url}/api/notes`)).json();
   assert.equal((await fetch(`${s.url}/api/notes`, { method: 'POST', headers: { Origin: s.url }, body: '{}' })).status, 401);
   assert.deepEqual(Object.keys(notes), ['h1']);

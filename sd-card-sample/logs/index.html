@@ -398,9 +398,10 @@ const onSite = location.pathname.startsWith('/telemetry/');
 let events = [];
 let skippedLines = 0;
 let sessionRows = [];
+let loadedModel = null;  // buildModel() of these events
 
 const $ = id => document.getElementById(id);
-const escapeHtml = text => String(text).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const escapeHtml = text => String(text).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Every chart has its own colours: render() names the chart before drawing in it
 let layer = document.documentElement;
 const cssVar = name => getComputedStyle(layer).getPropertyValue(name).trim();
@@ -461,6 +462,7 @@ async function loadTexts(names, read) {
 function showEvents() {
   events.sort((a, b) => a.ts - b.ts || (a.up || 0) - (b.up || 0));
   nameEnds();
+  loadedModel = buildModel();
   render();
 }
 
@@ -581,7 +583,7 @@ let cardClips = null;
 async function loadCardClips(read) {
   try {
     cardClips = await read();
-    if (events.length) drawIn('allClips', () => renderAllClips(buildModel()));
+    if (events.length) drawIn('allClips', () => renderAllClips(loadedModel));
   } catch (error) { /* The list then has the clips of the logs */ }
 }
 const clipsOfEvent = event => loadCardClips(async () => {
@@ -603,13 +605,13 @@ const clipsOfBox = () => loadCardClips(async () => {
 
 // Opened from the web version: ?event= names whose visits to show
 async function loadFromWeb(event) {
-  // The bare address shows the newest event, the last one in the list
-  event ??= (await (await fetch('../events.json')).json()).at(-1).id;
   document.querySelectorAll('.boxOnly').forEach(node => { node.hidden = true; });
-  $('back').href = '../index.html?event=' + encodeURIComponent(event);
-  $('back').hidden = false;
-  clipsOfEvent(event);
   try {
+    // The bare address shows the newest event, the last one in the list
+    event ??= (await (await fetch('../events.json')).json()).at(-1).id;
+    $('back').href = '../index.html?event=' + encodeURIComponent(event);
+    $('back').hidden = false;
+    clipsOfEvent(event);
     const { api } = (await import('../config.js')).default;
     if (!api) throw new Error('no server');
     const response = await fetch(`${api}telemetry?event=${encodeURIComponent(event)}`);
@@ -621,6 +623,7 @@ async function loadFromWeb(event) {
     showEvents();
     $('status').textContent = `${shortType(event)}, web visits. ${$('status').textContent}, times in UTC`;
   } catch (error) {
+    if (picked) return;
     $('status').textContent = 'Telemetry is not available right now. You can still select log files.';
   }
 }
@@ -916,6 +919,8 @@ function renderNotes(model, sessions) {
 
 const HOUR = 3600;
 const spanOfDay = ts => Math.floor(ts / 86400);
+// Coarser steps for longer periods, so a line stays a line
+const stepFor = span => [HOUR / 4, HOUR, 3 * HOUR, 6 * HOUR].find(s => span / s <= 150) || 24 * HOUR;
 const onlyClocked = list => list.filter(i => i.ts > CLOCK_SET_TS);
 
 // Presses, listens, eggs and sessions as lines over the whole period
@@ -923,8 +928,7 @@ function renderTimeline(model, sessions) {
   const presses = onlyClocked(model.presses);
   if (!presses.length) return empty('timeline', 'No presses with a set clock.');
   const first = presses[0].ts, last = presses[presses.length - 1].ts;
-  // Coarser steps for longer periods, so a line stays a line
-  const step = [HOUR / 4, HOUR, 3 * HOUR, 6 * HOUR].find(s => (last - first) / s <= 150) || 24 * HOUR;
+  const step = stepFor(last - first);
   const line = (name, color, moments, more = {}) => {
     const buckets = new Map();
     moments.forEach(ts => addTo(buckets, Math.floor(ts / step) * step));
@@ -1142,7 +1146,7 @@ function renderSpeeds(model) {
   if (!changes.length && !starts.some(s => s.speed > 1)) return empty('speeds', 'Everybody listens at normal speed so far.');
   const times = [...starts, ...changes].map(i => i.ts);
   const first = Math.min(...times), last = Math.max(...times);
-  const step = [HOUR / 4, HOUR, 3 * HOUR, 6 * HOUR].find(s => (last - first) / s <= 150) || 24 * HOUR;
+  const step = stepFor(last - first);
   const bucketOf = ts => Math.floor(ts / step) * step * 1000;
   const speeds = new Map(), moves = new Map();
   starts.forEach(s => speeds.set(bucketOf(s.ts), [...(speeds.get(bucketOf(s.ts)) || []), s.speed]));
@@ -1678,7 +1682,7 @@ function renderHealth(model) {
 function render() {
   const sessionGapSec = Number($('sessionGapSec').value) || 90;
   const minListenMs = Number($('minListenMs').value) || 0;
-  const model = buildModel();
+  const model = loadedModel;
 
   const clipsPerButtonMode = new Map();
   model.starts.forEach(s => {
@@ -1734,6 +1738,7 @@ function download(name, type, text) {
   link.href = URL.createObjectURL(new Blob([text], { type }));
   link.download = name;
   link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
 }
 
 // Every event, one per line like the logs of the box, so this page can open it again
@@ -1750,15 +1755,12 @@ function exportCsv() {
 }
 
 $('files').addEventListener('change', e => loadPicked(e.target.files));
-$('sessionGapSec').addEventListener('change', () => events.length && render());
-$('showUnfinished').addEventListener('change', () => events.length && render());
-$('finishedOverTime').addEventListener('change', () => events.length && render());
-$('attentionSeconds').addEventListener('change', () => events.length && render());
-['eggPeriod', 'eggFrom', 'eggTo'].forEach(id => $(id).addEventListener('change', () => events.length && drawIn('eggTimes', () => renderEggTimes(buildModel()))));
-$('minListenMs').addEventListener('change', () => events.length && render());
+const drawAgain = () => { if (events.length) render(); };
+['sessionGapSec', 'minListenMs', 'showUnfinished', 'finishedOverTime', 'attentionSeconds'].forEach(id => $(id).addEventListener('change', drawAgain));
+['eggPeriod', 'eggFrom', 'eggTo'].forEach(id => $(id).addEventListener('change', () => events.length && drawIn('eggTimes', () => renderEggTimes(loadedModel))));
 $('export').addEventListener('click', exportCsv);
 $('save').addEventListener('click', () => events.length && saveTelemetry());
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => events.length && render());
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawAgain);
 const webEvent = new URLSearchParams(location.search).get('event');
 $('keepSave').hidden = onSite;
 $('openHelp').hidden = !onSite;

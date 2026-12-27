@@ -45,17 +45,18 @@ export function manifestReader(folder) {
   };
 }
 
-export function readVotes(file) {
-  if (!fs.existsSync(file)) return [];
-  return fs.readFileSync(file, 'utf8').split('\n').flatMap((line) => {
-    try {
-      const vote = JSON.parse(line);
-      return vote && vote.visitor && vote.clip && VOTES.includes(vote.vote) ? [vote] : [];
-    } catch {
-      return [];  // Blank or cut off by a crash
-    }
-  });
-}
+// One JSON object per line. A line that is blank or was cut off by a crash is left out.
+export const parseLines = (text) => text.split('\n').flatMap((line) => {
+  try {
+    const entry = JSON.parse(line);
+    return entry && typeof entry === 'object' ? [entry] : [];
+  } catch {
+    return [];
+  }
+});
+export const readLines = (file) => (fs.existsSync(file) ? parseLines(fs.readFileSync(file, 'utf8')) : []);
+
+export const readVotes = (file) => readLines(file).filter(({ visitor, clip, vote }) => visitor && clip && VOTES.includes(vote));
 
 // The same, but only reads the file again after it changed
 export function votesReader(file) {
@@ -72,7 +73,7 @@ export function votesReader(file) {
   };
 }
 
-export function appendVote(file, vote) {
+export function appendLine(file, vote) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   let prefix = '';
   if (fs.existsSync(file) && fs.statSync(file).size > 0) {

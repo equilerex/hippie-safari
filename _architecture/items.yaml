@@ -66,3 +66,14 @@ items:
     ts_started: 2026-12-27T17:22:56Z
     ts_done: null
     ts_touched: 2026-12-27T17:22:56Z
+  n3qi:
+    title: Review and cleanup of the web version, Tracks page, dashboard and files page
+    status: done
+    priority: 33000
+    body: |-
+      web/js/app.js was one 230 line function, now board, controls, playback and storage modules (web/CONTEXT.md). box-page/app.js is one *-view.js per tab. listen/state.js in jookoi-text-to-voice is split into votes, notes, playback, load. Fixed defects are in CHANGELOG.md, tests in scripts/web/tests/page.test.mjs. publish.mjs takes every file in web/js and web/css.
+      Left on purpose: Vue from unpkg (owner rule: CDN, pinned), rules copied by hand between scripts/web and pb_hooks, a telemetry batch can be stored twice after a timeout.
+    ts_created: 2026-12-27T18:35:22Z
+    ts_started: 2026-12-27T18:35:22Z
+    ts_done: 2026-12-27T18:35:22Z
+    ts_touched: 2026-12-27T18:35:22Z

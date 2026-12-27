@@ -3,8 +3,9 @@ import fs from 'node:fs';
 import http from 'node:http';
 import os from 'node:os';
 import path from 'node:path';
-import { filesPassword } from '../files-password.mjs';
+import { pipeline } from 'node:stream';
 import { fileURLToPath } from 'node:url';
+import { filesPassword } from '../files-password.mjs';
 import { createApi, reply } from './api.mjs';
 import { repoRoot } from './sdk.mjs';
 
@@ -77,7 +78,8 @@ export function createServer({ webRoot, votesFile, telemetryDir, dashboardRoot, 
     headers['Content-Length'] = range ? range.end - range.start + 1 : stat.size;
     res.writeHead(range ? 206 : 200, headers);
     if (req.method === 'HEAD') return res.end();
-    fs.createReadStream(file, range ?? {}).on('error', () => res.destroy()).pipe(res);
+    // pipeline, not pipe: browsers break off half of all sound requests, and pipe would leave the file open
+    pipeline(fs.createReadStream(file, range ?? {}), res, () => {});
     return undefined;
   });
 }

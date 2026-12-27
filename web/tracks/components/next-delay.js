@@ -1,4 +1,5 @@
-import { NEXT_DELAYS, state } from '../state.js'
+import { NEXT_DELAYS } from '../playback.js'
+import { state } from '../state.js'
 
 // How long the player waits before it starts the next track by itself.
 export default {

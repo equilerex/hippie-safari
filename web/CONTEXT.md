@@ -9,7 +9,7 @@ The box in a browser. The firmware's own C++ runs as WebAssembly behind a photo.
 | Path | What |
 |---|---|
 | `firmware/` | Entry point and stand-ins for `Arduino.h`, `Wire.h`, `SPI.h`, `SD.h` |
-| `js/` | Page. `firmware.js` is the only bridge to wasm, and the tests use it too |
+| `js/` | Page. `app.js` only connects the parts: `board.js` (photo, papers), `controls.js` (fingers, keys), `playback.js` (what sounds, play again), `votes.js`, `time-panel.js`. `firmware.js` is the only bridge to wasm, and the tests use it too. Everything kept in the browser goes through `storage.js`. A new file is published by itself |
 | `hotspots.json` | Button positions in percent, left to right = firmware type 0, 1, 2 ... `?edit=1` moves them |
 | `events.json` | Events and the SD folder each one mirrors. The last one is the default |
 | `tracks/` | Page that lists every clip with its text and votes. **Built** by `npm run listen` in `jookoi-text-to-voice`, change it there. Reads `events.json`, `generated/` and `config.js` of this site |
@@ -50,7 +50,7 @@ Build, sync, serve, test and publish scripts are in `scripts/web/`.
 ## Stop, play again, telemetry
 
 - The box has no stop button. `fw_stop()` logs the clip as cut off by a press, not as heard.
-- Play again is done by the page alone (`REPLAY` in `audio.js`). The firmware stays idle, so clip order and telemetry do not change.
+- Play again is done by the page alone (`playback.js`). The firmware stays idle, so clip order and telemetry do not change.
 - Telemetry is the firmware's own log lines, handed out by the log sink and sent by `telemetry.js`. The dashboard is `sd-card-sample/logs/index.html`, the same page the box serves, opened with `?event=`.
 - Page views go to Plausible (`js/analytics.js`), from the published address only. Separate from telemetry.
 - Saved locally in `web-votes/`. What a public server must offer: [docs/web-api.md](../docs/web-api.md).

@@ -1,12 +1,12 @@
-// Votes and telemetry over HTTP, for the local web version. The public server has to
-// offer the same two routes (docs/web-api.md). Saved as plain append-only files: votes.jsonl, and
+// Votes, notes and telemetry over HTTP, for the local web version. The public server offers the
+// same routes (docs/web-api.md). Saved as plain append-only files: votes.jsonl, notes.jsonl, and
 // telemetry/<event>/<day>.json in the log format of the box. No addresses are kept.
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { playCounter } from './plays.mjs';
 import { packTelemetry } from './telemetry-pack.mjs';
-import { appendVote, byRecording, manifestFiles, manifestReader, rating, votesReader, VOTES } from './vote-store.mjs';
+import { appendLine, byRecording, manifestFiles, manifestReader, rating, readLines, votesReader, VOTES } from './vote-store.mjs';
 
 const ID = /^[0-9a-f]{32}$/;
 const SESSION = /^[0-9a-f]{8}$/;  // Only keeps visits at the same time apart
@@ -114,7 +114,7 @@ export function createApi({ generated, votesFile, telemetryDir, notesPassword })
       // The page names the recording it played. Only one we know is stored.
       const hashes = current.get(clip);
       const played = hashes.includes(hash) ? hash : hashes[0];
-      appendVote(votesFile, { time: new Date().toISOString(), visitor, clip, vote, hash: played });
+      appendLine(votesFile, { time: new Date().toISOString(), visitor, clip, vote, hash: played });
       return reply(res, 200, summary(current, clip));
     });
   }
@@ -127,13 +127,11 @@ export function createApi({ generated, votesFile, telemetryDir, notesPassword })
     if (req.method === 'POST') {
       return readBody(req, res, MAX_NOTE_BODY, ({ hash, clip, text }) => {
         if (typeof hash !== 'string' || typeof clip !== 'string' || typeof text !== 'string' || text.length > 1500) return reply(res, 400, { error: 'bad note' });
-        appendVote(notesFile, { hash, clip, text: text.trim(), changed: new Date().toISOString() });
+        appendLine(notesFile, { hash, clip, text: text.trim(), changed: new Date().toISOString() });
         return reply(res, 200, { saved: 1 });
       });
     }
-    const latest = new Map();
-    const lines = fs.existsSync(notesFile) ? fs.readFileSync(notesFile, 'utf8').split('\n').filter(Boolean) : [];
-    for (const { hash, ...note } of lines.map((line) => JSON.parse(line))) latest.set(hash, note);
+    const latest = new Map(readLines(notesFile).map(({ hash, ...note }) => [hash, note]));
     return reply(res, 200, { notes: Object.fromEntries([...latest].filter(([, { text }]) => text)) });
   }
 
@@ -171,9 +169,7 @@ export function createApi({ generated, votesFile, telemetryDir, notesPassword })
       if (chosen.length && size > MAX_DASHBOARD) break;
       chosen.unshift(day.file);
     }
-    const body = JSON.stringify(packTelemetry(chosen.flatMap((file) => fs.readFileSync(file, 'utf8').split('\n')).flatMap((line) => {
-      try { return line ? [JSON.parse(line)] : []; } catch { return []; }
-    })));
+    const body = JSON.stringify(packTelemetry(chosen.flatMap(readLines)));
     const zipped = /\bgzip\b/.test(req.headers['accept-encoding'] ?? '');
     res.writeHead(200, {
       'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store',

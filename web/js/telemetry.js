@@ -1,12 +1,14 @@
 // Sends the firmware's own log lines to the server, in the box's log format.
 // No name, no address: only a random id that lasts as long as the page is open.
+import { randomHex } from './storage.js';
+
 const MAX_WAITING = 500;
 const BATCH = 100;
 const SEND_DELAY_MS = 2000;
 
 export function createTelemetry({ api, event, millis, flush, onFailed }) {
   if (!api) return { log() {} };
-  const session = Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => b.toString(16).padStart(2, '0')).join('');
+  const session = randomHex(4);
   let waiting = [];
   let timer = 0;
   let sending = false;

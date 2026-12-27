@@ -1,5 +1,7 @@
 // Which event's clips are on the card. The link wins (?event=id), then the last
 // choice, then the newest event, which is the last one in events.json.
+import { readText, writeText } from './storage.js';
+
 const EVENT_KEY = 'hippie.event';
 
 export function chooseEvent(events, search, remembered) {
@@ -7,21 +9,8 @@ export function chooseEvent(events, search, remembered) {
   return byId(new URLSearchParams(search).get('event')) ?? byId(remembered) ?? events.at(-1);
 }
 
-export function rememberedEvent() {
-  try {
-    return localStorage.getItem(EVENT_KEY);
-  } catch {
-    return null;
-  }
-}
-
-export function rememberEvent(id) {
-  try {
-    localStorage.setItem(EVENT_KEY, id);
-  } catch {
-    // Private mode: the link still holds the choice
-  }
-}
+export const rememberedEvent = () => readText(EVENT_KEY);
+export const rememberEvent = (id) => writeText(EVENT_KEY, id);
 
 export function eventUrl(href, id) {
   const url = new URL(href);

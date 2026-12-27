@@ -12,14 +12,14 @@ import { fileURLToPath } from 'node:url';
 import { repoRoot } from './sdk.mjs';
 import { webpMetadata } from './webp.mjs';
 
-// Nothing outside this list and the manifest's clips goes out
+// Nothing outside these lists and the manifest's clips goes out
 const SITE_FILES = [
-  'index.html', 'about.html', 'css/app.css', 'css/about.css', 'js/about.js', 'js/analytics.js', 'js/backend-status.js', 'js/events.js', 'js/telemetry.js', 'js/app.js', 'js/audio.js', 'js/controls.js', 'js/edit-mode.js', 'js/firmware.js', 'js/positions.js', 'js/screen.js', 'js/speed.js',
-  'js/time-panel.js', 'js/votes.js', 'js/wallclock.js', 'assets/box-photo.webp', 'assets/secret-button.webp', 'hotspots.json',
+  'index.html', 'about.html', 'assets/box-photo.webp', 'assets/secret-button.webp', 'hotspots.json',
   'build/firmware.mjs', 'build/firmware.wasm',
   ...['setup', 'field', 'night-visitor', 'lounge', 'camp', 'table', 'night', 'night-table']
     .flatMap((name) => [`assets/gallery/${name}.webp`, `assets/gallery/${name}-small.webp`]),
 ];
+const CODE_FOLDERS = { js: '.js', css: '.css' };  // Every file with that ending
 export const DOMAIN = 'safari.jookoi.com';  // GitHub Pages reads it from the CNAME file
 const MAX_BUNDLE = 900e6;
 const MAX_FILE = 95e6;
@@ -43,6 +43,9 @@ export function assembleBundle({ webRoot, bundle }) {
   };
 
   SITE_FILES.forEach(copy);
+  for (const [folder, ending] of Object.entries(CODE_FOLDERS)) {
+    fs.readdirSync(path.join(webRoot, folder)).filter((name) => name.endsWith(ending)).forEach((name) => copy(`${folder}/${name}`));
+  }
   // The page that lists every clip, built by jookoi-text-to-voice
   for (const file of walk(path.join(webRoot, 'tracks'))) copy(path.relative(webRoot, file));
   // Source folders are ours, not the visitor's

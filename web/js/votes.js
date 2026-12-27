@@ -1,6 +1,8 @@
 // Like and dislike for the clip that plays or played last, with its rating.
 // Every press is stored. The server counts people (one per browser) and taps.
 // Votes go to the server only, never near the firmware.
+import { randomHex, readObject, readText, writeObject, writeText } from './storage.js';
+
 const VISITOR_KEY = 'hippie.visitor';
 const VOTES_KEY = 'hippie.votes';
 
@@ -17,41 +19,18 @@ export const countText = (count) => (count
   ? `${count.people} · ${count.taps} ${count.taps === 1 ? 'tap' : 'taps'}`
   : '');
 
-function read(key) {
-  try {
-    return localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-function write(key, value) {
-  try {
-    localStorage.setItem(key, value);
-  } catch {
-    // Private mode: the vote is saved on the server, only the highlight is lost
-  }
-}
-
 let visitor = '';
 function visitorId() {
-  visitor ||= read(VISITOR_KEY) ?? '';
+  visitor ||= readText(VISITOR_KEY) ?? '';
   if (!/^[0-9a-f]{32}$/.test(visitor)) {
-    // getRandomValues, unlike randomUUID, also works over plain http on the LAN
-    visitor = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
-    write(VISITOR_KEY, visitor);
+    visitor = randomHex(16);
+    writeText(VISITOR_KEY, visitor);
   }
   return visitor;
 }
-function savedVotes() {
-  try {
-    return JSON.parse(read(VOTES_KEY)) ?? {};
-  } catch {
-    return {};
-  }
-}
 
 export function createVotePanel({ endpoint, box, name, plays, buttons, showMessage, onFailed }) {
-  const mine = savedVotes();  // Entries for removed clips stay: the file may return
+  let mine = readObject(VOTES_KEY);  // Entries for removed clips stay: the file may return
   const ratings = new Map();  // clip key -> counts from the server
   let current = null;
   let pinned = null;
@@ -78,17 +57,18 @@ export function createVotePanel({ endpoint, box, name, plays, buttons, showMessa
 
   async function request(url, options) {
     const response = await fetch(url, { ...options, cache: 'no-store', signal: AbortSignal.timeout(8000) });
-    if (!response.ok) throw new Error(response.status === 404 ? 'gone' : 'failed');
+    if (!response.ok) throw Object.assign(new Error(`Answered ${response.status}`), { isGone: response.status === 404 });
     return response.json();
   }
 
   function fetchRating(clip) {
     queue = queue.then(async () => {
+      if (clip !== current) return;  // Pressed on meanwhile. A vote must not wait for these
       try {
         ratings.set(clip.key, await request(`${endpoint}?clip=${encodeURIComponent(clip.key)}`));
         show();
       } catch (error) {
-        if (error.message !== 'gone') onFailed?.();
+        if (!error.isGone) onFailed?.();
       }
     });
   }
@@ -101,12 +81,12 @@ export function createVotePanel({ endpoint, box, name, plays, buttons, showMessa
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ clip: clip.key, hash: clip.hash, vote, visitor: visitorId() }),
         }));
-        mine[clip.key] = vote;
-        write(VOTES_KEY, JSON.stringify(mine));
+        mine = { ...mine, ...readObject(VOTES_KEY), [clip.key]: vote };  // The Tracks page saves here too
+        writeObject(VOTES_KEY, mine);
         showMessage(`Saved your ${vote}: ${clip.name}`);
       } catch (error) {
-        if (error.message !== 'gone') onFailed?.();
-        showMessage(error.message === 'gone' ? 'That clip is no longer on the card.' : 'Vote not saved. Try again.');
+        if (!error.isGone) onFailed?.();
+        showMessage(error.isGone ? 'That clip is no longer on the card.' : 'Vote not saved. Try again.');
       }
       show();
     });

@@ -54,11 +54,9 @@ export function replacedTitles(selection, files = []) {
   return titles;
 }
 
-export function createTimePanel({ firmware, elements, onTime }) {
+export function createTimePanel({ firmware, clock, elements, onTime }) {
   const { panel, toggles, close, now, input, form, reset, shortcuts } = elements;
-  let offset = 0;
   let opener = null;
-  const epoch = () => wallEpoch() + offset;
   const element = (tag, text, parent) => {
     const node = document.createElement(tag);
     if (text) node.textContent = text;
@@ -67,28 +65,23 @@ export function createTimePanel({ firmware, elements, onTime }) {
   };
 
   function showNow() {
-    now.textContent = formatEpoch(epoch(), { dateStyle: 'medium', timeStyle: 'medium' });
+    now.textContent = formatEpoch(clock.now(), { dateStyle: 'medium', timeStyle: 'medium' });
   }
-  function jumpTo(target) {
-    offset = target - wallEpoch();
-    input.value = inputFromEpoch(target);
-    firmware.update();
-    showNow();
-    refresh();
-  }
-
-  // Picked in the panel: out of the way, so the box is in view
+  // Picked in the panel: out of the way, so the box is in view. target: null is the time of now
   function pick(target) {
-    jumpTo(target);
-    close.click();
+    if (target === null) clock.reset();
+    else clock.moveTo(target);
+    firmware.update();
+    refresh();
+    hide();
   }
 
   function refresh() {
-    onTime(firmware.selection(epoch()));
-    const text = `${offset ? 'Box is at' : 'Now:'} ${formatEpoch(epoch(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`;
+    onTime(firmware.selection(clock.now()));
+    const text = `${clock.isMoved ? 'Box is at' : 'Now:'} ${formatEpoch(clock.now(), { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}`;
     for (const toggle of toggles) {
       toggle.hidden = false;
-      toggle.classList.toggle('moved', offset !== 0);
+      toggle.classList.toggle('moved', clock.isMoved);
       const time = toggle.querySelector('.time');
       if (time.textContent !== text) time.textContent = text;
     }
@@ -113,7 +106,11 @@ export function createTimePanel({ firmware, elements, onTime }) {
     if (!open) return;
     render();
     showNow();
-    input.value = inputFromEpoch(epoch());
+    input.value = inputFromEpoch(clock.now());
+  }
+  function hide() {
+    setOpen(false);
+    opener?.focus();
   }
   for (const toggle of toggles) {
     toggle.addEventListener('click', () => {
@@ -121,24 +118,19 @@ export function createTimePanel({ firmware, elements, onTime }) {
       setOpen(!panel.classList.contains('open'));
     });
   }
-  close.addEventListener('click', () => {
-    setOpen(false);
-    opener?.focus();
-  });
+  close.addEventListener('click', hide);
   panel.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') close.click();
+    if (event.key === 'Escape') hide();
   });
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     const target = epochFromInput(input.value);
     if (!Number.isNaN(target)) pick(target);
   });
-  reset.addEventListener('click', () => pick(wallEpoch()));
+  reset.addEventListener('click', () => pick(null));
   refresh();
   setInterval(() => {
     refresh();
     if (panel.classList.contains('open')) showNow();
   }, 1000);
-
-  return { epoch, jumpTo };
 }

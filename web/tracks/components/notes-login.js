@@ -1,4 +1,5 @@
-import { lockNotes, openNotes, state } from '../state.js'
+import { lockNotes, openNotes } from '../notes.js'
+import { state } from '../state.js'
 
 // Notes are for the people who sort the clips. The password is the one of the files page of the box.
 export default {

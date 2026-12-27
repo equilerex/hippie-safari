@@ -19,7 +19,7 @@ export function createPlayer({ onEnded, onFailed, onPlaying = () => {} }) {
   let timeout = 0;
 
   function fail(id, error) {
-    if (id !== playId) return;
+    if (!id || id !== playId) return;  // 0: only the silence of unlock() failed
     clearTimeout(timeout);
     setPlayId(0);
     element.pause();

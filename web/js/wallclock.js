@@ -2,6 +2,17 @@
 // board's RTC. These convert to and from that form.
 export const wallEpoch = (date = new Date()) => Math.floor(date.getTime() / 1000) - date.getTimezoneOffset() * 60;
 
+// The clock of the box: the time here, or another one it was moved to and goes on from
+export function createClock() {
+  let offset = 0;
+  return {
+    now: () => wallEpoch() + offset,
+    moveTo(epoch) { offset = epoch - wallEpoch(); },
+    reset() { offset = 0; },
+    get isMoved() { return offset !== 0; },
+  };
+}
+
 // "2026-12-31T00:05" from a datetime-local input, NaN if incomplete
 export function epochFromInput(value) {
   const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(value);

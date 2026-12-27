@@ -1,4 +1,4 @@
-import { noteOf, saveNote } from '../state.js'
+import { noteOf, saveNote } from '../notes.js'
 
 const SAVE_AFTER = 1500 // after the last key
 

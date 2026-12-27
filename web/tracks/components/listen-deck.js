@@ -1,5 +1,7 @@
 import { audioUrl } from '../api.js'
-import { nextScript, noteOf, playNext, state } from '../state.js'
+import { noteOf } from '../notes.js'
+import { nextScript, playNext } from '../playback.js'
+import { state } from '../state.js'
 import { applySpeed, keepSpeed } from './speed-slider.js'
 import NoteField from './note-field.js'
 
@@ -23,6 +25,7 @@ export default {
       },
     },
   },
+  beforeUnmount() { this.stay() },
   methods: {
     applySpeed, keepSpeed, noteOf, playNext,
     failed() { state.error = `"${state.playing.title}" could not be played. Reload the page and try again.` },

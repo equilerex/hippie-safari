@@ -1,9 +1,11 @@
 // Listen to one voice and vote.
+import { nextTick } from 'vue'
 import DocumentList from '../components/document-list.js'
 import NoteField from '../components/note-field.js'
-import { nextTick } from 'vue'
 import { groupByCardFolder } from '../scripts.js'
-import { myVote, noteOf, state } from '../state.js'
+import { noteOf } from '../notes.js'
+import { state } from '../state.js'
+import { myVote } from '../votes.js'
 
 const voteOn = ({ tracks }) => tracks.map(myVote)
 const FILTERS = [
@@ -38,7 +40,7 @@ export default {
   },
   template: /* html */ `
   <div class="view view--with-rail">
-    <document-list title="Voices" find="Find a voice" />
+    <document-list title="Voices" find="Find a voice" none="No clips to show." />
     <div v-if="document" class="work">
       <header class="work__head"><div><h2 class="work__name">{{ document.document }}</h2><p class="soft">{{ scripts.length }} tracks</p></div></header>
       <section class="panel scripts" aria-label="Scripts">

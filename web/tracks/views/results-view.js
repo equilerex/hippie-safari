@@ -1,5 +1,6 @@
 // What everybody voted, so it is clear what to remove and what to keep.
-import { countsOf, state } from '../state.js'
+import { state } from '../state.js'
+import { countsOf } from '../votes.js'
 
 const ORDERS = [{ id: 'remove', name: 'Most disliked', sign: 1 }, { id: 'keep', name: 'Most liked', sign: -1 }]
 

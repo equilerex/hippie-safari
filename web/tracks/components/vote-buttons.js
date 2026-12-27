@@ -1,4 +1,5 @@
-import { countsOf, myVote, state, vote } from '../state.js'
+import { state } from '../state.js'
+import { countsOf, myVote, vote } from '../votes.js'
 
 const CHOICES = [{ id: 'like', name: 'Like', count: 'likes' }, { id: 'dislike', name: 'Dislike', count: 'dislikes' }]
 

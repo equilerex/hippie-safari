@@ -1,6 +1,6 @@
 # Files page of the box
 
-`http://192.168.4.1/files` changes the SD card over Wi-Fi: clips, folders, times and telemetry. The page is `box-page/`, packed into the firmware by `scripts/embed-files-page.py`. The routes are `src/FileRoutes.cpp`.
+`http://192.168.4.1/files` changes the SD card over Wi-Fi: clips, folders, times and telemetry. The page is `box-page/` (one `*-view.js` per tab), packed into the firmware by `scripts/embed-files-page.py`. The routes are `src/FileRoutes.cpp`.
 
 `npm run box` opens the page on a computer with a stand-in for the box and a made-up card, password `hippie-safari`. `scripts/box/serve.mjs` repeats the routes in JavaScript: change both.
 
