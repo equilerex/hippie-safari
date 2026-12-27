@@ -46,6 +46,12 @@ export async function bootFirmware({ createModule, manifest, millis, epoch, play
       update();
     },
     update,
+    // The 1024 bytes of the screen, or null when it did not change
+    screen() {
+      const at = call('fw_screen', 'number', now());
+      return at ? module.HEAPU8.subarray(at, at + 1024) : null;
+    },
+    showReplay: (name) => call('fw_replay', null, name),
     clipEnded(playId) {
       call('fw_clip_ended', null, playId);
       update();

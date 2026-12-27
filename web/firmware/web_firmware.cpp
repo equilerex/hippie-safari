@@ -1,5 +1,6 @@
 // Browser entry point. The firmware's own modules run here unchanged. This file
 // only replaces the hardware: buttons, clock, SD card, speaker and display.
+// The picture on the screen is drawn by the box's own ScreenPainter.
 #include <emscripten/emscripten.h>
 #include <ArduinoJson.h>
 #include <ctime>
@@ -15,6 +16,8 @@
 #include "InteractionCoordinator.h"
 #include "PlaybackControllerImpl.h"
 #include "PlaybackLoggerImpl.h"
+#include "ScreenPainter.h"
+#include "build/splashes.h"  // SPLASHES_FILE_TEXT, from the sample card. Written by npm run wasm
 
 uint32_t g_webMillis = 0;
 SilentSerial Serial;
@@ -93,20 +96,64 @@ private:
 
 class WebDisplay : public DisplayManager {
 public:
+  WebDisplay() {
+    u8g2_Setup_sh1106_i2c_128x64_noname_f(&picture, U8G2_R0, noHardware, noHardware);
+    SplashList waiting(SPLASHES_FILE_TEXT), atWork(SPLASHES_FILE_TEXT, SplashList::Part::MAINTENANCE);
+    waiting.resume(webRandom(), 0);
+    painter.setSplashes(std::move(waiting), std::move(atWork));
+  }
   bool initialize(TwoWire*) override { return true; }
   bool isAvailable() const override { return true; }
-  void showNowPlaying(const char* filename) override { hookDisplay("Playing:", withoutEnding(filename).c_str()); }
-  void showEasterEgg(const char* eggTitle, const char* filename, bool) override {
+  // The hook has the same as text, for screen readers
+  void showNowPlaying(const char* filename) override {
+    show(Screen::nowPlaying(filename));
+    hookDisplay("Playing:", withoutEnding(filename).c_str());
+  }
+  void showEasterEgg(const char* eggTitle, const char* filename, bool shrug) override {
+    show(Screen::easterEgg(eggTitle, filename, shrug));
     hookDisplay((std::string("Naughty <3: Easter egg: ") + eggTitle).c_str(), withoutEnding(filename).c_str());
   }
-  void showStandby() override { hookDisplay("Hippy Safari", ""); }
+  void showStandby() override {
+    show(Screen::waiting());
+    hookDisplay("Hippy Safari", "");
+  }
   void showDebug(const char* line1, const char* line2) override {
+    show(Screen::message(line1, line2));
     hookDisplay(line1 ? line1 : "", line2 ? line2 : "");
   }
-  void clear() override { hookDisplay("", ""); }
+  void clear() override {
+    show(Screen());
+    hookDisplay("", "");
+  }
   const char* getLastError() const override { return ""; }
 
+  // The page plays a clip again by itself: its name shows until the box shows something else, or null
+  void showReplay(const char* filename) { show(filename ? Screen::nowPlaying(filename) : boxScreen, false); }
+
+  // 128 x 64 pixels in the bytes of the display, or null when nothing changed
+  const uint8_t* draw(uint32_t nowMs) {
+    if (!isNew && (!waitMs || nowMs - drawnMs < waitMs)) return nullptr;
+    if (isNew) shownSinceMs = nowMs;
+    waitMs = painter.draw(&picture, screen, nowMs - shownSinceMs, nowMs, isNew).waitMs;
+    drawnMs = nowMs;
+    isNew = false;
+    return u8g2_GetBufferPtr(&picture);
+  }
+
 private:
+  u8g2_t picture;
+  ScreenPainter painter{webRandom};
+  Screen screen, boxScreen;
+  bool isNew = false;
+  uint32_t shownSinceMs = 0, drawnMs = 0, waitMs = 0;
+
+  void show(const Screen& next, bool fromBox = true) {
+    if (fromBox) boxScreen = next;
+    screen = next;
+    isNew = true;
+  }
+  static uint8_t noHardware(u8x8_t*, uint8_t, uint8_t, void*) { return 1; }
+  static uint32_t webRandom() { return (uint32_t)(emscripten_random() * 4294967040.0); }
   static std::string withoutEnding(const char* filename) {
     std::string name = filename ? filename : "";
     return name.substr(0, name.rfind('.'));
@@ -240,6 +287,12 @@ EMSCRIPTEN_KEEPALIVE int fw_boot(uint32_t nowMs, double epoch) {
   box->state = SystemState::READY;
   box->display.showStandby();
   return typeCount;
+}
+
+EMSCRIPTEN_KEEPALIVE const uint8_t* fw_screen(uint32_t nowMs) { return box ? box->display.draw(nowMs) : nullptr; }
+// Empty: back to what the box shows
+EMSCRIPTEN_KEEPALIVE void fw_replay(const char* filename) {
+  if (box) box->display.showReplay(filename[0] ? filename : nullptr);
 }
 
 // button: type index, or PIN_EASTER_EGG (255) for the secret button

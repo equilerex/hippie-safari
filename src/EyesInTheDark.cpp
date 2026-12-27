@@ -17,6 +17,8 @@ struct Eye {
   int above, below;  // How far the lids go from y
   int tilt;          // The right end is this much lower than the middle
   float open;        // 0 closed, 1 open
+  // Where across the lids are furthest from y, and how full they are. 2 is a plain bow
+  float abovePeak, belowPeak, fullness;
 };
 
 struct Iris {
@@ -44,9 +46,16 @@ static float glance(uint32_t ms) {
   return -eased((second - 2.8f) * 5) + 2 * eased((second - 3.5f) * 4) - eased((second - 4.4f) * 5);
 }
 
-static float lowerLid(const Eye& eye, float across) { return eye.y + eye.tilt * across + eye.below * (1 - across * across); }
+static float bow(float across, float peak, float fullness) {
+  float side = across < peak ? (across - peak) / (1 + peak) : (across - peak) / (1 - peak);
+  return 1 - powf(fabsf(side), fullness);
+}
+static float lowerLid(const Eye& eye, float across) {
+  return eye.y + eye.tilt * across + eye.below * bow(across, eye.belowPeak, 2);
+}
 static float upperLid(const Eye& eye, float across) {
-  return lowerLid(eye, across) - eye.open * (eye.above + eye.below) * (1 - across * across);
+  float open = eye.y + eye.tilt * across - eye.above * bow(across, eye.abovePeak, eye.fullness);
+  return lowerLid(eye, across) + eye.open * (open - lowerLid(eye, across));
 }
 
 // Both lids, and between them the ring, fibres and pupil of the iris
@@ -93,24 +102,37 @@ static void drawHumans(u8g2_t* screen, bool winks, uint32_t ms) {
   float wink = 1 - eased((second - 2) * 6) + eased((second - 3) * 6) - eased((second - 4.4f) * 8) + eased((second - 4.8f) * 8);
   for (int x : {LEFT_X, RIGHT_X}) {
     bool right = x == RIGHT_X;
-    int side = right ? 1 : -1;
-    float open = !winks ? blinking(ms) : ms < OPENING_MS ? blinking(ms) : right ? wink : 1;
-    Eye eye{x, 36, 27, 17, 12, 0, open};
-    Iris iris{x + rounded(look * 9), 35, 13, 5, 5, 22};
+    int side = right ? 1 : -1;  // To the outer corner
+    float open = !winks || ms < OPENING_MS ? blinking(ms) : right ? wink : 1;
+    // Full above and flat below. The lid is highest near the nose, and the outer corner sits higher
+    Eye eye{x, 36, 24, 13, 9, -side * 2, open, -side * 0.15f, side * 0.2f, 2.5f};
+    Iris iris{x + rounded(look * 8), 35, 10, 4, 4, 20};  // The lid covers its top
     drawEye(screen, eye, iris);
     drawGlint(screen, eye, iris);
-    // Lashes grow outwards, the fold and the brow follow the lid
-    for (int i = -3; i <= 3; i++) {
-      float across = (i * 0.25f + side * 0.12f);
-      int rootX = x + rounded(across * eye.width), rootY = rounded(upperLid(eye, across));
-      float up = 1 - 2 * (1 - open);  // Closed lashes hang down
-      u8g2_DrawLine(screen, rootX, rootY, rootX + i + side * 2, rootY - rounded(up * (6 - abs(i) / 2)));
+    int inner = x - side * eye.width;
+    u8g2_DrawLine(screen, inner, eye.y + 2, inner - side * 3, eye.y + 4);  // Where tears come from
+    u8g2_DrawLine(screen, inner - side * 3, eye.y + 4, inner + side * 3, eye.y + 4);
+    // The fold above the lid. It goes when the eye closes
+    int lastX = 0, lastY = 0;
+    for (int i = -8; i <= 9; i++) {
+      float across = i * 0.1f * side;
+      int foldX = x + rounded(across * eye.width), foldY = rounded(eye.y + eye.tilt * across - (eye.above + 1) * bow(across, eye.abovePeak, 2.5f) - 4);
+      if (i > -8 && open > 0.5f) u8g2_DrawLine(screen, lastX, lastY, foldX, foldY);
+      lastX = foldX;
+      lastY = foldY;
     }
-    // The other brow goes up with a wink
-    int raised = winks && !right ? rounded(4 * (1 - wink)) : winks ? -rounded(3 * (1 - wink)) : 0;
-    for (int dx = -22; dx <= 22; dx++) {
-      int y = 8 - raised + rounded(dx * dx * 0.012f) - side * dx / 14;
-      u8g2_DrawVLine(screen, x + dx, y, abs(dx - side * -8) < 16 ? 3 : 2);
+    // Lashes on the outer half only, longer to the corner. Closed ones hang down
+    for (int i = 0; i < 5; i++) {
+      float across = side * (0.35f + i * 0.15f);
+      int rootX = x + rounded(across * eye.width), rootY = rounded(upperLid(eye, across));
+      u8g2_DrawLine(screen, rootX, rootY, rootX + side * (2 + i / 2), rootY + rounded((1 - 2 * open) * 3));
+    }
+    // The other brow goes up with a wink. Thick near the nose, highest further out
+    int raised = !winks ? 0 : right ? -rounded(3 * (1 - wink)) : rounded(3 * (1 - wink));
+    for (int i = -23; i <= 26; i++) {
+      float along = (i + 23) / 49.0f;
+      int y = 13 - raised - rounded(8 * bow(2 * along - 1, 0.25f, 2));
+      u8g2_DrawVLine(screen, x + side * i, y, along < 0.6f ? 4 : along < 0.85f ? 3 : 2);
     }
   }
 }
@@ -120,7 +142,7 @@ static void drawCat(u8g2_t* screen, uint32_t ms) {
   int slit = 2 + rounded(5 * eased((ms / 1000.0f - 2.3f) * 2) - 4 * eased((ms / 1000.0f - 5.4f) * 3));  // It found something
   for (int side : {-1, 1}) {
     int x = MIDDLE_X + side * 29;
-    Eye eye{x, 27, 21, 14, 11, -side * 5, open};
+    Eye eye{x, 27, 21, 14, 11, -side * 5, open, 0, 0, 2};
     Iris iris{x + rounded(look * 3), 26, 14, slit, 13, 26};
     drawEye(screen, eye, iris);
     // An ear, and one that twitches
@@ -179,7 +201,7 @@ static void drawPredator(u8g2_t* screen, uint32_t ms) {
   int growl = ms > 5400 ? (int)(ms / 60 % 2) : 0;
   for (int side : {-1, 1}) {
     int x = MIDDLE_X + side * 33;
-    Eye eye{x, 25, 25, 8, 13, -side * 9, blinking(ms) * narrow};
+    Eye eye{x, 25, 25, 8, 13, -side * 9, blinking(ms) * narrow, 0, 0, 2};
     Iris iris{x + rounded(look * 8), 26, 11, 2, 10, 18};
     drawEye(screen, eye, iris);
     // A heavy brow, with wrinkles down to the nose

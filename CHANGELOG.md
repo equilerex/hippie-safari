@@ -23,6 +23,7 @@ On the box since 2026-12-27, still to be tried by hand.
 - Dashboard: the buttons have the names on the box, in its order, also those nobody pressed.
 - The two lines of the waiting screen move on their own: the animal parade and the wave take turns at the top, texts and a single animal at the bottom, after pauses of different lengths, 10 seconds at most.
 - Now and then, and with a wink right after the start, the logo fades out and something looks back from the dark: a pair of eyes, one that winks, a cat, a chameleon, a predator or HAL 9000.
+- The web version shows the real screen of the box: the same code draws it, with all animations. A click makes it larger.
 - A play button that moves instead of the word "Playing".
 - The logo, the animals and long clip names start and stop softly.
 - The waiting screen shows every text once in a random order before any comes again, also over a restart.
@@ -62,7 +63,7 @@ On the box since 2026-12-27, still to be tried by hand.
 - `Problem: SD card` stayed on the screen after the card recovered. It clears now.
 - The SD card was refused after a restart in the middle of a read. A busy card is tried again.
 - The screen recovers from lost data on the display bus.
-- An update no longer cuts off a clip or a log line: `box:flash` waits until the box is not in use.
+- An update no longer cuts off a clip or a log line: `box:flash` has the box stop and save first.
 - A slow phone that loads the dashboard no longer freezes buttons and sound.
 
 ## 2026-12-27: Tracks page, saved clip list, talking speed

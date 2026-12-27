@@ -7,7 +7,7 @@
 ## Checking the real box
 
 1. Collect the changes, then `npm test` and `npm run test:web`. Everything but hardware is found there.
-2. `npm run box:flash`, once. It refuses while the box is in use, has the box save its log and let go of the card (`POST /files/pause`), flashes, sets the clock and checks. A plain `pio run -t upload` can cut off the card in the middle of a read and loses what the log had not written.
+2. `npm run box:flash`, once. It has the box stop the sound, save its log and let go of the card (`POST /files/pause`), flashes, sets the clock and checks. A plain `pio run -t upload` can cut off the card in the middle of a read and loses what the log had not written.
 3. `npm run box:check transfer` only after a change to `FileRoutes.cpp` or `card.js`.
 4. Something is slow or fails only on the box: find the cause first, then add a test for it that runs without the box.
 

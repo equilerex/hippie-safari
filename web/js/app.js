@@ -1,6 +1,7 @@
 // Wires the photo, the keys and the speaker to the firmware. No button, egg,
 // clip or time rule lives here.
 import config from '../config.js';
+import { showScreen } from './screen.js';
 import { createPlayer, REPLAY } from './audio.js';
 import { createHolds } from './controls.js';
 import { startEditMode } from './edit-mode.js';
@@ -96,6 +97,11 @@ async function start() {
   place(oled, spots.display);
   oled.style.width = `${spots.display.width}%`;
   oled.style.height = `${spots.display.height}%`;
+  byId('oledZoom').addEventListener('click', () => {
+    const large = oled.classList.toggle('large');
+    byId('oledZoom').setAttribute('aria-expanded', large);
+    byId('oledZoom').title = large ? 'Click to shrink' : 'Click to enlarge';
+  });
 
   if (editing) {
     const hotspots = [...buttons, secret].map((node, i) => ({ node, position: spots.buttons[i] ?? spots.secret }));
@@ -137,27 +143,15 @@ async function start() {
   let isPlaying = false;
   let lastClip = null;
   let replaying = false;
-  // Like the screen of the box (src/Marquee.h): text that is too long goes round, the next copy half
-  // a screen behind. In em, because the letters grow with the photo.
-  const showLine = (line, text) => {
-    line.getAnimations().forEach((animation) => animation.cancel());
-    line.classList.remove('scrolls');
-    line.textContent = line.dataset.text = text;
-    if (line.scrollWidth <= line.clientWidth || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const em = parseFloat(getComputedStyle(line).fontSize);
-    const screen = line.parentElement.clientWidth / em;
-    const round = line.scrollWidth / em + screen / 2;
-    line.style.setProperty('--gap', `${screen / 2}em`);
-    line.classList.add('scrolls');
-    line.animate([{ transform: 'none' }, { transform: `translateX(${-round}em)` }], { delay: 1200, duration: round / screen * 128 / 45 * 1000, iterations: Infinity });
-  };
+  // For screen readers. The picture on the canvas is drawn by the firmware
   const showDisplay = (line1, line2) => {
-    showLine(byId('oledLine1'), line1);
-    showLine(byId('oledLine2'), line2);
+    byId('oledLine1').textContent = line1;
+    byId('oledLine2').textContent = line2;
   };
   let display = ['', ''];
   const endReplay = () => {
     replaying = false;
+    firmware.showReplay('');
     showDisplay(...display);
   };
   const player = createPlayer({
@@ -191,7 +185,9 @@ async function start() {
       firmware.stop();
     } else if (lastClip) {
       replaying = true;
-      showDisplay('Again:', playing.name.split(' \u00b7 ').at(-1));
+      const name = playing.name.split(' \u00b7 ').at(-1);
+      showDisplay('Again:', name);
+      firmware.showReplay(`${name}.wav`);
       player.play(lastClip, REPLAY);
     }
   }
@@ -292,6 +288,7 @@ async function start() {
   }
 
   setInterval(firmware.update, 10);
+  showScreen(byId('oledPicture'), firmware);
   showMessage('Press a button. Keys 1 to 0, E for the secret one, S to stop or play again.');
 }
 

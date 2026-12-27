@@ -1,24 +1,14 @@
-// npm run box:flash [now]. Flashes the box over USB without cutting anything off.
-// now: also when somebody used it in the last two minutes.
+// npm run box:flash. Flashes the box over USB. First the box stops the sound, saves its settings and
+// log and lets go of the card, so it can be done at any time.
 import { spawnSync } from 'node:child_process';
 import { openCard, reachBox } from './real-box.mjs';
 
-const IDLE_S = 120;
 const run = (command) => spawnSync(command, { shell: true, stdio: 'inherit' }).status === 0;
 
 // Build first, so the box stands still only for the flash
 if (!run('pio run -e esp32-a1s-audiokit')) process.exit(1);
 
-const health = await reachBox();
-console.log('Before:', JSON.stringify(health));  // Gone after the flash
-if (!(health.idleS >= IDLE_S) && !process.argv.includes('now')) {
-  console.error(`Somebody used the box ${health.idleS ?? 'maybe a few'} s ago. Wait, or: npm run box:flash now`);
-  process.exit(1);
-}
-if (health.filesOpen && !process.argv.includes('now')) {
-  console.error('Somebody has the files page open or closed it a moment ago. Wait, or: npm run box:flash now');
-  process.exit(1);
-}
+console.log('Before:', JSON.stringify(await reachBox()));  // Gone after the flash
 const card = await openCard();
 await card.pause().catch((error) => {
   if (error.status !== 404) throw error;

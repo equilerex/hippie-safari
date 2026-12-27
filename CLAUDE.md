@@ -81,4 +81,4 @@ Do not update memory for:
 - Ensure terminal commands are proposed clearly before running.
 - Follow PlatformIO ESP32 upload/monitor instructions strictly when building or deploying firmware.
 - Every feature or fix that somebody would notice gets a line under Unreleased in `CHANGELOG.md`, in the same commit.
-- Flash the box only with `npm run box:flash`, once per batch of finished and tested changes, and never while somebody uses it. Checking the box: `docs/box-files-api.md`.
+- Flash the box only with `npm run box:flash`, once per batch of finished and tested changes. It can be done at any time, the box saves everything first. Checking the box: `docs/box-files-api.md`.

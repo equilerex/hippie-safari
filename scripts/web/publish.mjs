@@ -14,7 +14,7 @@ import { webpMetadata } from './webp.mjs';
 
 // Nothing outside this list and the manifest's clips goes out
 const SITE_FILES = [
-  'index.html', 'about.html', 'css/app.css', 'css/about.css', 'js/about.js', 'js/analytics.js', 'js/backend-status.js', 'js/events.js', 'js/telemetry.js', 'js/app.js', 'js/audio.js', 'js/controls.js', 'js/edit-mode.js', 'js/firmware.js', 'js/positions.js', 'js/speed.js',
+  'index.html', 'about.html', 'css/app.css', 'css/about.css', 'js/about.js', 'js/analytics.js', 'js/backend-status.js', 'js/events.js', 'js/telemetry.js', 'js/app.js', 'js/audio.js', 'js/controls.js', 'js/edit-mode.js', 'js/firmware.js', 'js/positions.js', 'js/screen.js', 'js/speed.js',
   'js/time-panel.js', 'js/votes.js', 'js/wallclock.js', 'assets/box-photo.webp', 'assets/secret-button.webp', 'hotspots.json',
   'build/firmware.mjs', 'build/firmware.wasm',
   ...['setup', 'field', 'night-visitor', 'lounge', 'camp', 'table', 'night', 'night-table']

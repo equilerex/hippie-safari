@@ -87,6 +87,24 @@ test('boots with mp3 and wav clips of every folder', async () => {
   assert.deepEqual(box.played, ['B1.mp3', 'B2.wav', 'B1.mp3']);
 });
 
+test('the firmware draws the screen, and only when it changes', async () => {
+  const box = await boot();
+  const lit = (picture) => picture.reduce((sum, byte) => sum + byte.toString(2).replaceAll('0', '').length, 0);
+  const picture = () => Uint8Array.from(box.firmware.screen());
+  const waiting = picture();
+  assert.equal(waiting.length, 1024);
+  assert.ok(lit(waiting) > 300);
+  assert.equal(box.firmware.screen(), null);
+  box.firmware.showReplay('Some clip.wav');
+  assert.notDeepEqual(picture(), waiting);
+  box.firmware.showReplay('');
+  assert.deepEqual(picture(), waiting);
+  box.click(0);
+  const playing = picture();
+  box.wait(1000);
+  assert.notDeepEqual(picture(), playing);  // The play button moves
+});
+
 test('A, B, A plays A1, B1, A2', async () => {
   const box = await boot();
   box.click(0);

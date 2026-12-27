@@ -445,3 +445,14 @@ items:
     ts_started: 2026-12-27T13:55:31Z
     ts_done: 2026-12-27T13:55:31Z
     ts_touched: 2026-12-27T13:55:31Z
+  h58m:
+    title: The web version shows the real screen of the box
+    status: done
+    priority: 28000
+    body: |-
+      `ScreenPainter` (was inside `DisplayManagerImpl`) draws every screen without hardware. The box sends it to the display, the browser gets the 1024 bytes from `fw_screen()` and paints them (`web/js/screen.js`). Streaming from a real box was not needed: the page runs the firmware itself. A click enlarges it. U8g2 for wasm is compiled once into `.tools/`, the GitHub build installs it with `pio pkg install -g`.
+      Also: the human eyes were redrawn (owner: lemon shaped), and `box:flash` no longer waits for a quiet box (owner: the box saves first and heals itself).
+    ts_created: 2026-12-27T14:36:08Z
+    ts_started: 2026-12-27T14:36:08Z
+    ts_done: 2026-12-27T14:36:08Z
+    ts_touched: 2026-12-27T14:36:08Z

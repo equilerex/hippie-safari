@@ -86,22 +86,15 @@ body {
   pointer-events: none;
 }
 
-#oled {
-  position: absolute;
-  translate: -50% -50%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  overflow: hidden;
-  background: #101418;
-  color: #5fd4ff;
-  font: 700 0.72cqw/1.35 ui-monospace, monospace;
-}
-#oled span { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-#oled span:empty { display: none; }
-#oled span.scrolls { max-width: none; align-self: flex-start; overflow: visible; }
-#oled span.scrolls::after { content: attr(data-text); margin-left: var(--gap); }
+#oled { position: absolute; translate: -50% -50%; overflow: hidden; background: #101418; }
+#oledZoom { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+#oledPicture { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* A click makes it large, over the photo. It ends above the buttons */
+#oled.large { z-index: 2; translate: -50% -83%; width: max(36%, 256px) !important; height: auto !important; aspect-ratio: 2; border: 0.3cqw solid #3a2a1e; border-radius: 0.6cqw; box-shadow: 0 0.6cqw 2.4cqw rgb(0 0 0 / 80%); }
+#oled.large #oledZoom { cursor: zoom-out; }
+#oled.large #oledPicture { image-rendering: pixelated; }
+/* The same as text, for screen readers */
+#oled span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 footer { padding: 6px 12px max(6px, env(safe-area-inset-bottom)); text-align: center; }
 /* Fixed heights: the photo must not move under a finger when text appears */

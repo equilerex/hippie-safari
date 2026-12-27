@@ -13,7 +13,7 @@
   <main id="stage">
     <div id="board">
       <img src="assets/box-photo.webp" alt="The Hippy Safari box: ten buttons on a wooden board" draggable="false">
-      <div id="oled" aria-live="polite"><span id="oledLine1">Hippy Safari</span><span id="oledLine2"></span></div>
+      <div id="oled" aria-live="polite"><button type="button" id="oledZoom" aria-label="Enlarge the screen" aria-expanded="false" title="Click to enlarge"><canvas id="oledPicture" width="128" height="64"></canvas></button><span id="oledLine1">Hippy Safari</span><span id="oledLine2"></span></div>
       <button type="button" class="timeToggle" aria-expanded="false" aria-controls="panel" hidden><span>Special events</span><small class="time"></small></button>
     </div>
   </main>

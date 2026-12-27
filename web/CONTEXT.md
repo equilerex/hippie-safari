@@ -19,6 +19,7 @@ Build, sync, serve, test and publish scripts are in `scripts/web/`.
 
 ## Gotchas
 
+- **Screen.** `fw_screen()` hands out the picture that `ScreenPainter` draws on the box too, `js/screen.js` paints it. A new screen or animation needs nothing here, a new source file goes in `build-wasm.mjs`. U8g2 is compiled once into `.tools/`. The waiting texts come from the sample card, at build time.
 - **Time.** The board reads config times ending in `Z` as local wall time. The page passes wall time as a UTC epoch, and `web_firmware.cpp` overrides `localtime()` with `gmtime()` so the browser timezone does not shift day windows.
 - **Two clocks.** `millis()` comes from `performance.now()` and never jumps. Only the RTC value does.
 - **MP3.** `isClipFileName()` accepts it only under `HIPPIE_WEB_BUILD`. The board cannot decode it.

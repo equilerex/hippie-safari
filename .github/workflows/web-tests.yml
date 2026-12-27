@@ -30,9 +30,16 @@ jobs:
         with:
           path: .tools/emsdk
           key: emsdk-${{ runner.os }}-${{ hashFiles('scripts/web/emscripten-version.txt') }}
+      - uses: actions/cache@v4
+        with:
+          path: |
+            .tools/pio-libs
+            .tools/u8g2-wasm-*
+          key: u8g2-2.36.18-${{ hashFiles('scripts/web/emscripten-version.txt') }}
       # For ArduinoJson
       - run: pip install platformio && pio pkg install -e native
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: pio pkg install -g --storage-dir .tools/pio-libs -l olikraus/U8g2@2.36.18
       - run: npm run setup:wasm
       - run: npm run wasm
       - run: npm run test:web
