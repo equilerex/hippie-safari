@@ -133,6 +133,7 @@ void WebServerManagerImpl::sendClock() {
 
 void WebServerManagerImpl::handleClockChange() {
   time_t wallTime = strtoul(server.arg("ts").c_str(), nullptr, 10);
+  if (server.hasArg("auto") && !(wantsPhoneTime && wantsPhoneTime(wallTime))) return sendClock();
   if (!writeClock || wallTime >= 4102444800UL || !writeClock(wallTime)) {  // 2100-01-01
     server.send(400, "application/json", "{\"error\":\"clock not set\"}");
     return;

@@ -619,7 +619,8 @@ async function loadBoxSettings() {
   $('filesLink').href = '/files';  // Only the box has it, the published dashboard does not
   try {
     volume.show(await askBox('/volume'));
-    readClock(await askBox('/clock'));
+    // Corrects a few seconds of drift. The box ignores a time that is far from its own
+    readClock(await askBox('/clock?auto=1&ts=' + wallTime(), 'POST').catch(() => askBox('/clock')));
     askBox('/speed').then(answer => { speed.show(answer); $('speedLabel').hidden = false; }).catch(() => {});  // Newer than the other two
   } catch (error) { return; }
   $('boxSettings').hidden = false;

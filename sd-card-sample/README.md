@@ -119,7 +119,7 @@ Add a folder next to `default/` with clips and a `config.json`. While it is acti
 
 ## The Melting Point 2026 card
 
-What the current card plays, with 593 clips. The clips are not in the repository.
+What the current card plays, with 592 clips. The clips are not in the repository.
 
 | Button | Folder | Also has |
 |---|---|---|

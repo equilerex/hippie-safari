@@ -10,6 +10,7 @@
 #include "ButtonManagerImpl.h"
 #include "CardPath.h"
 #include "../include/Config.h"
+#include "../include/ClockCorrection.h"
 
 // The open files page asks for something once a minute
 static constexpr uint32_t PAGE_LEFT_MS = 90000;
@@ -140,9 +141,13 @@ bool SystemManagerImpl::initialize() {
   });
   webServerMgr->setClockHandlers([]() { return time(nullptr); }, [this](time_t wallTime) {
     if (wallTime < buildTimestamp || !rtcMgr || !rtcMgr->setTime(wallTime)) return false;
-    Serial.print("[CONF] Clock set from the dashboard: ");
+    clockIsGuess = false;
+    Serial.print("[CONF] Clock set by a phone: ");
     Serial.println(ctime(&wallTime));
     return true;
+  });
+  webServerMgr->setPhoneTimeJudge([this](time_t phoneTime) {
+    return ClockCorrection::judge(time(nullptr), phoneTime, clockIsGuess) == ClockCorrection::Answer::SET;
   });
   if (!webServerMgr->initialize()) {
     Serial.print("[WARNING] WebServerManager init failed: ");
@@ -283,6 +288,7 @@ bool SystemManagerImpl::initializeSubsystems() {
     // Unset, or running from an older build time after the RTC lost its battery
     buildTimestamp = compileTime;
     if (currentTime < compileTime) {
+      clockIsGuess = true;
       currentTime = compileTime;
       timeval tv = {currentTime, 0};
       settimeofday(&tv, nullptr);

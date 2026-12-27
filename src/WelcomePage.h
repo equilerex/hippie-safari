@@ -22,6 +22,7 @@ input{display:block;width:100%;height:2.5rem;margin:0;accent-color:#d6b46d}
 <small id="note" role="status">Everybody at the box hears the change.</small></div>
 <p><small>On this Wi-Fi you can also open it any time in your normal browser:<br><a href="http://192.168.4.1/">http://192.168.4.1</a></small></p>
 <p>Once you have internet again:<br><a href="https://safari.jookoi.com/">Play it online</a> &middot; <a href="https://github.com/equilerex/hippie-safari">How it is made</a></p></main><script>
+fetch('/clock?auto=1&ts='+Math.round(Date.now()/1000-new Date().getTimezoneOffset()*60),{method:'POST'}).catch(()=>{});  // Keeps the clock of the box right
 const ask=(path,method)=>fetch(path,{method}).then(r=>{if(!r.ok)throw 0;return r.json()});
 for(const id of ['speed','volume']){
 const slider=document.getElementById(id),out=slider.previousElementSibling;let timer=0;

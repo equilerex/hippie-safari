@@ -72,7 +72,8 @@ For an occasion such as New Year. The clips are **added** to what the button pla
 
 - Time comes from the DS3231 RTC, which keeps running without power.
 - The box uses local wall-clock time and has no time zone or daylight saving. The `Z` in `startDateTime` is required but means nothing: write local time.
-- An RTC that lost power or reads earlier than the firmware's build time is set to that time at boot. One that runs ahead is not corrected, the dashboard shows it as wrong and can set it.
+- An RTC that lost power or reads earlier than the firmware's build time is set to that time at boot.
+- The welcome page and the dashboard send the time of the phone when they open. The box takes it when it differs by 2 seconds to 10 minutes, or by any amount after an RTC that had no time at this start. A larger difference is a phone with a wrong clock or time zone. The dashboard shows it, and its button sets the clock to any time.
 
 ## Easter eggs
 

@@ -19,6 +19,7 @@ private:
   std::function<void()> keepPlaying;
   std::function<time_t()> readClock;
   std::function<bool(time_t)> writeClock;
+  std::function<bool(time_t)> wantsPhoneTime;
 
   void handleRoot();
   void handleLogList();
@@ -47,6 +48,8 @@ public:
     readClock = read;
     writeClock = write;
   }
+  // Pages send the time of the phone with ?auto=1 when they open. wanted says if it is better than ours.
+  void setPhoneTimeJudge(std::function<bool(time_t)> wanted) { wantsPhoneTime = wanted; }
   void setPageListener(std::function<void()> listener) { pageListener = listener; }
 
   // The files page. Its connections to the box are set before initialize().

@@ -72,6 +72,7 @@ private:
   uint32_t splashSeed = 0, splashCount = 0, splashPositionKept = 0;
   bool splashesUnread = false;   // /splashes.txt was changed
   uint32_t lastUseMs = 0;     // Last button change or sound
+  bool clockIsGuess = false;  // The chip had no time, the box runs on from the build time
   time_t buildTimestamp = 0;  // The clock is never earlier than this
 
   bool initializeSubsystems();
