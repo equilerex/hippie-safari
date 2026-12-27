@@ -240,10 +240,12 @@ items:
       Phone first, since most use on site is on phones. One night photo of the installation (`sd-card-sample/logs/camp.webp`), section headings crop it. Jost font, linen weave from CSS on panels and page, own colour per segment. Owner rejected: colourful cutout animals, signposts, script and serif fonts, separate photo per section, noise or grain on the panels. Owner requires Highcharts and all existing functions to stay.
       Added: activity over time, time of day, day by hour, drop-off (share or seconds), when people move on, session lengths, clip folders, field notes, unfinished toggle, egg collection by level with counts, egg finds over time with a period picker (logs may span years: a week without presses splits events, past month counts back from the newest log). Settings moved to the footer.
       On staging and the card since 2026-12-27. Not done: publish the site, commit, look at it on the box itself (webp is served as text/plain, see WebServerManagerImpl mimeTypeFor).
+
+      Published and committed 2026-12-27.
     ts_created: 2026-12-27T04:12:08Z
     ts_started: 2026-12-27T04:12:08Z
     ts_done: 2026-12-27T04:12:08Z
-    ts_touched: 2026-12-27T04:50:20Z
+    ts_touched: 2026-12-27T05:11:04Z
   ef55:
     title: Keep audio and buttons running while someone loads the dashboard
     status: backlog
@@ -257,7 +259,7 @@ items:
     ts_touched: 2026-12-27T04:50:20Z
   h1zn:
     title: 'Shrink the telemetry: names once in a map, shorter log lines'
-    status: now
+    status: done
     priority: 17000
     body: |-
       `GET telemetry` answers with ids and one name map (`scripts/web/telemetry-pack.mjs`, copy in jookoi-pages-data `pb_hooks/lib/telemetry-pack.js`), gzipped: 251 KB of log -> 36 KB -> 8 KB sent. Firmware: an end line no longer repeats button, clip, name and length, start and egg lines lost the clip number (about 20 % less on the card). `sid` is 8 characters instead of 32. No old web format kept, nothing used it. The dashboard still reads old box logs.
@@ -265,7 +267,9 @@ items:
       Next: flash the box, then deploy jookoi-pages-data and publish the site together, the old page cannot read the new answer.
 
       2026-12-27: flashed to the box (hash verified, not started with the card yet). READMEs updated, the card README lists the folders and hours of the current card. Left: commit, deploy, publish.
+
+      Live since 2026-12-27: server deployed, site published, branch and main pushed (f8ea91e).
     ts_created: 2026-12-27T04:58:26Z
     ts_started: 2026-12-27T04:58:26Z
-    ts_done: null
-    ts_touched: 2026-12-27T05:05:40Z
+    ts_done: 2026-12-27T05:11:04Z
+    ts_touched: 2026-12-27T05:11:04Z
