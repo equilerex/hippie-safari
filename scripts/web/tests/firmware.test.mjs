@@ -25,7 +25,7 @@ function card() {
     'types/02_beta/new-year/BN.wav',
     'types/03_gamma/default/C1.wav', 'types/03_gamma/special/CS.wav', 'types/03_gamma/friday/CF.wav',
     'types/03_gamma/friday/ignored.ogg',
-    'easter-egg/FAST_CLICK_PAIR/PAIR.wav', 'easter-egg/SECRET_BUTTON/SECRET.mp3',
+    'easter-egg/FAST_CLICK_PAIR/PAIR.wav', 'easter-egg/SHRUG/SHRUG.wav', 'easter-egg/SECRET_BUTTON/SECRET.mp3',
     'easter-egg/SECRET_BUTTON/new-year/SN.wav',
   ].map((relative) => ({ path: `/audio/${relative}`, url: `generated/audio/${relative}`, durationMs: 1500 }));
   const config = (folder, json) => ({ path: `/audio/types/${folder}/config.json`, text: JSON.stringify(json) });
@@ -146,6 +146,18 @@ test('two buttons together fire an easter egg', async () => {
   box.wait(1000);
   assert.equal(box.played.at(-1), 'PAIR.wav');
   assert.equal(box.display.at(-1), 'Naughty <3: Easter egg: Two at once|PAIR');
+});
+
+test('the first and the last button together shrug at once', async () => {
+  const box = await boot();
+  box.firmware.button(0, true);
+  box.millis += 20;
+  box.firmware.button(2, true);
+  box.wait(80);
+  box.firmware.button(0, false);
+  box.firmware.button(2, false);
+  box.wait(100);
+  assert.equal(box.played.at(-1), 'SHRUG.wav');
 });
 
 test('the secret button plays its egg', async () => {

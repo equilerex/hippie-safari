@@ -88,13 +88,14 @@ enum class EasterEggPattern : uint8_t
   ALL_BUTTONS_HELD = 9,    // Hold all N buttons for 5+ sec
   CHAOS_BURST = 10,        // 12+ presses on 2+ buttons in one gesture
   MULTI_CLICK = 11,        // 4..11 presses on 2+ buttons in one gesture
-  DESCENDING_SWEEP = 12    // Press buttons N-1..0 in order
+  DESCENDING_SWEEP = 12,   // Press buttons N-1..0 in order
+  SHRUG = 13               // The first and the last button pressed within 150ms
 };
 
 // Size for arrays indexed by (uint8_t)EasterEggPattern, NONE included.
 // Must stay last enum value + 1.
-constexpr uint8_t EASTER_EGG_PATTERN_COUNT = 13;
-static_assert((uint8_t)EasterEggPattern::DESCENDING_SWEEP + 1 == EASTER_EGG_PATTERN_COUNT,
+constexpr uint8_t EASTER_EGG_PATTERN_COUNT = 14;
+static_assert((uint8_t)EasterEggPattern::SHRUG + 1 == EASTER_EGG_PATTERN_COUNT,
               "EASTER_EGG_PATTERN_COUNT out of sync with EasterEggPattern");
 
 // ============================================================================
@@ -140,7 +141,7 @@ struct RuntimeTuning {
   uint32_t sweepMinStepGapMs = 30;        // Sweeps: min gap between presses (rules out chords)
   uint8_t  hammerTapThreshold = 10;       // HAMMER_SINGLE: taps required
   uint32_t teamEffortWindowMs = 150;      // TEAM_EFFORT: max spread between all presses
-  uint32_t fastClickPairWindowMs = 150;   // FAST_CLICK_PAIR: max spread between the 2 presses
+  uint32_t fastClickPairWindowMs = 150;   // FAST_CLICK_PAIR, SHRUG: max spread between the 2 presses
   uint32_t longHoldMs = 3000;             // LONG_HOLD_SUSTAINED: min hold duration
   uint32_t multiHoldMs = 3000;            // MULTI_HOLD: min simultaneous hold duration
   uint32_t multiHoldJoinWindowMs = 1000;  // MULTI_HOLD: max spread between buttons joining the hold
@@ -197,6 +198,8 @@ inline const char *getEasterEggPatternName(EasterEggPattern pattern)
     return "MULTI_CLICK";
   case EasterEggPattern::DESCENDING_SWEEP:
     return "DESCENDING_SWEEP";
+  case EasterEggPattern::SHRUG:
+    return "SHRUG";
   default:
     return "UNKNOWN";
   }
@@ -221,6 +224,8 @@ inline const char *getEasterEggTitle(EasterEggPattern pattern)
     return "Team effort";
   case EasterEggPattern::FAST_CLICK_PAIR:
     return "Two at once";
+  case EasterEggPattern::SHRUG:
+    return "Shrug";
   case EasterEggPattern::LONG_HOLD_SUSTAINED:
     return "Long hold";
   case EasterEggPattern::MULTI_HOLD:

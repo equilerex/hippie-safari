@@ -10,6 +10,7 @@ Changes to the box, the web version and the dashboard. Dates are the days they w
 - Dashboard: **Period** at the top chooses what is counted. The box opens with Melting Point, 28 December 12:00 to the end of 3 January, so tests are left out. The log files keep them.
 - `npm run box:sync` makes the clips on the box the same as the card folder on this computer, over Wi-Fi. Moved clips are renamed, only new ones are sent.
 - The title melts into a puddle now and then, and pulls itself together again.
+- The shrug has its own sound. The first and the last button together are now an easter egg of their own, `SHRUG`, that starts as soon as both are let go.
 
 ### Changed
 

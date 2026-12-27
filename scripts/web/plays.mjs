@@ -5,7 +5,7 @@ import { clipKey } from './vote-store.mjs';
 
 // Egg ids are the firmware's (EasterEggPattern). The names are also the folders on the card.
 const EGG_FOLDERS = [null, 'SECRET_BUTTON', 'ASCENDING_SWEEP', 'SOS_MORSE', 'HAMMER_SINGLE', 'TEAM_EFFORT', 'FAST_CLICK_PAIR',
-  'LONG_HOLD_SUSTAINED', 'MULTI_HOLD', 'ALL_BUTTONS_HELD', 'CHAOS_BURST', 'MULTI_CLICK', 'DESCENDING_SWEEP'];
+  'LONG_HOLD_SUSTAINED', 'MULTI_HOLD', 'ALL_BUTTONS_HELD', 'CHAOS_BURST', 'MULTI_CLICK', 'DESCENDING_SWEEP', 'SHRUG'];
 
 // The clip a log line says was started, as the key votes use. null for other lines.
 export function playedClip(line) {

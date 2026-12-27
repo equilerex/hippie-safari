@@ -16,7 +16,7 @@ The dashboard counts one period, chosen at the top. The events are in `EVENTS` i
 | 5, 6 | `SD_ERROR`, `SD_RECOVERED` | `msg` on the error |
 | 7 | `CONFIG_ERROR` | `type`, `msg` |
 | 8, 9 | `STANDBY_ENTERED`, `STANDBY_EXITED` | |
-| 11 | `EASTER_EGG_TRIGGERED` | `egg`, `var`, `at` (`press`, `release`, `settle`, `hold`), `shrug` when it was the first and the last button together (since 2026-12-27) |
+| 11 | `EASTER_EGG_TRIGGERED` | `egg`, `var`, `at` (`press`, `release`, `settle`, `hold`), `shrug` when it was the first and the last button together. Egg 13, or egg 6 in older logs and on a card without `SHRUG` clips |
 | 12 | `EASTER_EGG_ENDED` | `egg`, `played`, `end` |
 | 13 | `BUTTON_RELEASED` | `btn` (255 = secret button), `hold`, `lock` when pressed during an egg lockout, `set` when this hold of the secret button opened volume and speed. Presses made while they are open get no line |
 | 14 | `FALLBACK_USED` | `type`, `mode` |
@@ -43,7 +43,7 @@ A session is a time window, not a person.
 
 | Egg level | Eggs |
 |---|---|
-| Easy | `SECRET_BUTTON`, `FAST_CLICK_PAIR`, `CHAOS_BURST`, `MULTI_CLICK` |
+| Easy | `SECRET_BUTTON`, `FAST_CLICK_PAIR`, `SHRUG`, `CHAOS_BURST`, `MULTI_CLICK` |
 | Medium | `HAMMER_SINGLE`, `LONG_HOLD_SUSTAINED`, `MULTI_HOLD` |
 | Hard | `ASCENDING_SWEEP`, `DESCENDING_SWEEP`, `TEAM_EFFORT`, `ALL_BUTTONS_HELD` |
 | Very hard | `SOS_MORSE` |

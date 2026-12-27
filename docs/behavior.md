@@ -78,7 +78,7 @@ For an occasion such as New Year. The clips are **added** to what the button pla
 
 Egg folders take timed folders with the same rules. Their normal clips are directly in the egg folder, not in `default/`. When an egg's timed folder opens or closes, only that egg starts over.
 
-Twelve gestures play hidden clips: holds, sweeps, taps, chords and mashing. An egg cuts off the current clip and all buttons are ignored for 3 seconds, except after the secret button. Rules and timings: [easter-eggs.md](easter-eggs.md).
+Thirteen gestures play hidden clips: holds, sweeps, taps, chords and mashing. An egg cuts off the current clip and all buttons are ignored for 3 seconds, except after the secret button. Rules and timings: [easter-eggs.md](easter-eggs.md).
 
 ## Volume and speed at the box
 

@@ -119,7 +119,7 @@ Add a folder next to `default/` with clips and a `config.json`. While it is acti
 
 ## The Melting Point 2026 card
 
-What the current card plays, with 578 clips. The clips are not in the repository.
+What the current card plays, with 593 clips. The clips are not in the repository.
 
 | Button | Folder | Also has |
 |---|---|---|
@@ -151,7 +151,7 @@ All of this follows the clock of the box. The dashboard shows it under **Setting
 
 ## Easter eggs
 
-Make a folder in `easter-egg/` with the exact pattern name and put clips in it. The [easter egg guide](audio/easter-egg/README.md) lists all twelve and how to trigger them.
+Make a folder in `easter-egg/` with the exact pattern name and put clips in it. The [easter egg guide](audio/easter-egg/README.md) lists all thirteen and how to trigger them.
 
 Timed folders work here too: `easter-egg/SECRET_BUTTON/new-year/` with clips and a `config.json`. The normal clips stay directly in `SECRET_BUTTON/`.
 

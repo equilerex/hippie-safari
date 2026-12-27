@@ -86,6 +86,8 @@ EasterEggPattern EasterEggDetectorImpl::recordRelease(uint8_t button, uint32_t n
     if (isSweep(false)) return fire(EasterEggPattern::DESCENDING_SWEEP);
     if (isSos()) return fire(EasterEggPattern::SOS_MORSE);
     if (isHammer()) return fire(EasterEggPattern::HAMMER_SINGLE);
+    // Does not wait for settle, so no clip and no longer gesture gets in between
+    if (isShrug()) return fire(EasterEggPattern::SHRUG);
   }
 
   // Chaos waits while the run can still become a sweep or a team effort, so a
@@ -142,12 +144,7 @@ EasterEggPattern EasterEggDetectorImpl::matchHold(uint32_t nowMs) const {
 }
 
 EasterEggPattern EasterEggDetectorImpl::matchSettle() const {
-  const Press* presses = gesture.presses;
-
-  if (gesture.count == 2 && distinctButtons() == 2 && isClick(presses[0]) && isClick(presses[1]) &&
-      presses[1].pressMs - presses[0].pressMs <= g_tuning.fastClickPairWindowMs) {
-    return EasterEggPattern::FAST_CLICK_PAIR;
-  }
+  if (isFastPair()) return EasterEggPattern::FAST_CLICK_PAIR;
 
   // Chaos waited while this run could still grow into a sweep. It stopped
   // short, so the sweep lost and chaos takes the run.
@@ -200,6 +197,16 @@ bool EasterEggDetectorImpl::isTeamCandidate() const {
     if (press.released && !isClick(press)) return false;
   }
   return true;
+}
+
+bool EasterEggDetectorImpl::isFastPair() const {
+  const Press* presses = gesture.presses;
+  return gesture.count == 2 && distinctButtons() == 2 && isClick(presses[0]) && isClick(presses[1]) &&
+         presses[1].pressMs - presses[0].pressMs <= g_tuning.fastClickPairWindowMs;
+}
+
+bool EasterEggDetectorImpl::isShrug() const {
+  return isFastPair() && gesture.buttonMask == (1UL | (1UL << (numButtons - 1)));
 }
 
 bool EasterEggDetectorImpl::isSos() const {

@@ -110,6 +110,39 @@ void test_fast_click_pair_fires_on_settle() {
   expectOnly(h, Egg::FAST_CLICK_PAIR);
 }
 
+void test_shrug_fires_on_last_release_in_both_orders() {
+  for (uint8_t buttonCount : {3, 10}) {
+    uint8_t last = buttonCount - 1;
+    for (const std::vector<uint8_t>& pair : {std::vector<uint8_t>{0, last}, std::vector<uint8_t>{last, 0}}) {
+      EggHarness h(buttonCount);
+      h.chord(pair, 30, 80);
+      expectOnly(h, Egg::SHRUG);
+      h.settle();
+      expectOnly(h, Egg::SHRUG);
+    }
+  }
+}
+
+void test_outer_buttons_apart_or_with_a_third_are_no_shrug() {
+  EggHarness slow;
+  slow.chord({0, 2}, 200, 80);
+  slow.settle();
+  expectNone(slow);
+
+  EggHarness third(10);
+  third.chord({0, 9, 4}, 20, 80);
+  third.settle();
+  expectNone(third);
+
+  EggHarness held;
+  held.chord({0, 2}, 30, 3100);
+  expectOnly(held, Egg::MULTI_HOLD);
+
+  EggHarness two(2);
+  two.chord({0, 1}, 30, 80);
+  expectOnly(two, Egg::TEAM_EFFORT);
+}
+
 void test_multi_click_fires_on_settle() {
   EggHarness h;
   for (int i = 0; i < 4; i++) h.tap(i % 2);
@@ -409,6 +442,8 @@ int main(int, char**) {
   RUN_TEST(test_descending_sweep_fires);
   RUN_TEST(test_team_effort_fires);
   RUN_TEST(test_fast_click_pair_fires_on_settle);
+  RUN_TEST(test_shrug_fires_on_last_release_in_both_orders);
+  RUN_TEST(test_outer_buttons_apart_or_with_a_third_are_no_shrug);
   RUN_TEST(test_multi_click_fires_on_settle);
   RUN_TEST(test_hammer_fires_on_the_tenth_release);
   RUN_TEST(test_sos_fires_on_the_ninth_release);

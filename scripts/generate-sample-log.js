@@ -100,7 +100,7 @@ function visit(style) {
   } else if (style === 2) {
     for (let i = 2 + below(3); i > 0; i--) { click(below(3)); wait(10000 + below(8000)); }
   } else {
-    const id = 1 + below(12);
+    const id = 1 + below(13);
     const at = id === 1 ? 'press' : [6, 11].includes(id) ? 'settle' : [7, 8, 9].includes(id) ? 'hold' : 'release';
     for (let i = 2 + below(4); i > 0; i--) { click(below(3)); wait(200); }
     egg(id, at);

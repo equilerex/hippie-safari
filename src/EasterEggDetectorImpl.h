@@ -50,6 +50,8 @@ private:
   bool isSweepPrefix(bool ascending) const;
   bool isSweep(bool ascending) const;
   bool isTeamCandidate() const;
+  bool isFastPair() const;
+  bool isShrug() const;
   bool isSos() const;
   bool isHammer() const;
   EasterEggPattern matchHold(uint32_t nowMs) const;

@@ -316,10 +316,10 @@
     <p class="note">Coloured by the first tag of the session. Passing by has no tag.</p>
     <div id="lengths"></div>
   </section>
-  <div class="band plain" id="found"><div><h2>What they find</h2><p>Twelve hidden easter eggs, from easy to very hard.</p></div></div>
+  <div class="band plain" id="found"><div><h2>What they find</h2><p>Thirteen hidden easter eggs, from easy to very hard.</p></div></div>
   <section class="plate full velvet" id="cabinet">
     <h3>Easter egg collection</h3>
-    <p class="note">All twelve that can be found. An empty outline is still out there.</p>
+    <p class="note">All thirteen that can be found. An empty outline is still out there.</p>
     <div id="specimens"></div>
     <details><summary>Show the counts as a table</summary><div class="scroll" id="eggTable"></div></details>
   </section>
@@ -335,7 +335,7 @@
   </section>
   <section class="plate full" id="gestures">
     <h3>How easter eggs were found</h3>
-    <p class="note">Times found, split by what completed the gesture. With a shrug: a fast click pair of the first and the last button.</p>
+    <p class="note">Times found, split by what completed the gesture. Shrug: the first and the last button together.</p>
     <div id="eggs"></div>
   </section>
   <h2 class="boxOnly plain" id="box">The box itself</h2>
@@ -389,7 +389,7 @@ const EVT = { STARTED: 2, ENDED: 3, SD_ERROR: 5, SD_RECOVERED: 6, CONFIG_ERROR: 
   EGG: 11, EGG_ENDED: 12, PRESS: 13, FALLBACK: 14, BOOT: 15, HEARTBEAT: 16, SPEED: 19, VOLUME: 20 };
 const EGG_NAMES = { 1: 'SECRET_BUTTON', 2: 'ASCENDING_SWEEP', 3: 'SOS_MORSE', 4: 'HAMMER_SINGLE', 5: 'TEAM_EFFORT',
   6: 'FAST_CLICK_PAIR', 7: 'LONG_HOLD_SUSTAINED', 8: 'MULTI_HOLD', 9: 'ALL_BUTTONS_HELD', 10: 'CHAOS_BURST',
-  11: 'MULTI_CLICK', 12: 'DESCENDING_SWEEP' };
+  11: 'MULTI_CLICK', 12: 'DESCENDING_SWEEP', 13: 'SHRUG' };
 const SECRET_BUTTON = 255;
 const LONG_HOLD_MS = 3000;  // longHoldMs of the box: from here on a hold can be an egg
 const HEARTBEAT_LIMIT_S = 65 * 60;
@@ -1640,9 +1640,9 @@ function renderEggs(model) {
   eggs.forEach(i => addTo(found, `${i.egg} ${i.at}`));
   const rows = ids.map(id => [id, shortType(EGG_NAMES[id])]);
   // Also counted as a fast click pair. Older firmware and the web version do not log it
-  const shrugs = eggs.filter(i => i.shrug);
+  const shrugs = eggs.filter(i => i.shrug && i.egg === 6);  // From before SHRUG, or a card without its clips
   shrugs.forEach(i => addTo(found, `shrug ${i.at}`));
-  if (shrugs.length) rows.splice(ids.indexOf(6) + 1, 0, ['shrug', 'With a shrug']);
+  if (shrugs.length) rows.splice(ids.indexOf(6) + 1, 0, ['shrug', 'Fast click pair with a shrug']);
 
   chart('eggs', {
     chart: { type: 'bar', height: 460 },

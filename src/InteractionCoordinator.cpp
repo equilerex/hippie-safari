@@ -64,8 +64,6 @@ void InteractionCoordinator::handleEdge(const ButtonEdge& edge) {
   if (locked) return;
 
   if (edge.pressed) {
-    lastPresses[0] = lastPresses[1];
-    lastPresses[1] = edge.button;
     if (eggsReady) {
       EasterEggPattern pattern = modules.eggs->recordPress(edge.button, edge.timeMs);
       if (pattern != EasterEggPattern::NONE) playEgg(pattern, EggMoment::PRESS, edge.timeMs);
@@ -167,6 +165,12 @@ bool InteractionCoordinator::playEgg(EasterEggPattern pattern, EggMoment at, uin
   // An egg without a clip changes nothing
   // Current time selects the mode, as for a click
   const char* path = modules.playback->pickEasterEgg(pattern, modules.rtc->now());
+  // A card without shrug clips: the shrug plays those of any fast pair
+  bool shrug = pattern == EasterEggPattern::SHRUG;
+  if (!path && shrug) {
+    pattern = EasterEggPattern::FAST_CLICK_PAIR;
+    path = modules.playback->pickEasterEgg(pattern, modules.rtc->now());
+  }
   if (!path) return false;
 
   // One port read shares one timestamp. isLocked() is an unsigned subtract, so
@@ -188,9 +192,6 @@ bool InteractionCoordinator::playEgg(EasterEggPattern pattern, EggMoment at, uin
 
   flushPolicy.onPlaybackStarted(millis());
   noticeShowing = false;
-  uint8_t last = modules.content->getTypeCount() - 1;
-  bool firstAndLast = (lastPresses[0] == 0 && lastPresses[1] == last) || (lastPresses[0] == last && lastPresses[1] == 0);
-  bool shrug = pattern == EasterEggPattern::FAST_CLICK_PAIR && firstAndLast;
   std::string file = baseName(path);
   show([pattern, file, shrug](DisplayManager& display) { display.showEasterEgg(getEasterEggTitle(pattern), file.c_str(), shrug); });
   modules.playback->notifyEasterEggStarted(pattern, at, shrug);

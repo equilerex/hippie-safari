@@ -33,6 +33,7 @@ N = number of buttons with content. Ids are the log values.
 | 4 | `HAMMER_SINGLE` | one button, `hammerTapThreshold` (10) dots | on 10th release |
 | 5 | `TEAM_EFFORT` | every button once, all pressed within `teamEffortWindowMs` (150), all clicks | on last release |
 | 6 | `FAST_CLICK_PAIR` | 2 clicks on 2 buttons within `fastClickPairWindowMs` (150) | on settle |
+| 13 | `SHRUG` | the first and the last button, else as `FAST_CLICK_PAIR` | on last release |
 | 11 | `MULTI_CLICK` | 4 to 11 presses, 2+ buttons, no long click | on settle |
 | 10 | `CHAOS_BURST` | `chaosBurstThreshold` (12) presses, 2+ buttons. Waits while the run is still a sweep or team effort | on 12th release, or on settle if that wait ends with no sweep |
 | 7 | `LONG_HOLD_SUSTAINED` | one button alone, held `longHoldMs` (3000) | while held |
@@ -42,9 +43,10 @@ N = number of buttons with content. Ids are the log values.
 - A sweep that also fits `teamEffortWindowMs` (150) is `TEAM_EFFORT`. The 30 ms sweep gap is too small to aim for, so that overlap stays team.
 - A completing release plays the egg instead of the click.
 - A settle egg interrupts the last clip, logged as `end=egg`.
-- `FAST_CLICK_PAIR` with the first and the last button also draws a shrugging Jesus on the screen (`ShrugDoodle`). The sound is the same as for any pair.
+- `SHRUG` also draws a shrugging Jesus on the screen (`ShrugDoodle`). It does not wait for settle, so a longer gesture that starts with this pair becomes a shrug. With 2 buttons in total the pair is `TEAM_EFFORT`.
+- A card without `SHRUG` clips plays the next `FAST_CLICK_PAIR` clip with the same drawing, logged as egg 6 with `shrug`.
 - The screen names the egg above the clip. The names are in `getEasterEggTitle()`.
-- An egg folder with no audio does nothing. The click plays and there is no lockout.
+- Any other egg folder with no audio does nothing. The click plays and there is no lockout.
 - SOS needs a rhythm with no pause of `gestureGapMs` or longer between the groups.
 
 ## Lockout

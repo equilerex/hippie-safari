@@ -89,22 +89,138 @@ void test_settle_egg_interrupts_the_last_clip() {
   s.expectNoLinger();
 }
 
+static void pressTogether(Scenario& s, uint8_t first, uint8_t second) {
+  s.press(first);
+  s.press(second);
+  s.wait(80);
+  s.release(first);
+  s.wait(60);  // The first release starts a clip, the shrug has to stop it
+  s.release(second);
+  s.wait(10);
+}
+
 void test_first_and_last_button_together_shrug() {
-  const uint8_t pairs[][2] = {{0, 2}, {2, 0}, {0, 1}};
+  const uint8_t pairs[][2] = {{0, 2}, {2, 0}};
   for (auto& pair : pairs) {
     Scenario s;
+    s.audio.clipMs = 5000;  // Outlasts the presses during the lockout
     TEST_ASSERT_EQUAL(3, s.buttons);
-    s.press(pair[0]);
-    s.press(pair[1]);
-    s.wait(80);
-    s.release(pair[0]);
-    s.release(pair[1]);
-    s.wait(g_tuning.gestureGapMs + 50);
-    s.expectEgg(EasterEggPattern::FAST_CLICK_PAIR);
-    const char* expected = pair[0] + pair[1] == 2 ? "shrug Two at once: " : "egg Two at once: ";
-    TEST_ASSERT_EQUAL_MESSAGE(0, s.display.screen.rfind(expected, 0), s.display.screen.c_str());
-    TEST_ASSERT_EQUAL(pair[0] + pair[1] == 2 ? 1 : 0, s.logged({"\"evt\":11", "\"shrug\":true"}));
+    pressTogether(s, pair[0], pair[1]);
+    s.expectEgg(EasterEggPattern::SHRUG);
+    TEST_ASSERT_EQUAL_MESSAGE(0, s.display.screen.rfind("shrug Shrug: ", 0), s.display.screen.c_str());
+    TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":2"}));
+    TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":3", "\"end\":\"egg\""}));
+    TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":11", "\"egg\":13", "\"at\":\"release\"", "\"shrug\":true"}));
+    for (int i = 0; i < 10; i++) s.click(i % 3);  // No other egg or clip gets in
+    s.expectPlaying("SHRUG");
+    TEST_ASSERT_EQUAL(1, s.eggsTotal());
+    s.wait(5000);
+    TEST_ASSERT_EQUAL(1, s.eggsTotal());
+    s.expectNoLinger();
   }
+}
+
+void test_shrug_leaves_the_clips_of_a_fast_pair_alone() {
+  Scenario s;
+  s.content.eggs[EasterEggPattern::FAST_CLICK_PAIR] = {"P1.wav", "P2.wav"};
+  pressTogether(s, 0, 1);
+  s.wait(g_tuning.gestureGapMs + 50);
+  s.expectPlaying("P1");
+  s.wait(8000);
+  pressTogether(s, 0, 2);
+  s.expectPlaying("SHRUG");
+  s.wait(8000);
+  pressTogether(s, 0, 1);
+  s.wait(g_tuning.gestureGapMs + 50);
+  s.expectPlaying("P2");
+  TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":11", "\"shrug\":true"}));
+}
+
+void test_shrug_without_its_own_clip_plays_one_of_a_fast_pair() {
+  Scenario s;
+  s.content.eggs.erase(EasterEggPattern::SHRUG);
+  pressTogether(s, 0, 2);
+  s.expectEgg(EasterEggPattern::FAST_CLICK_PAIR);
+  TEST_ASSERT_EQUAL_MESSAGE(0, s.display.screen.rfind("shrug Two at once: ", 0), s.display.screen.c_str());
+  TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":11", "\"egg\":6", "\"shrug\":true"}));
+}
+
+void test_presses_around_a_shrug_on_ten_buttons() {
+  Scenario s(10);
+  s.audio.clipMs = 30000;
+  pressTogether(s, 0, 9);
+  s.expectEgg(EasterEggPattern::SHRUG);
+  int clips = s.logged({"\"evt\":2"});
+
+  s.wait(1000);
+  pressTogether(s, 9, 0);  // The same again, a normal pair and the secret button: all ignored
+  pressTogether(s, 3, 4);
+  s.click(PIN_EASTER_EGG);
+  s.expectEgg(EasterEggPattern::SHRUG);
+
+  s.press(5);  // Down before the lock ends, up after it
+  s.wait(g_tuning.eggLockoutMs);
+  s.release(5);
+  s.wait(1000);
+  s.expectEgg(EasterEggPattern::SHRUG);
+  TEST_ASSERT_EQUAL(clips, s.logged({"\"evt\":2"}));
+
+  s.click(4);  // After the lock a click ends it, like any egg
+  s.expectPlaying("E1");
+  TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":12", "\"egg\":13", "\"end\":\"click\""}));
+  s.wait(1000);
+
+  pressTogether(s, 9, 0);  // And it can come again
+  s.expectPlaying("SHRUG");
+  s.wait(500);
+  s.expectNoLinger();
+}
+
+void test_a_third_button_makes_it_no_shrug() {
+  Scenario s(10);
+  s.press(0);
+  s.press(9);
+  s.wait(80);
+  s.release(0);
+  s.latch(9, false);
+  s.latch(4, true);  // Down in the read that sees the last release
+  s.readPorts();
+  s.wait(80);
+  s.release(4);
+  s.wait(1000);
+  TEST_ASSERT_EQUAL(0, s.eggsTotal());
+  s.expectPlaying("E1");
+  s.expectNoLinger();
+}
+
+void test_shrug_with_both_releases_in_one_read() {
+  Scenario s(10);
+  s.latch(0, true);
+  s.latch(9, true);
+  s.readPorts();
+  s.wait(80);
+  s.audio.advanceOnPlayMs = 120;  // Opening the file takes time
+  s.latch(0, false);
+  s.latch(9, false);
+  s.readPorts();
+  s.wait(1000);
+  s.expectEgg(EasterEggPattern::SHRUG);
+}
+
+void test_shrug_clip_that_does_not_open_locks_nothing() {
+  Scenario s(10);
+  s.press(0);
+  s.press(9);
+  s.wait(80);
+  s.release(0);
+  s.wait(60);
+  s.audio.failPlay = true;
+  s.release(9);
+  s.audio.failPlay = false;
+  s.wait(100);
+  TEST_ASSERT_EQUAL(0, s.eggsTotal());
+  s.click(4);
+  s.expectPlaying("E1");
 }
 
 void test_hold_egg_fires_while_held() {
@@ -610,6 +726,12 @@ int main(int, char**) {
   RUN_TEST(test_egg_without_a_clip_leaves_the_click_alone);
   RUN_TEST(test_settle_egg_interrupts_the_last_clip);
   RUN_TEST(test_first_and_last_button_together_shrug);
+  RUN_TEST(test_shrug_leaves_the_clips_of_a_fast_pair_alone);
+  RUN_TEST(test_shrug_without_its_own_clip_plays_one_of_a_fast_pair);
+  RUN_TEST(test_presses_around_a_shrug_on_ten_buttons);
+  RUN_TEST(test_a_third_button_makes_it_no_shrug);
+  RUN_TEST(test_shrug_with_both_releases_in_one_read);
+  RUN_TEST(test_shrug_clip_that_does_not_open_locks_nothing);
   RUN_TEST(test_hold_egg_fires_while_held);
   RUN_TEST(test_hammer_plays_on_the_tenth_release_and_later_taps_are_ignored);
   RUN_TEST(test_chaos_plays_on_the_twelfth_release);

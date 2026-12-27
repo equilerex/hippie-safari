@@ -21,7 +21,7 @@ Visitors sit in the observation post, press a button and learn about the species
 - 🔘 **One button, one species.** Each press plays the next clip and cuts off the last one.
 - 📁 **The SD card is the whole show.** Add a folder, get a button. Up to 23, no rebuild.
 - 🕒 **Clips by time.** Swap in other recordings on Fridays or at night, or put New Year clips in front of the normal ones.
-- 🥚 **Twelve hidden easter eggs.** Hold, sweep, hammer or mash the buttons. One of them wants SOS in Morse code.
+- 🥚 **Thirteen hidden easter eggs.** Hold, sweep, hammer or mash the buttons. One of them wants SOS in Morse code.
 - 🎛️ **Volume and speed at the box.** Hold the hidden button for 3 seconds and the first four buttons change them.
 - 📊 **Knows what people liked.** Every press is logged and shown on a dashboard the box serves over its own Wi-Fi.
 - 🔌 **Built to be left alone.** Retries a lost SD card, and keeps playing when the clock, screen or log fails.

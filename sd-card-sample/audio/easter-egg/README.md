@@ -14,6 +14,7 @@ Pause a moment before trying one. After about a third of a second of quiet the b
 |---|---|---|
 | `SECRET_BUTTON/` | Find the hidden button and press it. | Easy |
 | `FAST_CLICK_PAIR/` | Click two buttons at the same moment, then stop. | Easy |
+| `SHRUG/` | Click the first and the last button at the same moment. Without clips here, `FAST_CLICK_PAIR/` plays. | Easy |
 | `MULTI_CLICK/` | Click quickly between two or more buttons, at least 4 clicks, then stop. | Easy |
 | `CHAOS_BURST/` | Mash different buttons, 12 presses without stopping. | Easy |
 | `HAMMER_SINGLE/` | Tap the same button 10 times, short and quick. | Medium |
@@ -56,6 +57,8 @@ Each pattern has its own folder named after the pattern:
     descending-notes.wav
   FAST_CLICK_PAIR/
     duet.wav
+  SHRUG/
+    shrug.wav
   MULTI_CLICK/
     conversation.wav
 ```
@@ -101,7 +104,7 @@ If an easter egg folder contains multiple `.wav` files:
 - Easter egg folders are detected at boot if they exist
 - Folder names must match the table exactly. A new pattern needs a firmware change
 - The system will automatically cycle through variants on repeated triggers
-- If a folder is missing, that pattern is silently ignored (no error)
+- If a folder is missing, that pattern is silently ignored (no error). `SHRUG/` is the exception, see the table
 - Each pattern can have 1-256 variant files
 
 Exact matching rules: [docs/easter-eggs.md](../../../docs/easter-eggs.md).
