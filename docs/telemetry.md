@@ -56,7 +56,7 @@ Levels are judged from the gesture, not measured. They live in `EGG_LEVEL` in th
 
 ## Page weight
 
-The box streams the dashboard from its SD card in small pieces between playing sound and reading buttons, so keep it small: no large images, no extra libraries. Now: `index.html` with its two fonts inside about 90 KB, `camp.webp` 77 KB, Highcharts 300 KB. `camp.webp` is the only photo, section headings show crops of it. A new file also goes in the list in `scripts/web/publish.mjs`.
+The box streams the dashboard from its SD card in small pieces between playing sound and reading buttons, so keep it small: no large images, no extra libraries. Now: `index.html` with its two fonts inside about 120 KB, `camp.webp` 77 KB, Highcharts 300 KB. `camp.webp` is the only photo, section headings show crops of it. A new file also goes in the list in `scripts/web/publish.mjs`.
 
 The box sends `index.html.gz` in place of `index.html` when it is there and was made from a file of that size, the same for `.js`. The files page of the box makes these copies when a file is uploaded to `/logs`. A card without them works, the page only loads slower.
 

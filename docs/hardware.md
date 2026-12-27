@@ -35,6 +35,7 @@ All buttons connect a PCF8574 port to GND. Pressed reads low.
 
 - Button 1 is the first folder in `/audio/types/`, alphabetically.
 - The three open-drain INT pins are tied together on GPIO19. Any falling edge makes the firmware read all three chips.
+- Start each chip with the library's `begin()`. It sets all ports to input. A chip keeps its old port state when only the ESP32 restarts, and a port left low reads as a pressed button.
 - To add a chip: set a free address with its A0 to A2 jumpers, then extend `PCF8574_ADDRESSES` and `NUM_PCF8574_CHIPS` in `Config.h`.
 
 ## GPIO map

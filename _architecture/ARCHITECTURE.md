@@ -53,7 +53,7 @@ Interfaces are in `include/`, implementations in `src/`.
 | `SdLogSink` | SD writes for the logger, behind `ILogSink` |
 | `RtcManagerImpl` | DS3231 |
 | `DisplayManagerImpl` | OLED screens, drawn by a task on core 0 |
-| `WebServerManagerImpl` | Wi-Fi access point, welcome page that opens when a phone joins, dashboard files, `/logs/list`, `/health`, `/volume`, `/speed`, `/clock` |
+| `WebServerManagerImpl` | Wi-Fi access point, welcome page that opens when a phone joins, dashboard files, `/logs/list`, `/clip-list`, `/health`, `/volume`, `/speed`, `/clock` |
 | `FileRoutes` | The files page: list, upload, move, trash, restart ([routes](../docs/box-files-api.md)). `CardPath` has the rules for paths |
 | `SpeechStretcher` | Faster speech at the same pitch, plain C++ |
 | `RuntimeTuning` | Volume, talking speed, gesture and button timings, overridden by `/safari-conf.json`. Volume and speed are written back to it |
@@ -80,7 +80,7 @@ The order in `SystemManagerImpl::initializeSubsystems()` matters.
 5. Audio, OLED pins again, buttons, playback with the positions from flash (`PositionStore`).
 
 > [!WARNING]
-> `rtc.begin()` and `audioKit->begin()` reset the external I2C pins. `extI2C.begin(18, 23)` and `delay(50)` must follow both, or the buttons die with error 263.
+> `rtc.begin()` and `audioKit->begin()` reset the external I2C pins. `extI2C.begin(18, 23)` and `delay(50)` must follow both, or the buttons die with error 263. The delay lets the pull-ups raise the lines.
 
 After boot, `checkCardWhenQuiet()` scans the card in small steps while nobody uses the box. When two scans in a row differ from the saved list in the same way, it deletes the list and restarts once. Two, so one bad read never restarts the box.
 
@@ -131,4 +131,4 @@ The logger is `degraded` after a failed write, a failed boot self-test, or event
 
 `npm test` runs the logic on the host with a simulated clock ([test/README](../test/README)). Scenarios go from port bits to what plays and what is logged. GPIO, I2C, SD, audio and the OLED are not mocked. They are checked on the board.
 
-GitHub Actions runs the same tests after each push. It reports, it does not block.
+GitHub Actions runs the native and the web tests after each push. A push to `main` that passes the web tests also publishes the site.

@@ -22,6 +22,7 @@ Visitors sit in the observation post, press a button and learn about the species
 - 📁 **The SD card is the whole show.** Add a folder, get a button. Up to 23, no rebuild.
 - 🕒 **Clips by time.** Swap in other recordings on Fridays or at night, or put New Year clips in front of the normal ones.
 - 🥚 **Twelve hidden easter eggs.** Hold, sweep, hammer or mash the buttons. One of them wants SOS in Morse code.
+- 🎛️ **Volume and speed at the box.** Hold the hidden button for 3 seconds and the first four buttons change them.
 - 📊 **Knows what people liked.** Every press is logged and shown on a dashboard the box serves over its own Wi-Fi.
 - 🔌 **Built to be left alone.** Retries a lost SD card, and keeps playing when the clock, screen or log fails.
 
@@ -95,12 +96,13 @@ npm run web:sync                # every event in web/events.json to small MP3s
 npm run web:sync -- "E:\" --event melting-point-2026   # one event, straight from its SD card
 npm run web                     # local server, also reachable from a phone on the same network
 npm run test:web                # tests against the built wasm
-npm run web:votes               # likes and dislikes per clip, most disliked first
+npm run web:notes               # notes written on the Tracks page
+npm run web:votes               # likes and dislikes saved by the local server. Those of the site are on its Tracks page
 npm run web:publish -- --dry-run  # check the GitHub Pages bundle
 npm run web:publish             # push it to the gh-pages branch
 ```
 
-Keys `1` to `0` are the buttons from left to right, `E` is the secret one and `S` stops the clip or plays it again. Link to an event with `?event=borderland-2026`. Special events, above the little screen, changes the box's time. The time on it is highlighted when that is not the real time. The page is published at `safari.jookoi.com` (GitHub Pages). Code pushed to `main` is published by GitHub itself with the clips already online. New clips need `web:sync` and `web:publish` from the computer that has them. Publishing makes every clip publicly downloadable. Votes and telemetry are saved by a separate server, the repo `jookoi-pages-data`. After a change to [what they send each other](docs/web-api.md), deploy that server and publish the page together. Details: [web/CONTEXT.md](web/CONTEXT.md).
+Keys `1` to `0` are the buttons from left to right, `E` is the secret one and `S` stops the clip or plays it again. Link to an event with `?event=borderland-2026`. Special events, above the little screen, changes the box's time. The time on it is highlighted when that is not the real time. <https://safari.jookoi.com/tracks/> lists every clip with its text and votes. The page is published at `safari.jookoi.com` (GitHub Pages). Code pushed to `main` is published by GitHub itself with the clips already online. New clips need `web:sync` and `web:publish` from the computer that has them. Publishing makes every clip publicly downloadable. Votes and telemetry are saved by a separate server, the repo `jookoi-pages-data`. After a change to [what they send each other](docs/web-api.md), deploy that server and publish the page together. Details: [web/CONTEXT.md](web/CONTEXT.md).
 
 ## Dashboard
 
@@ -141,7 +143,9 @@ The interaction logic never touches hardware directly, so whole visits can be si
 | [docs/telemetry.md](docs/telemetry.md) | Log format and what the dashboard derives |
 | [docs/web-guide.md](docs/web-guide.md) | Updating and publishing the web version |
 | [docs/web-api.md](docs/web-api.md) | What the web version needs from its server |
+| [docs/box-files-api.md](docs/box-files-api.md) | The files page of the box, flashing and checking it |
 | [docs/hardware.md](docs/hardware.md) | Pins, buses, button wiring |
 | [docs/installation-notes.md](docs/installation-notes.md) | Physical build and event checklist |
 | [_architecture/ARCHITECTURE.md](_architecture/ARCHITECTURE.md) | Modules, data flow, constraints |
-| [docs/ai-workflow-experiments.md](docs/ai-workflow-experiments.md) | Local AI tooling tried out in this repo |
+| [CHANGELOG.md](CHANGELOG.md) | What changed, by day |
+| [AGENTS.md](AGENTS.md) | Rules for coding agents |

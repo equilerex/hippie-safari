@@ -1,5 +1,7 @@
 # web/
 
+updated: 27-12-2026 16:50
+
 The box in a browser. The firmware's own C++ runs as WebAssembly behind a photo. No button, egg, clip or time rule is written in JavaScript: change the firmware and run `npm run wasm`.
 
 ## Parts
