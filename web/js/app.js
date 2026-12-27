@@ -97,11 +97,6 @@ async function start() {
   place(oled, spots.display);
   oled.style.width = `${spots.display.width}%`;
   oled.style.height = `${spots.display.height}%`;
-  byId('oledZoom').addEventListener('click', () => {
-    const large = oled.classList.toggle('large');
-    byId('oledZoom').setAttribute('aria-expanded', large);
-    byId('oledZoom').title = large ? 'Click to shrink' : 'Click to enlarge';
-  });
 
   if (editing) {
     const hotspots = [...buttons, secret].map((node, i) => ({ node, position: spots.buttons[i] ?? spots.secret }));
