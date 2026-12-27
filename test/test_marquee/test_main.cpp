@@ -104,27 +104,20 @@ void test_maintenance_texts_are_a_list_of_their_own() {
   TEST_ASSERT_EQUAL(sizeof(MAINTENANCE_SPLASHES) / sizeof(MAINTENANCE_SPLASHES[0]), SplashList("One", SplashList::Part::MAINTENANCE).count());
 }
 
-void test_maintenance_shows_what_goes_on_and_ends_by_itself() {
+void test_maintenance_shows_only_while_files_are_copied() {
   Maintenance m;
   char line[20];
   auto says = [&](uint32_t nowMs) { m.describe(line, sizeof(line), nowMs); return line; };
-  TEST_ASSERT_FALSE(m.update(false, false, 1000));
-  TEST_ASSERT_TRUE(m.update(true, false, 5000));
-  TEST_ASSERT_FALSE(m.update(true, false, 6000));
-  TEST_ASSERT_EQUAL_STRING("Files open 1:05", says(70000));
-  TEST_ASSERT_TRUE(m.update(true, true, 80000));
-  TEST_ASSERT_EQUAL_STRING("Copying 0:03", says(83999));
-  TEST_ASSERT_TRUE(m.update(true, false, 90000));
-  TEST_ASSERT_EQUAL_STRING("Files open 1:25", says(90000));  // Counts from the opening, not from the copying
-  TEST_ASSERT_EQUAL_STRING("Files open 1:00:00", says(3605000));
-  TEST_ASSERT_TRUE(m.update(false, false, 200000));
-  TEST_ASSERT_TRUE(m.kind == Maintenance::Kind::NONE);
-  TEST_ASSERT_TRUE(m.update(true, false, 300000));
-  TEST_ASSERT_EQUAL_STRING("Files open 0:00", says(300000));
-  Maintenance wrapping;  // millis() starts over after 49 days
-  wrapping.update(true, false, 4294967000u);
-  wrapping.describe(line, sizeof(line), 5000);
-  TEST_ASSERT_EQUAL_STRING("Files open 0:05", line);
+  TEST_ASSERT_FALSE(m.update(false, 1000));
+  TEST_ASSERT_TRUE(m.update(true, 5000));
+  TEST_ASSERT_FALSE(m.update(true, 6000));
+  TEST_ASSERT_TRUE(m.copying);
+  TEST_ASSERT_EQUAL_STRING("Copying 1:05", says(70000));
+  TEST_ASSERT_EQUAL_STRING("Copying 1:00:00", says(3605000));
+  TEST_ASSERT_TRUE(m.update(false, 80000));
+  TEST_ASSERT_FALSE(m.copying);
+  TEST_ASSERT_TRUE(m.update(true, 4294967000u));  // millis() starts over after 49 days
+  TEST_ASSERT_EQUAL_STRING("Copying 0:05", says(5000));
 }
 
 int main(int, char**) {
@@ -138,6 +131,6 @@ int main(int, char**) {
   RUN_TEST(test_splash_letters_become_those_of_the_font);
   RUN_TEST(test_a_huge_file_is_not_all_kept);
   RUN_TEST(test_maintenance_texts_are_a_list_of_their_own);
-  RUN_TEST(test_maintenance_shows_what_goes_on_and_ends_by_itself);
+  RUN_TEST(test_maintenance_shows_only_while_files_are_copied);
   return UNITY_END();
 }

@@ -11,6 +11,9 @@
 #include "CardPath.h"
 #include "../include/Config.h"
 
+// The open files page asks for something once a minute
+static constexpr uint32_t PAGE_LEFT_MS = 90000;
+
 // Instantiate extern variables from Config.h
 uint8_t NUM_BUTTON_TYPES = MAX_BUTTON_TYPES;  // Full range until content discovery narrows it below
 // BUTTON_CHIP_INDEX and BUTTON_PORT_INDEX live in ButtonPinMap.cpp, shared with the web build
@@ -93,7 +96,7 @@ bool SystemManagerImpl::initialize() {
     health.pop_back();
     return health + (health.size() > 1 ? "," : "") + "\"freeHeap\":" + std::to_string(ESP.getFreeHeap()) +
            ",\"idleS\":" + std::to_string((millis() - lastUseMs) / 1000) +
-           ",\"filesOpen\":" + (maintenance.kind == Maintenance::Kind::NONE ? "false" : "true") +
+           ",\"filesOpen\":" + (webServerMgr && webServerMgr->files().usedWithin(PAGE_LEFT_MS) ? "true" : "false") +
            ",\"audioGapMs\":" + std::to_string(audioPlayer ? audioPlayer->longestGapMs() : 0) +
            ",\"screenFrameMs\":" + std::to_string(displayMgr->slowestFrameUs() / 1000) +
            ",\"screenMisses\":" + std::to_string(displayMgr->missedAnswerCount()) + "}";
@@ -394,7 +397,7 @@ void SystemManagerImpl::update() {
 void SystemManagerImpl::showMaintenance() {
   if (!webServerMgr) return;
   FileRoutes& files = webServerMgr->files();
-  if (maintenance.update(files.usedWithin(Maintenance::PAGE_LEFT_MS), files.copiedWithin(Maintenance::COPIED_MS), millis())) {
+  if (maintenance.update(files.copiedWithin(Maintenance::COPIED_MS), millis())) {
     displayMgr->setMaintenance(maintenance);
   }
 }

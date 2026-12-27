@@ -365,10 +365,12 @@ items:
       2026-12-27 13:12: tried on the box over Wi-Fi: login, wrong password, list, upload, download (identical), move, folder, trash, purge, restart. Fixed a 5 s wait per uploaded piece (356 s for 3.8 MB before, now about 60 KB/s). New dashboard with compressed copies is on the card. Logs from before are in D:/repos/Serenity/backup/hippie-safari-card-logs. Open: a power cut during an upload, a phone, a schedule change.
 
       2026-12-27 13:35: a plain flash at 13:25 stopped the box while the owner pressed buttons: frozen screen for the flash, card refused for 8 s, 11 s of log lost, and 'Problem: SD card' stayed after recovery. Fixes, not flashed yet: npm run box:flash (refuses while in use, POST /files/pause lets go of the card), 4 tries to mount at start, standby screen after recovery. Also in: heap, block, gap and drift in the hourly HEARTBEAT, clock follows the RTC chip hourly, tests and an #error keep file editing out of the web build. Next: npm run box:flash when the box is free, leave it alone overnight, then compare heap and drift.
+
+      2026-12-27: merged into main (0dcb08c) and pushed. The branch and all other stale ones are deleted, only main and gh-pages are left.
     ts_created: 2026-12-27T07:18:18Z
     ts_started: 2026-12-27T10:59:13Z
     ts_done: null
-    ts_touched: 2026-12-27T12:31:37Z
+    ts_touched: 2026-12-27T14:00:23Z
   qj6z:
     title: Implement volume and speed with the secret button
     status: now
@@ -406,10 +408,12 @@ items:
       Next: flash, then the owner looks at it.
 
       2026-12-27: flashed 0486ac7, health ok.
+
+      2026-12-27, owner: an open files page alone must not show it. Now only while a file is sent or fetched, gone 4 s after the last piece. filesOpen in /health stays for box:flash.
     ts_created: 2026-12-27T13:38:13Z
     ts_started: 2026-12-27T13:38:13Z
     ts_done: null
-    ts_touched: 2026-12-27T13:45:44Z
+    ts_touched: 2026-12-27T14:01:56Z
   i38g:
     title: 'Dashboard: secret button in the button chart, chart of the clips heard to the end'
     status: done

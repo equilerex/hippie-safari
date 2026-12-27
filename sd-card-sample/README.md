@@ -159,7 +159,7 @@ Timed folders work here too: `easter-egg/SECRET_BUTTON/new-year/` with clips and
 Join the `hippySafari` Wi-Fi and open `http://192.168.4.1/files` in your normal browser, or tap **Change the files on the card** under Settings on the dashboard. It needs the password that was set when the firmware was built.
 
 - **Files**: play, upload, download, rename, move and delete. MP3, M4A and other sound files are converted before they are sent.
-- **Texts**: what passes on the screen while the box waits. Add, change and remove, no restart needed. Those under the heading Maintenance show while somebody is on this page.
+- **Texts**: what passes on the screen while the box waits. Add, change and remove, no restart needed. Those under the heading Maintenance show while files are copied.
 - **Schedule**: when timed folders play, with ready-made choices such as every night or New Year.
 - **Telemetry**: download, delete, or remove single visits, such as your own tests.
 

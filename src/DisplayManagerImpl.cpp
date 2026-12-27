@@ -231,7 +231,7 @@ void DisplayManagerImpl::drawForever() {
     number = wantedNumber;
     Splashes* splashes = arrivedSplashes;
     arrivedSplashes = nullptr;
-    bool maintenanceChanged = wantedMaintenance.kind != maintenance.kind;
+    bool maintenanceChanged = wantedMaintenance.copying != maintenance.copying;
     maintenance = wantedMaintenance;
     portEXIT_CRITICAL(&noteLock);
     if (maintenanceChanged && screen.standby) isNew = true;
@@ -294,7 +294,7 @@ uint32_t DisplayManagerImpl::draw(const Screen& screen, uint32_t shownMs, bool i
   if (screen.smallLine[0]) MaintenanceShow::drawSmall(display->getU8g2(), screen.smallLine);
   uint32_t waitMs = 0;
   if (screen.standby) {
-    bool atWork = maintenance.kind != Maintenance::Kind::NONE;
+    bool atWork = maintenance.copying;
     if (isNew && atWork) maintenanceShow.start(millis());
     if (isNew && !atWork) standbyShow.start(millis());
     StandbyShow::Frame frame = atWork ? maintenanceShow.draw(display->getU8g2(), maintenance, millis())

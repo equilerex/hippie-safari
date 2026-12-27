@@ -25,7 +25,7 @@ constexpr const char* SPLASHES[] = {
     "But who watches the watchers?",
 };
 
-// The same for the heading Maintenance: while somebody is on the files page
+// The same for the heading Maintenance: while files are copied
 constexpr const char* MAINTENANCE_SPLASHES[] = {
     "The volunteers are inside the walls",
     "The buttons still work. Go on.",
