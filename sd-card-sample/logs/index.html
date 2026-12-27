@@ -509,6 +509,28 @@ function chosenPeriod() {
   const [from, to] = [read('periodFrom', 0), read('periodTo', Infinity)].sort((a, b) => a - b);
   return { from, to };
 }
+
+// The web version keeps the period in the address, so a reload or a link shows the same. Everything is its default
+function periodToAddress() {
+  if (picked || !(webEvent || onSite)) return;
+  const address = new URL(location.href);
+  const own = $('period').value === 'own';
+  const keep = (key, value) => value ? address.searchParams.set(key, value) : address.searchParams.delete(key);
+  keep('period', $('period').value === 'all' ? '' : $('period').value);
+  keep('from', own && $('periodFrom').value);
+  keep('to', own && $('periodTo').value);
+  history.replaceState(null, '', address);
+}
+function periodFromAddress() {
+  const asked = new URLSearchParams(location.search);
+  const choice = asked.get('period');
+  if (choice === 'own') {
+    $('periodFrom').value = asked.get('from') ?? '';  // The field drops what is not a date
+    $('periodTo').value = asked.get('to') ?? '';
+  }
+  return choice === 'own' || EVENTS.some(event => event.name === choice) ? choice : 'all';
+}
+
 function periodText() {
   const minute = ts => when(ts).slice(0, 16);
   return (period.from ? `, from ${minute(period.from)}` : '') + (period.to < Infinity ? `${period.from ? '' : ','} to ${minute(period.to - 1)}` : '');
@@ -671,7 +693,7 @@ async function loadFromWeb(event) {
     loaded = visits;
     skippedLines = 0;
     source = { before: `${shortType(event)}, web visits. `, after: ', times in UTC' };
-    showEvents('all');
+    showEvents(periodFromAddress());
   } catch (error) {
     if (picked) return;
     $('status').textContent = 'Telemetry is not available right now. You can still select log files.';
@@ -1812,7 +1834,11 @@ function exportCsv() {
 $('files').addEventListener('change', e => loadPicked(e.target.files));
 const drawAgain = () => { if (loadedModel) render(); };
 $('period').innerHTML = EVENTS.map(({ name }) => `<option>${escapeHtml(name)}</option>`).join('') + '<option value="all">Everything</option><option value="own">Own dates</option>';
-['period', 'periodFrom', 'periodTo'].forEach(id => $(id).addEventListener('change', () => loaded.length && showPeriod()));
+['period', 'periodFrom', 'periodTo'].forEach(id => $(id).addEventListener('change', () => {
+  if (!loaded.length) return;
+  showPeriod();
+  periodToAddress();
+}));
 ['sessionGapSec', 'minListenMs', 'showUnfinished', 'finishedOverTime', 'attentionSeconds'].forEach(id => $(id).addEventListener('change', drawAgain));
 ['eggPeriod', 'eggFrom', 'eggTo'].forEach(id => $(id).addEventListener('change', () => events.length && drawIn('eggTimes', () => renderEggTimes(loadedModel))));
 $('export').addEventListener('click', exportCsv);
