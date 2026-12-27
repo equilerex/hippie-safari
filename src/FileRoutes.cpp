@@ -252,6 +252,7 @@ void FileRoutes::receivePiece() {
       uploadStatus = 409;
       uploadError = "Another part comes next";
     } else {
+      if (offset == 0) box.stopClip();  // It would stutter, the card is slow
       upload = SD.open(CardPath::UPLOAD, offset == 0 ? FILE_WRITE : FILE_APPEND);
       if (upload) {
         box.setCardBusy(true);

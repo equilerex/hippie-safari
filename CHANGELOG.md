@@ -17,6 +17,7 @@ Changes to the box, the web version and the dashboard. Dates are the days they w
 - Tracks page: the next track starts by itself, 2 seconds after the last one ended. "Next track" at the top changes the wait or turns it off. A Note button pauses the track.
 - Tracks page: a speed chosen in the menu of the player stays for the next tracks. The slider goes down to 0.25x.
 - Tracks page: everybody can read the notes. Writing them still needs the password.
+- An upload to the box stops the clip that plays, instead of making it stutter.
 - The old pig, dog, sheep and snail are gone from the waiting screen.
 - Tracks page: a link to GitHub. The next track comes from the voice that plays, also while you look at another one.
 - The page that opens when you join the Wi-Fi only gives the address for your normal browser. How to look at saved telemetry is on the dashboard.
