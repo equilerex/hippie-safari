@@ -67,6 +67,13 @@ async function change(ask, happened) {
   }
 }
 
+// Stopped halfway: the box still has the old list, so it reads the card again. Out of reach it does so itself after 5 quiet minutes
+process.on('uncaughtException', async (error) => {
+  console.error(error);
+  await card.restart().catch(() => {});
+  process.exit(1);
+});
+
 async function needFolder(folder) {
   if (folders.has(folder)) return;
   await needFolder(folderOf(folder));
