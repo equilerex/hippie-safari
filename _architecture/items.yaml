@@ -390,7 +390,9 @@ items:
       Owner asked for more texts, on the card, without the screen and the sound competing for it. Built: `/splashes.txt` (171 texts, source `sd-card-sample/splashes.txt`), `SplashList` reads it into memory at start and after a change while nothing plays, and deals it like cards. Files page tab Texts. `Splashes.h` is only the fallback. Also: dashboard links to `/welcome`, welcome page to the online version and GitHub.
       Order is not remembered over a restart on purpose: the shuffle is new each start, and saving a position would write to flash for nothing.
       Next: flash, upload the file, look at the screen.
+
+      2026-12-27: flashed 25b43f0, texts, dashboard and README on the card, login page and Texts tab tried on the real box. Next: the owner looks at the screen.
     ts_created: 2026-12-27T13:27:52Z
     ts_started: 2026-12-27T13:27:52Z
     ts_done: null
-    ts_touched: 2026-12-27T13:27:52Z
+    ts_touched: 2026-12-27T13:32:49Z
