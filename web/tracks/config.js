@@ -15,9 +15,9 @@ export const POLL = { running: 1000, idle: 4000 }
 // What the browser keeps between visits.
 export const STORED = { view: 'documents-view', plan: 'missing-plan', keptBoth: 'variants-kept', draft: 'single-draft', speed: 'playback-speed' }
 
-// How fast recordings play on the page. Never changes a file.
-export const SPEED = { min: 1, max: 2.5, step: 0.1 }
-export const validSpeed = (value) => Math.min(SPEED.max, Math.max(SPEED.min, Number(value) || SPEED.min))
+// How fast recordings play on the page. Never changes a file. Every speed in the menu of the browser's player fits in here.
+export const SPEED = { min: 0.25, max: 2.5, step: 0.05 }
+export const validSpeed = (value) => Math.min(SPEED.max, Math.max(SPEED.min, Number(value) || 1))
 
 // Every state a script can be in. The colour of each light is .light--<state> in styles.css.
 export const STATE_NAMES = {

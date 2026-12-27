@@ -1,4 +1,4 @@
-import { SPEED } from '../config.js'
+import { SPEED, validSpeed } from '../config.js'
 import { state } from '../state.js'
 
 // How fast recordings play here. The files stay as they are, and the browser keeps the pitch.
@@ -16,4 +16,9 @@ export function applySpeed(audio) {
   if (!audio) return
   audio.defaultPlaybackRate = state.speed
   audio.playbackRate = state.speed
+}
+
+// The player of the browser has a speed menu of its own. What is chosen there counts for the next tracks too.
+export function keepSpeed(audio) {
+  state.speed = validSpeed(audio.playbackRate)
 }
