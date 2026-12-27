@@ -39,3 +39,6 @@
 /web-publish/
 /web-votes/
 /node_modules/
+
+# Password of the files page, this machine only
+/local.ini

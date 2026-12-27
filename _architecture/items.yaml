@@ -334,3 +334,23 @@ items:
     ts_started: 2026-12-27T06:48:14Z
     ts_done: null
     ts_touched: 2026-12-27T06:52:46Z
+  fe70:
+    title: Edit the SD card over Wi-Fi
+    status: now
+    priority: 22000
+    body: |-
+      plans/2026-12-27-edit-the-sd-card-over-wi-fi.md
+      Plan drafted 2026-12-27, waits for the owner's approval and the password call. No code yet.
+      Next: deliverable 1, measurements on the box.
+
+      2026-12-27: plan reviewed against the code and corrected (transfers in pieces, no file work while a clip plays, setCardBusy). Password decided: compiled in, public default, override in uncommitted local.ini (exists on the owner's PC, platformio.ini does not read it yet). Waits for the go to build.
+
+      2026-12-27, owner: files are edited with the box out of use, stutter during a transfer is accepted. Waiting for clips removed from the plan, no pause mode. setCardBusy stays, it prevents crashes.
+
+      2026-12-27: second review done. Added: delete goes to /trash with restore, the box validates JSON before saving, a folder cannot move into itself (FatFs would lose it), one editor at a time, backup and rollback before the first flash (deliverable 0).
+
+      2026-12-27, owner: rare cases are not worth the effort. Measuring program and the long hardware test list removed. Next: deliverable 1 on the owner's go.
+    ts_created: 2026-12-27T07:18:18Z
+    ts_started: 2026-12-27T10:59:13Z
+    ts_done: null
+    ts_touched: 2026-12-27T10:59:13Z
