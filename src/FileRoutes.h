@@ -68,6 +68,7 @@ private:
   int uploadStatus = 0;  // The answer to the piece that is being received
   const char* uploadError = "";
   size_t uploadEnd = 0;  // Size of the upload after this piece
+  int lastWriteError = 0;  // errno of the end of the last piece
 
   void onCard(const char* uri, HTTPMethod method, Handler handler);
   bool isOwnAddress();
@@ -79,6 +80,8 @@ private:
   void sendPage();
   void login();
   void sendState();
+  void sendSpace();
+  void loseUpload(int error);
   void sendList();
   void sendInfo();
   void sendPiece();

@@ -64,6 +64,7 @@ void FileRoutes::begin() {
   server.on("/files", HTTP_GET, [this]() { sendPage(); });
   server.on("/files/login", HTTP_POST, [this]() { login(); });
   onCard("/files/state", HTTP_GET, &FileRoutes::sendState);
+  onCard("/files/space", HTTP_GET, &FileRoutes::sendSpace);
   onCard("/files/list", HTTP_GET, &FileRoutes::sendList);
   onCard("/files/info", HTTP_GET, &FileRoutes::sendInfo);
   onCard("/files/get", HTTP_GET, &FileRoutes::sendPiece);
@@ -160,6 +161,13 @@ void FileRoutes::sendState() {
   server.send(200, "application/json", json);
 }
 
+void FileRoutes::sendSpace() {
+  char json[64];
+  snprintf(json, sizeof(json), "{\"total\":%llu,\"used\":%llu}", SD.totalBytes(), SD.usedBytes());
+  server.sendHeader("Cache-Control", "no-store");
+  server.send(200, "application/json", json);
+}
+
 // Names only. A size would open every file, which took 71 s for 615 clips.
 void FileRoutes::sendList() {
   std::string path = pathArgument("path");
@@ -232,6 +240,15 @@ void FileRoutes::pieceMoves() {
   lastPieceMs = millis();
 }
 
+// The upload is gone then. After a 500 the page sends the file again from its start.
+void FileRoutes::loseUpload(int error) {
+  if (upload) upload.close();
+  SD.remove(CardPath::UPLOAD);
+  Serial.printf("[WEB] Upload lost, error %d\n", error);
+  uploadStatus = error == ENOSPC ? 507 : 500;
+  uploadError = error == ENOSPC ? "The card is full. Empty the trash" : "The card did not take the file. Try again";
+}
+
 void FileRoutes::receivePiece() {
   HTTPRaw& raw = server.raw();
   if (raw.status == RAW_START || raw.status == RAW_WRITE) server.waitForBody(server.clientContentLength() - raw.totalSize);
@@ -258,8 +275,8 @@ void FileRoutes::receivePiece() {
         box.setCardBusy(true);
         uploadEnd = offset + server.clientContentLength();
       } else {
-        uploadStatus = 507;
-        uploadError = "The card takes no file";
+        uploadStatus = 500;
+        uploadError = "The card did not take the file. Try again";
       }
     }
     // The library reads a refused body to its end. Too much of it: cut the line.
@@ -268,18 +285,17 @@ void FileRoutes::receivePiece() {
   }
 
   if (raw.status == RAW_WRITE) {
-    if (upload && upload.write(raw.buf, raw.currentSize) != raw.currentSize) {
-      upload.close();
-      SD.remove(CardPath::UPLOAD);
-      uploadStatus = 507;
-      uploadError = "The card is full. Empty the trash";
-    }
+    errno = 0;
+    if (upload && upload.write(raw.buf, raw.currentSize) != raw.currentSize) loseUpload(errno);
     pieceMoves();
     box.keepPlaying();
     return;
   }
 
   // The end, or a lost connection. What arrived stays, the page goes on from there.
+  errno = 0;
+  if (upload) upload.flush();  // Writes are buffered, so a problem may only show here
+  lastWriteError = errno;
   if (upload) upload.close();
   box.setCardBusy(false);
 }
@@ -287,9 +303,9 @@ void FileRoutes::receivePiece() {
 void FileRoutes::answerPiece() {
   if (uploadStatus != 200) return fail(uploadStatus, uploadError);
   size_t size = sizeOf(CardPath::UPLOAD);
-  if (size != uploadEnd) {  // Writes are buffered, so a full card may only show here
-    SD.remove(CardPath::UPLOAD);
-    return fail(507, "The card is full. Empty the trash");
+  if (size != uploadEnd) {
+    loseUpload(lastWriteError);
+    return fail(uploadStatus, uploadError);
   }
   server.sendHeader("Cache-Control", "no-store");
   server.send(200, "application/json", ("{\"size\":" + std::to_string(size) + "}").c_str());

@@ -1,6 +1,6 @@
 // npm run box:sync [go]. Makes audio/ on the card in the box the same as _jookoi-new-sd/audio, over Wi-Fi.
 // Without go it only says what it would do. The folder on this computer is always right, the box never changes it.
-// Clips that only moved are renamed on the card. What is replaced or removed goes to the trash of the card.
+// Clips that only moved are renamed on the card. What is replaced or removed is deleted: this computer has it.
 // Compares sizes: a new take has another length. Reading them takes some minutes.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -31,12 +31,15 @@ async function filesOnBox(card, folder, files = new Map(), folders = new Set()) 
   return { files, folders };
 }
 
+const trashed = async () => ((await card.list('/')).some(({ name }) => name === 'trash') ? card.list('/trash') : []);
+
 const here = filesHere('/audio');
 if (![...here.keys()].some((file) => file.endsWith('.wav'))) throw new Error('No clips in _jookoi-new-sd/audio');
 await reachBox();
 const card = await openCard();
 const { files: box, folders } = await filesOnBox(card, '/audio');
 
+const trashBefore = new Set((await trashed()).map(({ name }) => name));  // What somebody deleted on the files page stays
 const extra = new Set([...box.keys()].filter((file) => !here.has(file)));
 const moves = [];
 const sends = [];
@@ -100,6 +103,9 @@ const wrong = [...new Set([...here.keys(), ...after.keys()])].filter((file) => h
 if (wrong.length) {
   console.log(`Still different, run it again: ${wrong.join(', ')}`);
   process.exit(1);
+}
+for (const { name, folder } of await trashed()) {
+  if (!folder && !trashBefore.has(name)) await change(() => card.purge(`/trash/${name}`), () => false);
 }
 await card.restart();
 await wait(5000);

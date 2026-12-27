@@ -8,7 +8,6 @@
 namespace ShrugDoodle {
 
 constexpr uint32_t ROUND_MS = 2200;
-constexpr uint32_t SHOWN_MS = 2 * ROUND_MS;
 
 void draw(u8g2_t* screen, uint32_t ms);
 

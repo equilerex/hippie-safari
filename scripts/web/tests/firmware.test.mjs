@@ -158,6 +158,16 @@ test('the first and the last button together shrug at once', async () => {
   box.firmware.button(2, false);
   box.wait(100);
   assert.equal(box.played.at(-1), 'SHRUG.wav');
+
+  // He shrugs until the clip ends: the same movement every 2.2 s, never the lines
+  const picture = () => Uint8Array.from(box.firmware.screen());
+  const lowerHalf = () => picture().slice(512);  // Without the halo, which floats at its own pace
+  box.wait(900);
+  const up = lowerHalf();
+  box.wait(1100);
+  assert.notDeepEqual(lowerHalf(), up);
+  box.wait(20 * 2200 - 1100);
+  assert.deepEqual(lowerHalf(), up);
 });
 
 test('the secret button plays its egg', async () => {

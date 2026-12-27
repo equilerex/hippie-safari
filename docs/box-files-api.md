@@ -26,10 +26,11 @@ All of them except the page and the login need the cookie of the login. One sess
 |---|---|---|
 | `POST /files/login` | `password` | 401 wrong, 429 within 2 s of a wrong one |
 | `GET /files/state` | | `{ ts, changed, uploadSize }`. `changed`: a restart is needed |
+| `GET /files/space` | | `{ total, used }` of the card in bytes |
 | `GET /files/list` | `path` | `[{ name, folder }]`. No sizes, they would open every file |
 | `GET /files/info` | `path` | `{ size }` |
 | `GET /files/get` | `path`, `from` | 64 KB from there, whole size in `X-Size` |
-| `PUT /files/piece` | Header `X-Offset`, body up to 64 KB. Best a multiple of 1436 bytes, the box waits 0.15 s for the rest of a block. The first part of a file stops the clip that plays | `{ size }` of `/upload.part`. 409 when the offset does not fit, 507 when the card is full |
+| `PUT /files/piece` | Header `X-Offset`, body up to 64 KB. Best a multiple of 1436 bytes, the box waits 0.15 s for the rest of a block. The first part of a file stops the clip that plays | `{ size }` of `/upload.part`. 409 when the offset does not fit, 500 when the card missed a write (send the file again from its start), 507 when it is full |
 | `POST /files/commit` | `path`, `size`, optional `replace=1`, `expected` | Puts the upload in place. 409 name taken or file changed (`expected` is its size when opened), 422 when the box cannot read a config or settings file |
 | `POST /files/move` | `from`, `to` | Never overwrites |
 | `POST /files/mkdir` | `path` | |

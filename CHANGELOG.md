@@ -18,12 +18,15 @@ Changes to the box, the web version and the dashboard. Dates are the days they w
 - Tracks page: a speed chosen in the menu of the player stays for the next tracks. The slider goes down to 0.25x.
 - Tracks page: everybody can read the notes. Writing them still needs the password.
 - An upload to the box stops the clip that plays, instead of making it stutter.
+- The shrugging Jesus shrugs until the clip ends.
+- `npm run box:check` tells how full the card is.
 - The old pig, dog, sheep and snail are gone from the waiting screen.
 - Tracks page: a link to GitHub. The next track comes from the voice that plays, also while you look at another one.
 - The page that opens when you join the Wi-Fi only gives the address for your normal browser. How to look at saved telemetry is on the dashboard.
 
 ### Fixed
 
+- Files page: one failed write no longer says that the card is full. The file is sent again by itself.
 - Web version: when a clip did not load, "Play again" and the votes could go to another clip than the name shown.
 - Web version: a vote no longer waits for the ratings of clips pressed before, and no longer overwrites votes made on the Tracks page in another tab.
 - Web version: a blocked sound at the first touch no longer says that a clip could not be loaded.

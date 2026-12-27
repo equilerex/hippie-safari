@@ -43,7 +43,7 @@ N = number of buttons with content. Ids are the log values.
 - A sweep that also fits `teamEffortWindowMs` (150) is `TEAM_EFFORT`. The 30 ms sweep gap is too small to aim for, so that overlap stays team.
 - A completing release plays the egg instead of the click.
 - A settle egg interrupts the last clip, logged as `end=egg`.
-- `SHRUG` also draws a shrugging Jesus on the screen (`ShrugDoodle`). It does not wait for settle, so a longer gesture that starts with this pair becomes a shrug. With 2 buttons in total the pair is `TEAM_EFFORT`.
+- `SHRUG` also draws a shrugging Jesus on the screen (`ShrugDoodle`), as long as the clip plays. It does not wait for settle, so a longer gesture that starts with this pair becomes a shrug. With 2 buttons in total the pair is `TEAM_EFFORT`.
 - A card without `SHRUG` clips plays the next `FAST_CLICK_PAIR` clip with the same drawing, logged as egg 6 with `shrug`.
 - The screen names the egg above the clip. The names are in `getEasterEggTitle()`.
 - Any other egg folder with no audio does nothing. The click plays and there is no lockout.

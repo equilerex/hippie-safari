@@ -20,7 +20,7 @@ struct Screen {
   int8_t startPercent = -1;     // Below the lines a progress bar, 0 to 100
   bool playing = false;         // PlayDoodle instead of the first line
   bool standby = false;         // No lines, StandbyShow draws
-  uint32_t doodleMs = 0;        // ShrugDoodle first, then the lines
+  bool shrugging = false;       // ShrugDoodle instead of the lines, as long as the clip plays
   uint32_t standbyAfterMs = 0;  // Then the standby screen takes over
 
   static Screen starting(uint8_t percent);
@@ -58,7 +58,6 @@ private:
   StandbyShow standbyShow;
   MaintenanceShow maintenanceShow;
   Maintenance maintenance;
-  bool doodleShows = false;
 };
 
 #endif  // SCREEN_PAINTER_H

@@ -58,7 +58,7 @@ Screen Screen::easterEgg(const char* eggTitle, const char* filename, bool shrug)
   Screen screen;
   screen.setLine(0, title, 24, false);
   screen.setClip(filename);
-  if (shrug) screen.doodleMs = ShrugDoodle::SHOWN_MS;
+  screen.shrugging = shrug;
   return screen;
 }
 
@@ -96,16 +96,13 @@ bool ScreenPainter::setMaintenance(const Maintenance& now) {
 ScreenPainter::Frame ScreenPainter::draw(u8g2_t* picture, const Screen& screen, uint32_t shownMs, uint32_t nowMs, bool isNew) {
   Frame frame;
   u8g2_ClearBuffer(picture);
-  if (shownMs < screen.doodleMs) {
+  if (screen.shrugging) {
     ShrugDoodle::draw(picture, shownMs);
-    doodleShows = true;
     frame.all = true;
     frame.waitMs = FRAME_MS;
     return frame;
   }
-  frame.all = isNew || doodleShows;  // All of the doodle has to go
-  doodleShows = false;
-  shownMs -= screen.doodleMs;
+  frame.all = isNew;
 
   u8g2_SetFont(picture, u8g2_font_mystery_quest_24_tf);
   bool moves[2] = {screen.playing, false};

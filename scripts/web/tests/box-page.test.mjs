@@ -188,6 +188,23 @@ test('an upload survives lost connections and arrives whole', () => {
   });
 });
 
+test('an upload starts over when the card misses a write, three times at most', async () => {
+  const content = new Blob([new Uint8Array(200000).fill(7)]);
+  const upload = async (misses, check) => {
+    let count = 0;
+    await withBox((request) => (request === 'PUT /files/piece' && misses(++count) ? 'write' : ''), async (card, root) => {
+      await card.login(PASSWORD);
+      await check(card.write('/new.wav', content), path.join(root, 'new.wav'));
+    });
+    return count;
+  };
+  await upload((count) => count === 3, async (sent, file) => {
+    await sent;
+    assert.equal(fs.statSync(file).size, content.size);
+  });
+  assert.equal(await upload(() => true, (sent) => assert.rejects(sent, { status: 500 })), 3);
+});
+
 test('replacing and deleting go through the trash and come back', () => withBox(undefined, async (card) => {
   await card.login(PASSWORD);
   const file = '/audio/types/01_intro/default/01 hello.wav';

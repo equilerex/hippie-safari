@@ -32,6 +32,9 @@ if (Math.abs(ahead) > 2 && options.includes('clock')) {
 const card = await openCard();
 report((await card.list('/')).some((entry) => entry.name === 'audio'), 'files page: login and folders');
 
+const { total, used } = await card.space();
+report(total - used > 100e6, `card: ${(used / 1e9).toFixed(1)} of ${(total / 1e9).toFixed(1)} GB used`);
+
 if (options.includes('transfer')) {
   const content = randomBytes(600000);
   const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');

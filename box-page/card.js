@@ -75,6 +75,19 @@ export function connectCard({ base = '', onOffline = () => {}, pauseMs = 2000 } 
 
   // expected: size of the file when it was opened, so nothing written since then is lost
   async function write(path, blob, { replace = false, expected, onProgress = () => {} } = {}) {
+    for (let attempt = 1; ; attempt++) {
+      try {
+        await sendPieces(blob, onProgress);
+        break;
+      } catch (error) {  // 500: the card missed a write and the box dropped the upload
+        if (error.status !== 500 || attempt === 3) throw error;
+        await wait(pauseMs);
+      }
+    }
+    await post('commit', { path, size: blob.size, ...(replace && { replace: 1 }), ...(expected !== undefined && { expected }) });
+  }
+
+  async function sendPieces(blob, onProgress) {
     let offset = 0;
     do {
       offset = await again(async (attempt) => {
@@ -92,7 +105,6 @@ export function connectCard({ base = '', onOffline = () => {}, pauseMs = 2000 } 
       });
       onProgress(blob.size ? offset / blob.size : 1);
     } while (offset < blob.size);
-    await post('commit', { path, size: blob.size, ...(replace && { replace: 1 }), ...(expected !== undefined && { expected }) });
   }
 
   // The box sends the compressed copy to phones, so the dashboard opens faster. It works without one.
@@ -106,6 +118,7 @@ export function connectCard({ base = '', onOffline = () => {}, pauseMs = 2000 } 
   return {
     login: (password) => post('login', { password }),
     state: async () => (await get('state')).body,
+    space: async () => (await get('space')).body,
     list: async (path) => (await get('list', { path })).body.sort((a, b) => b.folder - a.folder || a.name.localeCompare(b.name, 'en', { numeric: true })),
     size: async (path) => (await get('info', { path })).body.size,
     read,

@@ -72,6 +72,7 @@ export function startBox({ root, port = 0, lose = () => '' }) {
 
   const routes = {
     'GET state': () => ({ ts: boxClock(), changed, uploadSize: sizeOf('/upload.part') }),
+    'GET space': () => ({ total: 60e9, used: 2e9 }),
     'GET list': ({ path: folder }) => {
       if (!isSafe(folder) || !exists(folder)) throw fail(404, 'No such folder');
       return fs.readdirSync(local(folder), { withFileTypes: true }).map((entry) => ({ name: entry.name, folder: entry.isDirectory() }));
@@ -157,6 +158,10 @@ export function startBox({ root, port = 0, lose = () => '' }) {
         if (body.length > PIECE_BYTES) throw fail(413, 'Send at most 64 KB at a time');
         if (offset !== 0 && offset !== sizeOf('/upload.part')) throw fail(409, 'Another part comes next');
         fs[offset ? 'appendFileSync' : 'writeFileSync'](local('/upload.part'), body);
+        if (cut === 'write') {
+          fs.rmSync(local('/upload.part'));
+          throw fail(500, 'The card did not take the file. Try again');
+        }
         if (cut === 'after') return request.socket.destroy();
         return answer(200, { size: sizeOf('/upload.part') });
       }
