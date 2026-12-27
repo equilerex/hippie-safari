@@ -43,6 +43,7 @@ N = number of buttons with content. Ids are the log values.
 - A completing release plays the egg instead of the click.
 - A settle egg interrupts the last clip, logged as `end=egg`.
 - `FAST_CLICK_PAIR` with the first and the last button also draws a shrugging Jesus on the screen (`ShrugDoodle`). The sound is the same as for any pair.
+- The screen names the egg above the clip. The names are in `getEasterEggTitle()`.
 - An egg folder with no audio does nothing. The click plays and there is no lockout.
 - SOS needs a rhythm with no pause of `gestureGapMs` or longer between the groups.
 

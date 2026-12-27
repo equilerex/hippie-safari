@@ -127,7 +127,7 @@ test('two buttons together fire an easter egg', async () => {
   box.firmware.button(1, false);
   box.wait(1000);
   assert.equal(box.played.at(-1), 'PAIR.wav');
-  assert.equal(box.display.at(-1), 'Naughty <3: Easter egg|PAIR');
+  assert.equal(box.display.at(-1), 'Naughty <3: Easter egg: Two at once|PAIR');
 });
 
 test('the secret button plays its egg', async () => {

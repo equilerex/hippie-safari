@@ -95,10 +95,9 @@ class WebDisplay : public DisplayManager {
 public:
   bool initialize(TwoWire*) override { return true; }
   bool isAvailable() const override { return true; }
-  void showNowPlaying(const char* filename, size_t, size_t, bool egg) override {
-    std::string name = filename ? filename : "";
-    name = name.substr(0, name.rfind('.'));
-    hookDisplay(egg ? "Naughty <3: Easter egg" : "Playing:", name.c_str());
+  void showNowPlaying(const char* filename) override { hookDisplay("Playing:", withoutEnding(filename).c_str()); }
+  void showEasterEgg(const char* eggTitle, const char* filename, bool) override {
+    hookDisplay((std::string("Naughty <3: Easter egg: ") + eggTitle).c_str(), withoutEnding(filename).c_str());
   }
   void showStandby() override { hookDisplay("Hippy Safari", ""); }
   void showDebug(const char* line1, const char* line2) override {
@@ -106,6 +105,12 @@ public:
   }
   void clear() override { hookDisplay("", ""); }
   const char* getLastError() const override { return ""; }
+
+private:
+  static std::string withoutEnding(const char* filename) {
+    std::string name = filename ? filename : "";
+    return name.substr(0, name.rfind('.'));
+  }
 };
 
 class WebRtc : public RtcManager {

@@ -193,6 +193,40 @@ inline const char *getEasterEggPatternName(EasterEggPattern pattern)
   }
 }
 
+// For the visitor, on the screen. The names above are for folders and logs.
+inline const char *getEasterEggTitle(EasterEggPattern pattern)
+{
+  switch (pattern)
+  {
+  case EasterEggPattern::SECRET_BUTTON:
+    return "Secret button";
+  case EasterEggPattern::ASCENDING_SWEEP:
+    return "Sweep up";
+  case EasterEggPattern::DESCENDING_SWEEP:
+    return "Sweep down";
+  case EasterEggPattern::SOS_MORSE:
+    return "SOS in Morse";
+  case EasterEggPattern::HAMMER_SINGLE:
+    return "Hammering";
+  case EasterEggPattern::TEAM_EFFORT:
+    return "Team effort";
+  case EasterEggPattern::FAST_CLICK_PAIR:
+    return "Two at once";
+  case EasterEggPattern::LONG_HOLD_SUSTAINED:
+    return "Long hold";
+  case EasterEggPattern::MULTI_HOLD:
+    return "Holding hands";
+  case EasterEggPattern::ALL_BUTTONS_HELD:
+    return "All hands on";
+  case EasterEggPattern::CHAOS_BURST:
+    return "Chaos";
+  case EasterEggPattern::MULTI_CLICK:
+    return "Button mashing";
+  default:
+    return "Mystery";
+  }
+}
+
 // Parse "YYYY-MM-DDTHH:MM:SSZ" into Unix epoch (UTC). Returns 0 on parse failure.
 inline time_t parseIso8601Utc(const char *str)
 {

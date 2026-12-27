@@ -106,8 +106,7 @@ bool InteractionCoordinator::playEgg(EasterEggPattern pattern, EggMoment at, uin
   noticeShowing = false;
   uint8_t last = modules.content->getTypeCount() - 1;
   bool firstAndLast = (lastPresses[0] == 0 && lastPresses[1] == last) || (lastPresses[0] == last && lastPresses[1] == 0);
-  if (pattern == EasterEggPattern::FAST_CLICK_PAIR && firstAndLast) modules.display->showShrug(baseName(path));
-  else modules.display->showNowPlaying(baseName(path), 0, 0, true);
+  modules.display->showEasterEgg(getEasterEggTitle(pattern), baseName(path), pattern == EasterEggPattern::FAST_CLICK_PAIR && firstAndLast);
   modules.playback->notifyEasterEggStarted(pattern, at);
   return true;
 }

@@ -149,10 +149,12 @@ items:
       2026-12-27: built and flashed. A task on core 0 draws, long lines scroll in a loop, settings after boot, splashes while waiting. 33 to 50 ms a frame, no lost bytes on the bus. Open: audioGapMs in /health while clips with long names play, and the owner's look and listen.
 
       2026-12-27 13:35: loop with the next copy half a screen behind, StandbyShow (splashes, animal parade, visitor, wave), ShrugDoodle for first + last button. Lost screen bytes came in packets of 26: 1 us between packets where the bus wants 1.3. Now 3 us, and the display is set up again after a loss. Sound with scrolling: longest gap 17 ms of about 70 buffered. On the box since 13:27: loop, StandbyShow, ShrugDoodle. Not flashed yet: the 3 us, the repair.
+
+      2026-12-27 13:42: the top line names the egg (getEasterEggTitle). Correction: later counts of lost bytes were 39 and 53, not multiples of 26, so the short pause between packets is a likely cause, not a proven one. Watch screenMisses after the flash. If it still grows with presses: noise on the wires when clips start.
     ts_created: 2026-12-23T14:13:24Z
     ts_started: 2026-12-27T12:12:20Z
     ts_done: null
-    ts_touched: 2026-12-27T12:31:37Z
+    ts_touched: 2026-12-27T12:33:44Z
   qwg0:
     title: Implement New Year clips that play before the defaults
     status: done

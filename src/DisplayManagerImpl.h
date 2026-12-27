@@ -39,7 +39,7 @@ private:
 
   void show(const Screen& screen);
   static Screen standbyScreen();
-  static Screen playingScreen(const char* filename, bool isEasterEgg);
+  static Screen playingScreen(const char* title, const char* filename);
   static void setLine(Screen& screen, uint8_t index, const char* text, uint8_t y, bool centered);
 
   // Only the task uses these
@@ -56,8 +56,8 @@ public:
 
   bool initialize(TwoWire* bus) override;
   bool isAvailable() const override { return available; }
-  void showNowPlaying(const char* filename, size_t bytesRead = 0, size_t totalBytes = 0, bool isEasterEgg = false) override;
-  void showShrug(const char* filename) override;
+  void showNowPlaying(const char* filename) override;
+  void showEasterEgg(const char* eggTitle, const char* filename, bool shrug) override;
   void showStandby() override;
   void showDebug(const char* line1, const char* line2 = nullptr) override;
   void clear() override;

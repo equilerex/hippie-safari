@@ -134,10 +134,10 @@ public:
 
   bool initialize(TwoWire*) override { return true; }
   bool isAvailable() const override { return true; }
-  void showNowPlaying(const char* name, size_t, size_t, bool egg) override {
-    screen = std::string(egg ? "egg " : "playing ") + name;
+  void showNowPlaying(const char* name) override { screen = std::string("playing ") + name; }
+  void showEasterEgg(const char* title, const char* name, bool shrug) override {
+    screen = std::string(shrug ? "shrug " : "egg ") + title + ": " + name;
   }
-  void showShrug(const char* name) override { screen = std::string("shrug ") + name; }
   void showStandby() override { screen = "standby"; }
   void showDebug(const char* line1, const char* line2) override {
     screen = std::string(line1) + " " + (line2 ? line2 : "");

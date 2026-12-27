@@ -101,8 +101,8 @@ void test_first_and_last_button_together_shrug() {
     s.release(pair[1]);
     s.wait(g_tuning.gestureGapMs + 50);
     s.expectEgg(EasterEggPattern::FAST_CLICK_PAIR);
-    bool shrugs = s.display.screen.rfind("shrug ", 0) == 0;
-    TEST_ASSERT_EQUAL(pair[0] + pair[1] == 2, shrugs);
+    const char* expected = pair[0] + pair[1] == 2 ? "shrug Two at once: " : "egg Two at once: ";
+    TEST_ASSERT_EQUAL_MESSAGE(0, s.display.screen.rfind(expected, 0), s.display.screen.c_str());
   }
 }
 

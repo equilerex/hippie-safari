@@ -13,11 +13,12 @@ public:
   // Check if OLED is available
   virtual bool isAvailable() const = 0;
 
-  // Display now-playing filename (basename only) with optional progress
-  virtual void showNowPlaying(const char* filename, size_t bytesRead = 0, size_t totalBytes = 0, bool isEasterEgg = false) = 0;
+  // The clip that plays, by its file name
+  virtual void showNowPlaying(const char* filename) = 0;
 
-  // An easter egg of the first and the last button. A screen that cannot draw shows its name.
-  virtual void showShrug(const char* filename) { showNowPlaying(filename, 0, 0, true); }
+  // The same for an easter egg. shrug: it was the first and the last button, a screen that can
+  // draw starts with a doodle.
+  virtual void showEasterEgg(const char* eggTitle, const char* filename, bool shrug) = 0;
 
   // Display standby state
   virtual void showStandby() = 0;

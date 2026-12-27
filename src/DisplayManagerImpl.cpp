@@ -128,25 +128,25 @@ void DisplayManagerImpl::showReady(uint8_t speedPercent, uint8_t volumePercent) 
   show(screen);
 }
 
-DisplayManagerImpl::Screen DisplayManagerImpl::playingScreen(const char* filename, bool isEasterEgg) {
+DisplayManagerImpl::Screen DisplayManagerImpl::playingScreen(const char* title, const char* filename) {
   if (!filename) filename = "";
   const char* slash = strrchr(filename, '/');
   char name[sizeof(Line::text)];
   snprintf(name, sizeof(name), "%s", slash ? slash + 1 : filename);
   if (char* ending = strrchr(name, '.')) *ending = '\0';
   Screen screen;
-  setLine(screen, 0, isEasterEgg ? "Naughty <3: Easter egg" : "Playing:", 24, false);
+  setLine(screen, 0, title, 24, false);
   setLine(screen, 1, name, 52, false);
   return screen;
 }
 
-void DisplayManagerImpl::showNowPlaying(const char* filename, size_t, size_t, bool isEasterEgg) {
-  show(playingScreen(filename, isEasterEgg));
-}
+void DisplayManagerImpl::showNowPlaying(const char* filename) { show(playingScreen("Playing:", filename)); }
 
-void DisplayManagerImpl::showShrug(const char* filename) {
-  Screen screen = playingScreen(filename, true);
-  screen.doodleMs = ShrugDoodle::SHOWN_MS;
+void DisplayManagerImpl::showEasterEgg(const char* eggTitle, const char* filename, bool shrug) {
+  char title[sizeof(Line::text)];
+  snprintf(title, sizeof(title), "Naughty <3: Easter egg: %s", eggTitle);
+  Screen screen = playingScreen(title, filename);
+  if (shrug) screen.doodleMs = ShrugDoodle::SHOWN_MS;
   show(screen);
 }
 
