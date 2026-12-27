@@ -21,7 +21,8 @@ On the box since 2026-12-27, still to be tried by hand.
 ### Changed
 
 - Dashboard: the buttons have the names on the box, in its order, also those nobody pressed.
-- The two lines of the waiting screen move on their own: the animal parade and the wave take turns at the top, texts and a single animal at the bottom, after pauses of different lengths.
+- The two lines of the waiting screen move on their own: the animal parade and the wave take turns at the top, texts and a single animal at the bottom, after pauses of different lengths, 10 seconds at most.
+- The logo, the animals and long clip names start and stop softly.
 - The waiting screen shows every text once in a random order before any comes again.
 
 ### Fixed

@@ -83,7 +83,6 @@ bool StandbyShow::drawLine(u8g2_t* screen, Line& line, uint32_t nowMs, uint32_t&
 }
 
 bool StandbyShow::drawAct(u8g2_t* screen, Act act, uint32_t ms) {
-  int moved = Marquee::movedBy(ms);
   switch (act) {
     case Act::SPLASH:
       useTitleFont(screen);
@@ -94,6 +93,7 @@ bool StandbyShow::drawAct(u8g2_t* screen, Act act, uint32_t ms) {
     // The title leaves, the animals follow, the title comes back to where it was
     case Act::PARADE: {
       constexpr int LENGTH = Marquee::SCREEN_WIDTH + ANIMALS_IN_PARADE * ANIMAL_STEP;
+      int moved = Marquee::movedFromRestToRest(LENGTH, ms);
       if (moved >= LENGTH) return false;
       int x = titleX(screen);
       u8g2_DrawStr(screen, x - moved, TITLE_Y, TITLE);

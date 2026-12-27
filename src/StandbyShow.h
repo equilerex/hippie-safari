@@ -40,8 +40,8 @@ private:
   };
 
   uint32_t (*random)();
-  Line top{Act::PARADE, Act::PARADE, Act::WAVE, 5000, 22000};
-  Line bottom{Act::SPLASH, Act::SPLASH, Act::VISITOR, 3000, 14000};
+  Line top{Act::PARADE, Act::PARADE, Act::WAVE, 3000, 10000};
+  Line bottom{Act::SPLASH, Act::SPLASH, Act::VISITOR, 2000, 10000};
   SplashList splashes;
   std::string splash;  // A copy: the list can be replaced while it passes
   uint32_t parade = 0;

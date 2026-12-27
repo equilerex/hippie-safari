@@ -33,6 +33,22 @@ void test_long_text_goes_round_and_is_never_away() {
   TEST_ASSERT_TRUE(rounds >= 9);
 }
 
+void test_a_move_starts_and_stops_softly() {
+  const int distance = 288;
+  int before = 0, fastest = 0;
+  auto stepAt = [&](uint32_t ms) { return Marquee::movedFromRestToRest(distance, ms + 200) - Marquee::movedFromRestToRest(distance, ms); };
+  for (uint32_t ms = 0; ms < 8000; ms += 20) {
+    int moved = Marquee::movedFromRestToRest(distance, ms);
+    TEST_ASSERT_TRUE(moved >= before && moved - before <= 2);  // Never back, no jumps
+    if (stepAt(ms) > fastest) fastest = stepAt(ms);
+    before = moved;
+  }
+  TEST_ASSERT_EQUAL(distance, before);
+  TEST_ASSERT_TRUE(fastest >= 9);  // 45 pixels a second
+  TEST_ASSERT_TRUE(stepAt(0) <= 2 && stepAt(7100) <= 2);
+  TEST_ASSERT_TRUE(Marquee::loopX(200, Marquee::WAIT_MS + 200) >= -2);
+}
+
 void test_a_passing_line_starts_and_ends_outside() {
   TEST_ASSERT_EQUAL(128, Marquee::passX(0));
   TEST_ASSERT_FALSE(Marquee::hasPassed(50, 3900));
@@ -124,6 +140,7 @@ int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_text_that_fits_stays);
   RUN_TEST(test_long_text_goes_round_and_is_never_away);
+  RUN_TEST(test_a_move_starts_and_stops_softly);
   RUN_TEST(test_a_passing_line_starts_and_ends_outside);
   RUN_TEST(test_splashes_fit_the_buffer_and_the_font);
   RUN_TEST(test_every_splash_comes_once_before_any_comes_again);
