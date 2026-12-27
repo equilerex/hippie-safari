@@ -9,10 +9,12 @@ items:
       `jookoi-pages-data` runs live (votes, telemetry, notes) but its repository has no commit and no GitHub copy: the code is on one computer and on the server.
       Next: check for secrets, first commit, private GitHub repo (owner's go for creating it). Then copy the nightly backups off the server and restore one locally once. Two-step login for the admin is not set up.
       Small: `npm run web:votes` reads only votes of the local server, `GET recordings` has the live ones.
+
+      2026-12-27, owner: not on GitHub. Still open: whether it gets a local git history, and the backup copy off the server. The owner looks at it at the computer first.
     ts_created: 2026-12-26T19:33:55Z
     ts_started: 2026-12-26T19:39:20Z
     ts_done: null
-    ts_touched: 2026-12-27T15:42:52Z
+    ts_touched: 2026-12-27T17:22:56Z
   p0fv:
     title: Send the box telemetry to the live site during the event
     status: backlog
@@ -53,3 +55,14 @@ items:
     ts_started: 2026-12-27T16:23:08Z
     ts_done: 2026-12-27T16:23:08Z
     ts_touched: 2026-12-27T16:23:08Z
+  uql1:
+    title: Owner reviews the 67 old recordings in _jookoi-review
+    status: now
+    priority: 32000
+    body: |-
+      `_jookoi-set-aside` (336 recordings) was compared with the texts in use by audio hash and speech to text. 269 said the same as a clip in use and are in the Recycle Bin. 67 are in `_jookoi-review/`, texts in its `README.md`.
+      Next: the owner deletes what is not wanted or says which ones go back in. A clip goes back through the tools of jookoi-text-to-voice, never by hand.
+    ts_created: 2026-12-27T17:22:56Z
+    ts_started: 2026-12-27T17:22:56Z
+    ts_done: null
+    ts_touched: 2026-12-27T17:22:56Z
