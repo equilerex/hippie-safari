@@ -55,7 +55,7 @@ Presets fill in the form, everything stays editable:
 ### Telemetry
 
 - The box writes its waiting events to the card before a log is downloaded, edited or deleted.
-- Editing is by line: filter by time or event, tick, remove. Main use: cutting test presses before an event. Raw edit exists for the rest.
+- Editing is by visit (a run of presses without a 90 s break, whole clips only) or by line: filter by time, choose, remove, undo, save. Main use: cutting test presses before an event. Raw edit exists for the rest.
 - Commit fails with 409 if the box added lines since the file was opened (`expectedSize`). The page reloads and reapplies the removal.
 - Reset moves the dated logs and `unsynced.json` to the trash after offering a download. Dashboard files and `keymap.json` stay.
 

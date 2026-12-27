@@ -159,7 +159,7 @@ Join the `hippySafari` Wi-Fi and open `http://192.168.4.1/files` in your normal 
 
 - **Files**: play, upload, download, rename, move and delete. MP3, M4A and other sound files are converted before they are sent.
 - **Schedule**: when timed folders play, with ready-made choices such as every night or New Year.
-- **Telemetry**: download, delete, or remove single lines such as your own tests.
+- **Telemetry**: download, delete, or remove single visits, such as your own tests.
 
 Deleted and replaced files go to the trash. New clips and times play after a restart, the page has a button for it. One clip takes some seconds to send. For a whole card, use a computer.
 

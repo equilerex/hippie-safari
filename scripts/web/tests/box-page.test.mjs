@@ -11,7 +11,7 @@ import { PASSWORD, makeCard, startBox } from '../../box/serve.mjs';
 import { PRESETS, isOpenAt, presetSchedule, readSchedule, scheduleProblem, writeSchedule } from '../../../box-page/schedule.js';
 import { connectCard, nameProblem, oldPlace, whyIgnored } from '../../../box-page/card.js';
 import { fitsTheBox, readWavHeader, writeWav } from '../../../box-page/sound.js';
-import { matches, readLog, writeLog } from '../../../box-page/telemetry.js';
+import { countText, groupVisits, matches, readLog, writeLog } from '../../../box-page/telemetry.js';
 import { bootFirmware } from '../../../web/js/firmware.js';
 import createModule from '../../../web/build/firmware.mjs';
 
@@ -101,6 +101,15 @@ test('log lines are filtered and kept byte for byte', () => {
   assert.ok(matches(rows[0], { type: '13', from: '12:00', to: '12:00' }));
   assert.equal(matches(rows[0], { type: '', from: '12:01', to: '' }), false);
   assert.equal(matches(rows[1], { type: '', from: '', to: '' }), true);
+});
+
+test('a visit holds whole clips and nothing of the box itself', () => {
+  const event = (ts, evt, more = {}) => JSON.stringify({ ts: 1798372800 + ts, evt, ...more });
+  const rows = readLog([event(0, 15), event(10, 13), event(10, 2), event(200, 3), event(300, 13), event(301, 2), event(302, 16), event(310, 3), event(311, 11)].join('\n'));
+  const visits = groupVisits(rows);
+  assert.deepEqual(visits.map((visit) => visit.rows.map((row) => row.event.evt)), [[13, 2, 3], [13, 2, 3, 11]]);
+  assert.equal(countText(visits[1].rows), '1 press, 1 clip, 1 easter egg');
+  assert.equal(groupVisits(readLog([event(500, 13), event(5, 13)].join('\n'))).length, 2);  // The clock was set back
 });
 
 test('names and places', () => {

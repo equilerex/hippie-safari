@@ -51,6 +51,10 @@ fieldset { min-width: 0; padding: .5rem .75rem; border: 1px solid #b08a4588; bor
 legend { padding: 0 .35rem; color: var(--sand); }
 .window { display: flex; flex-wrap: wrap; gap: .5rem .75rem; align-items: end; }
 .days { display: flex; flex-wrap: wrap; gap: 0 .9rem; flex-basis: 100%; }
+button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); box-shadow: inset 0 -3px var(--gold); }
+.sticky { position: sticky; top: 46px; z-index: 1; margin: 0; padding: .5rem 0; background: var(--leather); }
+.sticky p { flex-basis: 100%; }
+.inner { margin: 0 0 .5rem 1.5rem; }
 #progress { position: fixed; z-index: 3; inset: auto 0 0; display: grid; gap: .25rem; padding: .6rem 1rem; background: #150e0a; border-top: 1px solid var(--brass); }
 #progress progress { width: 100%; accent-color: #d6b46d; }
 #message { position: fixed; z-index: 4; inset: auto .75rem 4.5rem; max-width: 40rem; margin: auto; padding: .7rem 1rem; background: #150e0a; border: 1px solid var(--gold); border-radius: 3px; }

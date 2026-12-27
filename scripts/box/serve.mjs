@@ -31,9 +31,18 @@ export function makeCard(root) {
   put('logs/index.html', '<h1>Dashboard</h1>');
   put('logs/keymap.json', '{}');
   const start = 1798372800;  // 2026-12-27 12:00
-  put('logs/2026-12-27.json', Array.from({ length: 40 }, (_, i) => `${JSON.stringify(i % 2
-    ? { ts: start + i * 60, up: i * 60000, evt: 13, btn: i % 3, hold: 80 }
-    : { ts: start + i * 60, up: i * 60000, evt: 2, btn: 0, type: '01_intro', var: 'default/01 hello.wav', mode: 'default', len: 1000 })}\n`).join(''));
+  // Six visits, 20 minutes apart
+  const lines = [{ ts: start, up: 0, evt: 15, reason: 'poweron' }];
+  for (let visit = 0; visit < 6; visit++) {
+    for (let press = 0; press < 4; press++) {
+      const ts = start + 60 + visit * 1200 + press * 20;
+      const at = (seconds, event) => lines.push({ ts: ts + seconds, up: (ts + seconds - start) * 1000, ...event });
+      at(0, { evt: 13, btn: press % 2, hold: 80 });
+      at(0, { evt: 2, btn: press % 2, type: '01_intro', var: 'default/01 hello.wav', mode: 'default', len: 1000 });
+      at(1, { evt: 3, played: 1000, end: 'done' });
+    }
+  }
+  put('logs/2026-12-27.json', lines.map((line) => `${JSON.stringify(line)}\n`).join(''));
   put('safari-conf.json', '{ "volumePercent": 60 }\n');
 }
 
