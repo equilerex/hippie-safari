@@ -13,7 +13,7 @@ constexpr int BOTTOM_Y = 56;
 constexpr uint32_t WAVE_MS = 5000;
 
 // They walk past in groups, the first one is in front. A number below 32 is a drawing of Menagerie.h, the others are
-// characters of u8g2_font_unifont_t_animals at double size. All look to the left, where they go (118 does not).
+// characters of u8g2_font_unifont_t_animals at double size. All but 118 look to the left, where they go.
 using namespace Menagerie;
 constexpr uint8_t FIRST_CHARACTER = 32;
 static_assert(sizeof(DRAWINGS) / sizeof(DRAWINGS[0]) <= FIRST_CHARACTER, "The numbers would mean two things");
@@ -31,19 +31,42 @@ constexpr uint8_t PARADES[][ANIMALS_IN_PARADE] = {
     {DINOSAUR, DRAGON, UNICORN, OCTOPUS},               // What people report at sunrise
     {STAG_HEAD, WALRUS_HEAD, APE_HEAD, EXPLORER},       // Straight off the wall, and he wants them back
     {PEACOCK, COBRA, PIG, MERMAID},
-    {56, 123, 74, 75},                                  // Elephant, hippo, camels
-    {51, 52, 52, 52},                                   // A rooster and his admirers
-    {117, 41, 100, 57},                                 // Dinosaur, dragon, unicorn, octopus
-    {137, 122, 130, 102},                               // Flamingo, peacock, swan, duck
-    {53, CAT, 49, 49},                                  // The dog, the cat, two sheep that follow
-    {39, 66, 44, 44},                                   // The rabbit, the turtle and two late snails
+    {56, 123, 74, 75},                              // Elephant, hippo, camels
+    {51, 52, 52, 52},                               // A rooster and his admirers
+    {117, 41, 100, 57},                             // Dinosaur, dragon, unicorn, octopus
+    {137, 122, 130, 102},                           // Flamingo, peacock, swan, duck
+    {39, 66, 116, 129},                             // The rabbit, the turtle, hedgehog and badger
+    {37, 38, 115, 111},                             // Tiger, leopard, zebra, rhino
+    {32, 33, 40, 94},                               // Two mice, a cat, and its tracks
+    {118, 67, 68, 69},                              // Tyrannosaurus walks backwards, to look at what became of its family
+    {43, 83, 76, 104},                              // Whales, dolphin, shark
+    {63, 64, 65, 113},                              // Three fish and a squid
+    {96, 126, 112, 138},                            // Crab, lobster, shrimp, oyster
+    {59, 60, 61, 62},                               // Caterpillar, ant, bee, ladybird
+    {119, 98, 110, 45},                             // Cricket, scorpion, lizard, snake
+    {34, 35, 36, 78},                               // Cattle
+    {46, 47, 48, 73},                               // Horse, ram, goat, poodle
+    {70, 71, 99, 101},                              // Bird, penguin, turkey, eagle
+    {124, 121, 103, 82},                            // Parrot, llama, bat, dragon head
+    {72, 109, 108, 88},                             // Koala, gorilla, deer, frog
+    {50, 120, 95, 133},                             // Monkey, kangaroo, chipmunk, sloth
+    {134, 136, 55, 42},                             // Otter, skunk, boar, crocodile
+    {128, 127, 127, 128},                           // What the others brought: microbes and mosquitoes
 };
 constexpr uint8_t VISITORS[] = {LION, TIGER, CROCODILE, COBRA, PIG, CAT, ROOMBA, CAT_ON_ROOMBA, WOLPERTINGER, MERMAID,
                                 CROCOSTRICH, SNAILEPHANT, TORTOIRAFFE, EXPLORER, THE_MAN,
                                 OCTOPUS, DRAGON, UNICORN, DINOSAUR, PEACOCK, STAG_HEAD, WALRUS_HEAD, APE_HEAD,
-                                32, 39, 42, 44, 50, 53, 55, 66, 100, 116, 117, 123, 134, 136, 137};
+                                // Characters
+                                32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 45, 46, 47, 48, 50, 51, 52, 55,
+                                56, 57, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76,
+                                78, 82, 83, 88, 95, 96, 98, 99, 100, 101, 102, 103, 104, 108, 109, 110, 111, 112, 113, 115,
+                                116, 117, 119, 120, 121, 122, 123, 124, 126, 127, 128, 129, 130, 133, 134, 136, 137, 138};
 constexpr uint32_t PARADE_COUNT = sizeof(PARADES) / sizeof(PARADES[0]);
 constexpr uint32_t VISITOR_COUNT = sizeof(VISITORS);
+// The drawings come first in both lists. Half of what passes is one of them
+constexpr uint32_t DRAWN_PARADES = 8, DRAWN_VISITORS = 23;
+static_assert(PARADES[DRAWN_PARADES - 1][0] < FIRST_CHARACTER && PARADES[DRAWN_PARADES][0] >= FIRST_CHARACTER, "Count the drawn parades");
+static_assert(VISITORS[DRAWN_VISITORS - 1] < FIRST_CHARACTER && VISITORS[DRAWN_VISITORS] >= FIRST_CHARACTER, "Count the drawn visitors");
 
 static int widthOf(uint8_t animal) { return animal < FIRST_CHARACTER ? DRAWINGS[animal].width : CHARACTER_WIDTH; }
 static bool onWheels(uint8_t animal) { return animal == ROOMBA || animal == CAT_ON_ROOMBA; }
@@ -109,9 +132,15 @@ void StandbyShow::begin(Line& line, Act act, uint32_t nowMs) {
   };
   if (act == Act::QUIET) line.restMs = line.minRestMs + random() % (line.maxRestMs - line.minRestMs);
   if (act == Act::SPLASH) splash = splashes.next();
-  if (act == Act::PARADE) parade = another(parade, PARADE_COUNT);
+  auto anotherAnimal = [this](uint32_t last, uint32_t drawn, uint32_t count) {
+    uint32_t next;
+    do next = random() % 2 ? random() % drawn : drawn + random() % (count - drawn);
+    while (next == last);
+    return next;
+  };
+  if (act == Act::PARADE) parade = anotherAnimal(parade, DRAWN_PARADES, PARADE_COUNT);
   if (act == Act::EYES) eyes = another(eyes, EyesInTheDark::KIND_COUNT);
-  if (act == Act::VISITOR) visitor = another(visitor, VISITOR_COUNT);
+  if (act == Act::VISITOR) visitor = anotherAnimal(visitor, DRAWN_VISITORS, VISITOR_COUNT);
 }
 
 StandbyShow::Frame StandbyShow::draw(u8g2_t* screen, uint32_t nowMs) {

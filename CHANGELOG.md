@@ -6,13 +6,13 @@ Changes to the box, the web version and the dashboard. Dates are the days they w
 
 ### Added
 
-- 26 new drawings on the waiting screen: safari animals, creatures from the taxidermist, trophy heads, an explorer, a robot vacuum cleaner with and without a cat, and the Man. They walk past next to the old ones.
+- 26 new drawings on the waiting screen: safari animals, creatures from the taxidermist, trophy heads, an explorer, a robot vacuum cleaner with and without a cat, and the Man. They take turns with 80 of the old animals, most of them never shown before.
 - The title melts into a puddle now and then, and pulls itself together again.
 
 ### Changed
 
 - Tracks page: everybody can read the notes. Writing them still needs the password.
-- A new pig and a new cat replace the old ones.
+- The old pig, dog, sheep and snail are gone from the waiting screen.
 
 ## 2026-12-27: Settings at the box, waiting screen, notes
 
