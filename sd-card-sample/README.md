@@ -153,6 +153,18 @@ Make a folder in `easter-egg/` with the exact pattern name and put clips in it. 
 
 Timed folders work here too: `easter-egg/SECRET_BUTTON/new-year/` with clips and a `config.json`. The normal clips stay directly in `SECRET_BUTTON/`.
 
+## Change the card over Wi-Fi
+
+Join the `hippySafari` Wi-Fi and open `http://192.168.4.1/files` in your normal browser, or tap **Change the files on the card** under Settings on the dashboard. It needs the password that was set when the firmware was built.
+
+- **Files**: play, upload, download, rename, move and delete. MP3, M4A and other sound files are converted before they are sent.
+- **Schedule**: when timed folders play, with ready-made choices such as every night or New Year.
+- **Telemetry**: download, delete, or remove single lines such as your own tests.
+
+Deleted and replaced files go to the trash. New clips and times play after a restart, the page has a button for it. One clip takes some seconds to send. For a whole card, use a computer.
+
+What you change here is only on the card in the box. `card-changes.txt` on the card lists it.
+
 ## Tuning
 
 `safari-conf.json` sets the volume, the talking speed and the button and gesture timings. A missing key or file keeps the built-in default.

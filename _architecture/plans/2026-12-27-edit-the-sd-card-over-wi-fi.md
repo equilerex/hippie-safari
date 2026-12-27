@@ -145,11 +145,11 @@ The next copy of `output/audio/` over the card brings back what was changed on t
 ## Deliverables
 
 - [x] 1. Way back: working firmware is in `D:/repos/Serenity/backup/hippie-safari-firmware`. The card's logs still have to be copied before the first test on the box
-- [ ] 2. `CardPath` and `setCardBusy` with host tests, `FileRoutes`, trash, `freeHeap` in `/health`, password from `local.ini`, clip list reset, restart
-- [ ] 3. Local stand-in for the box: Node server with the same routes on a copy of a card folder. The page is built and tested against it
-- [ ] 4. Files tab, with conversion
-- [ ] 5. Telemetry tab
-- [ ] 6. Schedule tab. Tests feed every preset's `config.json` to the WebAssembly firmware and check when it opens
+- [x] 2. `CardPath` and `setCardBusy` with host tests, `FileRoutes`, trash, `freeHeap` in `/health`, password from `local.ini`, clip list reset, restart
+- [x] 3. Local stand-in for the box: Node server with the same routes on a copy of a card folder. The page is built and tested against it
+- [x] 4. Files tab, with conversion
+- [x] 5. Telemetry tab
+- [x] 6. Schedule tab. Tests feed every preset's `config.json` to the WebAssembly firmware and check when it opens
 - [ ] 7. On the box:
   - Buttons and clips work as before with nobody on the page
   - From a phone: upload a clip, restart, hear it. Delete and restore a folder. Change a schedule. Edit and reset telemetry
@@ -170,3 +170,10 @@ Usable after 4. Each step is its own commit.
 - `src/WebServerManagerImpl.cpp`: the comment saying what visitors can change
 
 ## Implementation deviations
+
+- The page has its own Settings link on the dashboard, so the card needs the new `logs/index.html`.
+- `config.json` in raw form is edited in the Files tab, the Schedule tab only has the form.
+- No limit for the number of windows in the page: the box refuses a file its parser cannot hold.
+- No CRC: size, offset and the CRC of the SD protocol are enough.
+- `sendToPhone()` serves buttons while a slow phone takes nothing, instead of giving up after 1 s.
+- One commit for page, schedule and telemetry: they share one bundle.

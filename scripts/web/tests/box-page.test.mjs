@@ -1,0 +1,193 @@
+// The files page of the box: its logic, its connection against the stand-in, its schedules against
+// the real firmware in the browser build.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import test from 'node:test';
+import vm from 'node:vm';
+import { bundlePage } from '../../box/bundle-page.mjs';
+import { PASSWORD, makeCard, startBox } from '../../box/serve.mjs';
+import { PRESETS, isOpenAt, presetSchedule, readSchedule, scheduleProblem, writeSchedule } from '../../../box-page/schedule.js';
+import { connectCard, nameProblem, oldPlace, whyIgnored } from '../../../box-page/card.js';
+import { fitsTheBox, readWavHeader, writeWav } from '../../../box-page/sound.js';
+import { matches, readLog, writeLog } from '../../../box-page/telemetry.js';
+import { bootFirmware } from '../../../web/js/firmware.js';
+import createModule from '../../../web/build/firmware.mjs';
+
+const at = (text) => Date.parse(`${text}:00Z`) / 1000;
+
+async function folderPlaysAt(config, epoch) {
+  const played = [];
+  let millis = 100000;
+  const clip = (name) => ({ path: `/audio/types/01_a/${name}`, url: name, durationMs: 1000 });
+  const firmware = await bootFirmware({
+    createModule,
+    manifest: { clips: [clip('default/normal.wav'), clip('timed/timed.wav')], files: [{ path: '/audio/types/01_a/timed/config.json', text: JSON.stringify(config) }] },
+    positions: {}, onPosition: () => {}, millis: () => millis, epoch: () => epoch,
+    player: { play: (sound) => played.push(sound.path), stop: () => {} }, onLog: () => {}, onDisplay: () => {},
+  });
+  for (const down of [true, false]) {
+    firmware.button(0, down);
+    for (let i = 0; i < 40; i++) {
+      millis += 10;
+      firmware.update();
+    }
+  }
+  return played[0]?.includes('/timed/') ?? false;
+}
+
+test('the firmware opens every preset exactly when the page says so', async () => {
+  const now = at('2026-12-27T12:00');
+  const moments = ['2026-12-27T12:00', '2026-12-27T23:30', '2026-12-28T05:59', '2026-12-28T06:00', '2026-12-31T00:00', '2026-12-31T23:59',
+    '2027-01-01T00:00', '2027-01-03T23:59', '2027-01-04T00:01', '2027-01-08T17:59', '2027-01-08T18:00', '2027-01-10T12:00', '2027-01-11T12:00'];
+  for (const { id } of PRESETS) {
+    const schedule = presetSchedule(id, now);
+    assert.equal(scheduleProblem(schedule), '', id);
+    schedule.play = schedule.play === 'after' ? 'before' : schedule.play;
+    const config = writeSchedule(schedule);
+    for (const moment of moments) {
+      assert.equal(await folderPlaysAt(config, at(moment)), isOpenAt(schedule, at(moment)), `${id} at ${moment}`);
+    }
+  }
+});
+
+test('a Friday night goes on until Saturday morning', async () => {
+  const schedule = { play: 'instead', priority: 1, windows: [{ kind: 'days', days: ['friday'], start: '22:00', end: '06:00' }] };
+  const config = writeSchedule(schedule);
+  assert.equal(config.timeWindows.length, 2);
+  assert.equal(await folderPlaysAt(config, at('2027-01-08T03:00')), false);
+  assert.equal(await folderPlaysAt(config, at('2027-01-08T23:00')), true);
+  assert.equal(await folderPlaysAt(config, at('2027-01-09T03:00')), true);
+});
+
+test('New Year means the coming one, or the one that is going on', () => {
+  assert.equal(presetSchedule('new-year', at('2026-12-27T12:00')).windows[0].start, '2027-01-01T00:00');
+  assert.equal(presetSchedule('new-year', at('2027-01-02T12:00')).windows[0].start, '2027-01-01T00:00');
+  assert.equal(presetSchedule('new-year', at('2027-01-04T12:00')).windows[0].start, '2028-01-01T00:00');
+  assert.equal(presetSchedule('eve', at('2026-12-27T12:00')).windows[0].start, '2026-12-31T00:00');
+});
+
+test('a config that is opened and saved says the same, with keys the page does not know', () => {
+  const config = { note: 'mine', append: true, priority: 5, timeWindows: [
+    { startDateTime: '2027-01-01T00:00:00Z', endDateTime: '2027-01-03T23:59:59Z', label: 'x', priority: 9 }, { days: ['friday'], startTime: '10:00', endTime: '12:00' }] };
+  assert.deepEqual(writeSchedule(readSchedule(config), config), config);
+  const short = { startTime: '22:00', endTime: '06:00', priority: 2 };
+  assert.deepEqual(writeSchedule(readSchedule(short), short), { priority: 2, timeWindows: [{ startTime: '22:00', endTime: '06:00' }] });
+});
+
+test('times that never open are refused', () => {
+  const windows = [{ kind: 'daily', start: '10:00', end: '11:00' }];
+  assert.equal(scheduleProblem({ priority: 0, windows }), '');
+  assert.ok(scheduleProblem({ priority: -1, windows }));
+  assert.ok(scheduleProblem({ priority: 0, windows: [] }));
+  assert.ok(scheduleProblem({ priority: 0, windows: [{ kind: 'dates', start: '2027-01-02T00:00', end: '2027-01-01T00:00' }] }));
+  assert.ok(scheduleProblem({ priority: 0, windows: [{ kind: 'days', days: [], start: '10:00', end: '11:00' }] }));
+});
+
+test('sound is checked and written the way the box plays it', () => {
+  const wav = writeWav(Float32Array.from([0, 1, -1, 2]));
+  assert.ok(fitsTheBox(readWavHeader(wav)));
+  assert.equal(new DataView(wav).getInt16(46, true), 32767);
+  new DataView(wav).setUint32(24, 44100, true);
+  assert.equal(fitsTheBox(readWavHeader(wav)), false);
+  assert.equal(readWavHeader(new ArrayBuffer(10)), null);
+});
+
+test('log lines are filtered and kept byte for byte', () => {
+  const text = '{"ts":1798372800,"up":1,"evt":13,"btn":0}\nbroken\n';
+  const rows = readLog(text);
+  assert.equal(writeLog(rows), text);
+  assert.ok(matches(rows[0], { type: '13', from: '12:00', to: '12:00' }));
+  assert.equal(matches(rows[0], { type: '', from: '12:01', to: '' }), false);
+  assert.equal(matches(rows[1], { type: '', from: '', to: '' }), true);
+});
+
+test('names and places', () => {
+  assert.equal(nameProblem('Ööbik õhtul 🎉.wav'), '');
+  for (const name of ['', 'a/b', 'what?', 'dot.', ' x', 'a'.repeat(91)]) assert.ok(nameProblem(name), name);
+  assert.equal(whyIgnored('/audio/types/01_intro/default'), '');
+  assert.equal(whyIgnored('/audio/easter-egg/SOS_MORSE'), '');
+  assert.ok(whyIgnored('/audio/types/01_intro'));
+  assert.ok(whyIgnored('/logs'));
+});
+
+test('the page in one file loads nothing and compiles', () => {
+  const page = bundlePage();
+  assert.doesNotMatch(page, /<link rel="stylesheet"|src="app\.js"/);
+  const script = page.match(/<script type="module">([\s\S]*)<\/script>/)[1];
+  assert.doesNotMatch(script, /^(import|export) /m);
+  new vm.Script(`(async () => {${script}})`);  // Throws on a name that two files use
+});
+
+// fetch of Node keeps no cookies
+async function withBox(lose, run) {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'box-page-'));
+  makeCard(root);
+  const { server, url } = await startBox({ root, lose });
+  const realFetch = globalThis.fetch;
+  let cookie = '';
+  globalThis.fetch = async (address, options = {}) => {
+    const response = await realFetch(address, { ...options, headers: { ...options.headers, cookie } });
+    cookie = response.headers.get('set-cookie')?.split(';')[0] ?? cookie;
+    return response;
+  };
+  try {
+    await run(connectCard({ base: url, pauseMs: 5 }), root);
+  } finally {
+    globalThis.fetch = realFetch;
+    server.close();
+    server.closeAllConnections();
+    fs.rmSync(root, { recursive: true });
+  }
+}
+
+test('nothing works without the password', () => withBox(undefined, async (card) => {
+  await assert.rejects(card.list('/'), { status: 401 });
+  await assert.rejects(card.login('wrong'), { status: 401 });
+  await assert.rejects(card.write('/x.txt', new Blob(['x'])), { status: 401 });
+}));
+
+test('an upload survives lost connections and arrives whole', () => {
+  let count = 0;
+  const lose = (request) => (request === 'PUT /files/piece' ? ['', 'before', 'after', '', 'after'][count++ % 5] : '');
+  return withBox(lose, async (card, root) => {
+    await card.login(PASSWORD);
+    const content = Buffer.from(Array.from({ length: 300000 }, (_, i) => (i * 7 + (i >> 8)) % 256));
+    await card.write('/audio/types/01_intro/default/new.wav', new Blob([content]));
+    assert.ok(count > 5);
+    assert.deepEqual(fs.readFileSync(path.join(root, 'audio/types/01_intro/default/new.wav')), content);
+    assert.deepEqual(Buffer.from(await (await card.read('/audio/types/01_intro/default/new.wav')).arrayBuffer()), content);
+    assert.equal((await card.state()).changed, true);
+  });
+});
+
+test('replacing and deleting go through the trash and come back', () => withBox(undefined, async (card) => {
+  await card.login(PASSWORD);
+  const file = '/audio/types/01_intro/default/01 hello.wav';
+  const before = await card.size(file);
+  await assert.rejects(card.write(file, new Blob(['new'])), { status: 409 });
+  await card.write(file, new Blob(['new']), { replace: true });
+  assert.equal(await card.size(file), 3);
+  await card.toTrash('/audio/types/02_peacocks');
+  const changes = await card.readText('/card-changes.txt');
+  for (const { name } of await card.list('/trash')) {
+    const place = oldPlace(changes, `/trash/${name}`);
+    if (place === file) {
+      assert.equal(await card.size(`/trash/${name}`), before);
+    } else {
+      assert.equal(place, '/audio/types/02_peacocks');
+      await card.move(`/trash/${name}`, place);
+    }
+  }
+  assert.equal((await card.list('/audio/types/02_peacocks')).length, 2);
+}));
+
+test('a log that grew since it was opened is not overwritten', () => withBox(undefined, async (card, root) => {
+  await card.login(PASSWORD);
+  const log = '/logs/2026-12-27.json';
+  const size = await card.size(log);
+  fs.appendFileSync(path.join(root, log), '{"evt":15}\n');
+  await assert.rejects(card.write(log, new Blob(['x']), { replace: true, expected: size }), { status: 409 });
+  await card.write(log, new Blob(['x']), { replace: true, expected: size + 11 });
+}));

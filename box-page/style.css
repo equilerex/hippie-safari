@@ -1,0 +1,57 @@
+/* The colours of the dashboard: leather, brass and ledger paper */
+:root { color-scheme: dark; --leather: #241811; --paper: #2e2118; --ivory: #f1e7cf; --sand: #cbb891; --brass: #b08a45; --gold: #f3cf7e; --open: #8fd0ac; --bad: #ff8d7d; }
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+body { max-width: 900px; margin: 0 auto; padding: 0 .75rem 6rem; background: var(--leather); color: var(--ivory); font: 1.0625rem/1.5 system-ui, sans-serif; }
+header { display: flex; flex-wrap: wrap; gap: .25rem 1rem; align-items: baseline; justify-content: space-between; padding: 1rem 0; }
+h1 { font: 700 1.7rem/1.2 Georgia, serif; color: var(--gold); }
+h1 small { font: 1rem system-ui, sans-serif; color: var(--sand); }
+h2 { margin: 1.5rem 0 .5rem; font: 700 1.25rem Georgia, serif; color: var(--gold); }
+a { color: var(--gold); }
+p { max-width: 65ch; }
+.quiet { color: var(--sand); font-size: .95rem; }
+button, input, select, textarea { min-height: 44px; max-width: 100%; padding: .4rem .8rem; border: 1px solid var(--brass); border-radius: 3px; background: #0004; color: var(--ivory); font: inherit; }
+button { cursor: pointer; }
+button:hover { background: #b08a4533; }
+button:disabled { opacity: .5; cursor: default; }
+.main { background: #d6b46d; color: #1d130c; }
+.main:hover { background: #e6c67c; }
+.danger { border-color: var(--bad); color: var(--bad); }
+input[type="checkbox"], input[type="radio"] { width: 1.25rem; min-height: 1.25rem; height: 1.25rem; margin: 0; accent-color: #d6b46d; flex: none; }
+textarea { width: 100%; min-height: 50vh; font: .95rem/1.4 ui-monospace, monospace; white-space: pre; }
+:focus-visible { outline: 3px solid #5fd4ff; outline-offset: 2px; }
+nav { position: sticky; top: 0; z-index: 2; display: flex; background: var(--leather); border-block: 1px solid var(--brass); }
+nav button { flex: 1; border: 0; border-radius: 0; background: none; }
+nav button[aria-current] { color: var(--gold); box-shadow: inset 0 -3px var(--gold); }
+.notice { max-width: none; margin-top: .75rem; padding: .6rem .8rem; border: 1px solid var(--gold); border-radius: 3px; }
+.bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .75rem 0; }
+.crumbs button { padding: .3rem .5rem; border: 0; background: none; color: var(--gold); text-decoration: underline; }
+.crumbs { gap: 0; }
+#login { display: grid; gap: .75rem; max-width: 24rem; }
+label { display: grid; gap: .25rem; color: var(--sand); }
+label.pick { display: flex; gap: .6rem; align-items: center; min-height: 44px; color: var(--ivory); }
+ul { list-style: none; padding: 0; border-top: 1px solid #b08a4566; }
+li { border-bottom: 1px solid #b08a4566; }
+li > button { display: flex; gap: .6rem; width: 100%; padding: .55rem .25rem; border: 0; background: none; text-align: left; overflow-wrap: anywhere; }
+li > button .quiet { margin-left: auto; flex: none; }
+li.dropped > button { background: #b08a4533; }
+.details { padding: 0 .25rem .75rem; }
+.details audio { display: block; width: 100%; margin: .5rem 0; }
+.row { display: flex; flex-wrap: wrap; gap: .25rem .75rem; align-items: center; justify-content: space-between; padding: .5rem .25rem; }
+.row > div { min-width: 0; overflow-wrap: anywhere; }
+.open { color: var(--open); font-weight: 600; }
+.bad { color: var(--bad); }
+.dropping { outline: 3px dashed var(--gold); outline-offset: 4px; }
+dialog { width: min(640px, calc(100vw - 1rem)); max-width: none; max-height: calc(100dvh - 1rem); margin: auto; padding: 1rem; border: 1px solid var(--brass); border-radius: 4px; background: var(--paper); color: var(--ivory); }
+dialog::backdrop { background: #000a; }
+dialog h2 { margin-top: 0; overflow-wrap: anywhere; }
+dialog .body { display: grid; gap: .75rem; }
+dialog .body > * { min-width: 0; }
+fieldset { min-width: 0; padding: .5rem .75rem; border: 1px solid #b08a4588; border-radius: 3px; }
+legend { padding: 0 .35rem; color: var(--sand); }
+.window { display: flex; flex-wrap: wrap; gap: .5rem .75rem; align-items: end; }
+.days { display: flex; flex-wrap: wrap; gap: 0 .9rem; flex-basis: 100%; }
+#progress { position: fixed; z-index: 3; inset: auto 0 0; display: grid; gap: .25rem; padding: .6rem 1rem; background: #150e0a; border-top: 1px solid var(--brass); }
+#progress progress { width: 100%; accent-color: #d6b46d; }
+#message { position: fixed; z-index: 4; inset: auto .75rem 4.5rem; max-width: 40rem; margin: auto; padding: .7rem 1rem; background: #150e0a; border: 1px solid var(--gold); border-radius: 3px; }
+#message.bad { border-color: var(--bad); }

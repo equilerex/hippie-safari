@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hippy Safari files</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Hippy Safari <small>Files on the box</small></h1>
+  <a href="/">Dashboard</a>
+</header>
+<form id="login" hidden>
+  <label>Password <input type="password" id="password" autocomplete="current-password" autocapitalize="off" required></label>
+  <button class="main">Open</button>
+  <p>Uploads and downloads need your normal browser. If this opened by itself when you joined the Wi-Fi, go to <b>http://192.168.4.1/files</b> there.</p>
+</form>
+<div id="desk" hidden>
+  <nav aria-label="Sections">
+    <button data-view="files">Files</button>
+    <button data-view="schedule">Schedule</button>
+    <button data-view="telemetry">Telemetry</button>
+  </nav>
+  <p id="restart" class="notice" hidden>The box still plays the old clips and times. <button id="restartNow" class="main">Restart it, about 15 seconds</button></p>
+  <p id="clock" class="notice" hidden></p>
+  <main id="view"></main>
+</div>
+<div id="progress" role="status" hidden><span></span><progress max="1"></progress></div>
+<p id="message" role="status" hidden></p>
+<dialog id="dialog"></dialog>
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -72,6 +72,7 @@
   #settings .note { color: var(--sand); max-width: 60ch; }
   #settings .note a { color: var(--ivory); }
   #greeting a { display: inline-block; padding: .4rem 0; color: var(--ivory); }
+  .filesLink { color: var(--ivory); padding: .6rem 0; }
   #boxNote:empty { display: none; }
   .controls label { display: flex; flex-direction: column; gap: .3rem; font-size: .95rem; color: var(--sand); max-width: 100%; }
   input, button, #back, #pickLogs { font: inherit; font-size: 1rem; min-height: 44px; max-width: 100%; padding: .45rem .75rem; border: 1px solid var(--brass); border-radius: 2px; background: #0004; color: var(--ivory); color-scheme: dark; }
@@ -337,6 +338,7 @@
       <label>Volume <output id="volumeNow" for="volume"></output> <input type="range" id="volume" min="15" max="100" step="5"></label>
       <label id="speedLabel" hidden>Talking speed <output id="speedNow" for="speed"></output> <input type="range" id="speed" min="100" max="200" step="10"></label>
       <label>Clock of the box <output id="clockNow"></output> <button id="setClock">Set from this device</button></label>
+      <label>Clips, times and logs <a class="filesLink" id="filesLink">Change the files on the card</a></label>
       <p id="boxNote" role="status"></p>
     </div>
     <div class="controls">
@@ -504,6 +506,7 @@ async function changeBox(path, show, done) {
 const readClock = ({ ts }) => { boxClockAhead = ts - wallTime(); showClock(); };
 
 async function loadBoxSettings() {
+  $('filesLink').href = '/files';  // Only the box has it, the published dashboard does not
   try {
     volume.show(await askBox('/volume'));
     readClock(await askBox('/clock'));

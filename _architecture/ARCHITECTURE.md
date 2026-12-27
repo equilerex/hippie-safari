@@ -53,6 +53,7 @@ Interfaces are in `include/`, implementations in `src/`.
 | `RtcManagerImpl` | DS3231 |
 | `DisplayManagerImpl` | OLED screens |
 | `WebServerManagerImpl` | Wi-Fi access point, welcome page that opens when a phone joins, dashboard files, `/logs/list`, `/health`, `/volume`, `/speed`, `/clock` |
+| `FileRoutes` | The files page: list, upload, move, trash, restart ([routes](../docs/box-files-api.md)). `CardPath` has the rules for paths |
 | `SpeechStretcher` | Faster speech at the same pitch, plain C++ |
 | `RuntimeTuning` | Volume, talking speed, gesture and button timings, overridden by `/safari-conf.json`. Volume and speed are written back to it |
 | `ButtonPinMap` | Button index to chip and port, shared with the web build |
@@ -82,6 +83,15 @@ The order in `SystemManagerImpl::initializeSubsystems()` matters.
 
 After boot, `checkCardWhenQuiet()` scans the card in small steps while nobody uses the box. When two scans in a row differ from the saved list in the same way, it deletes the list and restarts once. Two, so one bad read never restarts the box.
 
+## Changing the card over Wi-Fi
+
+- Clips and time windows are read at boot only. `FileRoutes` cancels the running card check and deletes `/clip-list.txt` before the first change, so the next start scans the card, also after a power cut. The box restarts when asked, or after 5 minutes without requests and presses.
+- While a request has a file open, `InteractionCoordinator::setCardBusy(true)` holds back log writing, the logger's remount and the standby recovery. They would unmount the card under it.
+- FatFs has no file locks here. A playing clip is stopped before anything under `/audio` changes.
+- FatFs does not notice a folder moved into itself, it would be lost. `CardPath::canMove()` refuses it.
+- `WebServer` calls the handler of a raw body before it reads `?arguments`: `server.arg()` is still the previous request then. `/files/piece` uses headers, and checks the login itself.
+- Clips may stutter during a transfer, accepted. Files are changed while nobody uses the box.
+
 ## Clip choice
 
 On each click `PlaybackControllerImpl` asks `ConfigLoaderImpl` for the button's mode and filters the clip list by mode folder.
@@ -96,7 +106,7 @@ On each click `PlaybackControllerImpl` asks `ConfigLoaderImpl` for the button's 
 
 ## Constraints
 
-- **One thread.** Everything runs in `loop()`. Anything that blocks delays audio. Dashboard files are sent 1 KB at a time with `serveVisitors()` in between. A loop frozen for 60 s restarts the box (`main.cpp`), the log then says `BOOT` with `wdt`.
+- **One thread.** Everything runs in `loop()`. Anything that blocks delays audio. Files are sent 1 KB at a time with `serveVisitors()` in between, also while a slow phone takes nothing (`sendToPhone()`). A loop frozen for 60 s restarts the box (`main.cpp`), the log then says `BOOT` with `wdt`.
 - **Talking speed ends at 2x.** The card gives 116 KB/s at 1 MHz. 2x needs 88, 2.5x would need 110. A clip at 1x plays through the library decoder, a faster one through `processFast()`. While a dashboard file loads, a fast clip goes first (`needsTime()`).
 - **The OLED is drawn once per clip.** It is on bit-banged I2C, which blocks the CPU. Animations or progress bars make audio stutter.
 - **The card scan reads names only.** `openNextFile()` opens each file and took 71 s for 615 clips. Use `getNextFileName()`.

@@ -104,7 +104,7 @@ Keys `1` to `0` are the buttons from left to right, `E` is the secret one and `S
 
 ## Dashboard
 
-Join the box's `hippySafari` Wi-Fi network. A welcome page opens with a button to the dashboard. If it does not, open `http://192.168.4.1`. The network has no password, so visitors can open it too. **Settings**, at the bottom, has the volume (15 to 100 %) and the clock of the box. Visitors can change those as well.
+Join the box's `hippySafari` Wi-Fi network. A welcome page opens with a button to the dashboard. If it does not, open `http://192.168.4.1`. The network has no password, so visitors can open it too. Changing [the files on the card](docs/box-files-api.md) at `/files` needs one: copy `local.ini.example` to `local.ini` and set it before you build. **Settings**, at the bottom, has the volume (15 to 100 %) and the clock of the box. Visitors can change those as well.
 
 <div align="center">
 <img src="docs/dashboard.webp" alt="Telemetry dashboard with visits, listening time and easter eggs found" width="80%"><br>
