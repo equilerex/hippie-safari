@@ -44,7 +44,7 @@
  "040ea43f70e7d17118c6c1f1ced2e08e46947f4700350ead65fedc0d86e7918b": {
   "title": "Life Support",
   "voice": "hal9000",
-  "group": "Dressed Down",
+  "group": "SOS_MORSE",
   "text": "I've received your distress call. The heating is functioning normally. The water supply is secure. There is sufficient food in the building to sustain the entire crew until Sunday.\n\nThere is one development I hadn't anticipated.\n\nThe only person who knows how to operate the espresso machine has begun a silent retreat. I'm attempting to establish visual contact."
  },
  "0574a10a0bfb6d6aeb958aea16ecf93877f972ca0414a07898b362f9ec23f543": {
@@ -58,12 +58,6 @@
   "voice": "david",
   "group": "Peacocks",
   "text": "As midnight approaches, something quite spectacular begins to happen.\n\nThroughout the building, individuals that have remained relatively unremarkable for much of the afternoon... begin to emerge from their sleeping quarters.\n\nAnd what a transformation.\n\nIridescent feathers. Elaborate headdresses. Thousands of tiny, reflective scales.\n\nSome of these extraordinary displays have taken months to assemble.\n\nTheir sole purpose... to be seen.\n\nBut our female has encountered a rather unusual predicament.\n\nHaving spent nearly two hours preparing her plumage, she has emerged into a room in which every other member of her species...\n\nHas done precisely the same thing.\n\nFor the next twenty minutes, they will circle one another, exchanging elaborate vocalizations of mutual admiration.\n\nEach desperately hoping someone will ask...\n\nWhether they made it themselves."
- },
- "05d293352990cd1a478fcddc589c035f35390673bc5ee102691a17b07fc6c2cc": {
-  "title": "86. The Naming of Things",
-  "voice": "god",
-  "group": "Creatures",
-  "text": "One of the first responsibilities I gave Adam was naming all the animals.\n\nHe did a pretty good job, considering he'd only been alive for an afternoon.\n\nNow, downstairs, there's a six-foot rabbit, wearing a leather harness, being hand-fed little pieces of cucumber by a woman who identifies as a very good dog.\n\nAnd somewhere along the way, I realized something.\n\nI really should've let the animals name themselves."
  },
  "06280116f8184794feef46e2fa21008063dfc7844206667a8a3f0b29afee326e": {
   "title": "intro_nye_the_sober_observer",
@@ -83,12 +77,6 @@
   "group": "Groups",
   "text": "All winter, the camp has been encouraged to bring its problems to a member known on Discord as Big Daddy.\n\nThere he is now.\n\nHe's asking someone to come with him to the lake.\n\nThere are geese."
  },
- "07800bad9034b5807d5b00137c60bf8d1a3a0b32c0d05d569f72c70a6b558ff6": {
-  "title": "106. A Matter of Faith",
-  "voice": "god",
-  "group": "Nude & Wet",
-  "text": "I've seen people travel thousands of miles to visit places they consider sacred.\n\nSo when a Finnish man invited six complete strangers into a little tent in the middle of Jutland, I thought I'd sit in for a while.\n\nThere was silence. There was humility. There was a profound sense of connection with something greater than themselves.\n\nThen somebody from Copenhagen suggested adding a little guided breathwork.\n\nI haven't seen anybody expelled from paradise that quickly since the incident with the snake."
- },
  "07e2dcecd9d73846107ffb3f30bc09c0821324136adeaea28815b8a92219df71": {
   "title": "The Vote",
   "voice": "hal9000",
@@ -100,12 +88,6 @@
   "voice": "david",
   "group": "Peacocks",
   "text": "The elaborate plumage of this particular female has taken nearly three hours to assemble.\n\nEach individual crystal has been painstakingly attached by hand.\n\nHer efforts, it would appear, have been tremendously successful.\n\nAlready, a prospective mate has invited her back to his sleeping quarters.\n\nBut the female is hesitant. Something is troubling her.\n\nShe has calculated that, at his present level of enthusiasm, a single blowjob could destroy approximately forty euros' worth of rhinestones."
- },
- "0849fb91195af9aa25570e4aa255faacd8e80d643c9307066d39feace9277c30": {
-  "title": "A Means of Escape",
-  "voice": "jigsaw",
-  "group": "SOS_MORSE",
-  "text": "I received your signal. You are trapped in a conversation with a man explaining how his last relationship taught him to listen.\n\nThere is no lock on the door. Your friends have tried twice to extract you.\n\nTo escape, you must utter five words you have never spoken at a burn.\n\nI'm going to interrupt you."
  },
  "084d31322707586d6e242aa708dab43556c5865c0282d7333b4aaf623723d2c4": {
   "title": "2. An Extraordinary Fetish",
@@ -161,23 +143,11 @@
   "group": "Naughty",
   "text": "Remarkably, this very room has been used for teaching traditional rope techniques for over forty years.\n\nAnd tonight, that proud educational tradition continues.\n\nThe participants demonstrate exceptional knowledge of knots, tension distribution and the importance of clear communication.\n\nAlthough... examining the current arrangement of the furniture...\n\nOne suspects the original Danish Scout Association had something slightly different in mind."
  },
- "0c5340438a38988b322be237ae5c5d8d1a8bc6f33c43a9c1082a0acd87fbea56": {
-  "title": "155. The Attachment Workshop",
-  "voice": "steve",
-  "group": "LONG_HOLD_SUSTAINED",
-  "text": "Oh, you're still holding on, are ya? That's all right, sweetheart. Take your time.\n\nNow, we've got a wonderful facilitator here who's gonna help you explore whatever it is that's preventing you from letting go.\n\nShe's approaching very slowly. She's placing her hand over yours. She's breathing with you.\n\nOH! LOOK AT THAT! YOU'VE LET GO!\n\nHang on.\n\nShe's still holding it. Have we got another facilitator?"
- },
  "0c818931a93e0eeb828484ee873600291b4e098d9c3ec80618969448c7feec0a": {
   "title": "16. The Domesticated Raver",
   "voice": "david",
   "group": "Nocturnal",
   "text": "Very little can disturb the sleep of an exhausted raver.\n\nThe communal vacuum cleaner.\n\nThe movement of heavy furniture.\n\nEven the enthusiastic rehearsals of Jam Camp have failed to produce a response.\n\nBut now, from the opposite end of the room, a familiar sound.\n\nThe unmistakable hiss of a freshly opened can of Club-Mate.\n\nOne eye opens.\n\nExtraordinary."
- },
- "0c88de5c53be8a9ece89727cf0f60e255bd14672ccc7624e854818b94eef7774": {
-  "title": "The Spare Hand",
-  "voice": "jigsaw",
-  "group": "MULTI_HOLD",
-  "text": "For several seconds, you've maintained more than one commitment simultaneously. You're good at that.\n\nIn the kitchen, a pot is boiling over. In the hall, your workshop is beginning. In your pocket, a message asks if you can cover the door.\n\nThere is a way to make another pair of hands appear.\n\nYou must admit you need them."
  },
  "0cfaa597f0b6ce8d863b064546f5a58052183dfc3c254ca1f5d3c512ba21e683": {
   "title": "intro_short",
@@ -245,12 +215,6 @@
   "group": "SOS_MORSE",
   "text": "S.O.S. Morse, distress signal detected, are you trapped in a logistical loop or have you simply run out of clean socks? Remember, shared adversity is the primary social adhesive of the borderland. Suffering is the point, so please suffer with the rest of them."
  },
- "114ed3f0810bc7287f37b43abff48baa944f08188bd07822d92a7a5322d76b92": {
-  "title": "196. The Human Centipede of Emotional Responsibility",
-  "voice": "glados",
-  "group": "other",
-  "text": "I've been mapping the intimate relationships within the Copenhagen burner community.\n\nInitially, I allocated a small portion of my processing capacity to the task.\n\nI'm currently operating without weather prediction.\n\nHowever, I have established that if you kiss somebody at midnight tonight, there is a ninety-three percent probability that you've indirectly sucked your own dick.\n\nWhich, under your existing principles of radical self-reliance...\n\nIs actually very impressive. Well done."
- },
  "11977f4afe232427f049ac763e6ce8f8d880f8b0b625bd5af70962aec08ec957": {
   "title": "The Forbidden Compartment",
   "voice": "yoda",
@@ -263,12 +227,6 @@
   "group": "Nocturnal",
   "text": "At approximately four fifteen in the morning, our specimen makes an important decision.\n\nOne more track.\n\nAnd then... bed.\n\nThe music builds.\n\nThe rhythm intensifies.\n\nAnd finally, the track concludes.\n\nBut the transition into the next piece is exceptionally smooth.\n\nLeaving now would be almost disrespectful.\n\nHe remains.\n\nA familiar melody emerges.\n\nAn old friend arrives.\n\nSomeone offers him a piece of fruit.\n\nAnd four and a half hours later, he is still here.\n\nHis original decision, however, remains unchanged.\n\nOne more track.\n\nAnd then... bed."
  },
- "11e5b025fa62003ea8133202f6a75c05866cb8df4015cdeabb604c636c28fb67": {
-  "title": "115. The Department of Radical Self-Reliance",
-  "voice": "god",
-  "group": "Shapeshifters",
-  "text": "Two Germans and a particularly mischievous young woman from Poland came here dressed as government officials.\n\nThey set up a little desk and began issuing certificates of Radical Self-Reliance to anybody who could produce their own pen.\n\nWithin an hour, somebody had opened a pen lending service. Somebody else was running a workshop on how to forge the certificates. And by dinner...\n\nThe department had applied for a Dream grant."
- },
  "123bfdd0d3f37a63a64cbf707f912cfdf02f4c63255a1c8b3d0b2aeb3480762b": {
   "title": "129. The Community Feedback Form",
   "voice": "glados",
@@ -280,12 +238,6 @@
   "voice": "glados",
   "group": "Mystery",
   "text": "Welcome to the Joy of Missing Out programme.\n\nA specially designed experience encouraging you to release expectations, embrace the present moment, and stop worrying about what everyone else is doing.\n\nWhile you've been sitting here, you've missed a massage, an opportunity to explore your sexuality, a group of people learning to twerk, and what appears to have been an exceptionally good crêpe.\n\nOh. You'd have liked that last one.\n\nPress the button again to miss something else."
- },
- "12fbc7c991d183f3edce865249ad88e4b3a2db108c7e9fac333b03ce715d6a50": {
-  "title": "The Second Choice",
-  "voice": "jigsaw",
-  "group": "MULTI_CLICK",
-  "text": "You've tried several buttons in rapid succession. Earlier, you used the same method to register for breathwork, partner massage and an introduction to conscious commitment.\n\nAll three begin at two.\n\nI have arranged for you to attend every one of them.\n\nYou will be playing the part of the person who didn't show up."
  },
  "130c7a3cab9bff8c6604866b5c096c6e5adadd9a7cd65dc6cc089df028d5d764": {
   "title": "The Answering Knock",
@@ -317,12 +269,6 @@
   "group": "Groups",
   "text": "The evening meal has received an overwhelmingly positive response.\n\nThe volunteers are delighted.\n\nSeveral participants have returned for second portions.\n\nAnd now, a Frenchman is asked for his opinion.\n\nThere is a pause.\n\nHe looks down at his plate.\n\nThen towards the exhausted kitchen crew.\n\nFor the first time in his adult life, his commitment to radical honesty has come into direct conflict with his desire to remain part of a community.\n\nHe compliments the bread."
  },
- "14e06e39d8428092d0296a4d40ce9b46a86c15b9802417a2bc2bf0fea3d9b327": {
-  "title": "94. The Mating Call",
-  "voice": "steve",
-  "group": "Nocturnal",
-  "text": "Shhh! Listen carefully. There's something coming from the bedrooms.\n\nHear that? A low rhythmic groaning sound, followed by several sharp little squeaks.\n\nNow, normally, I'd say we've stumbled across a mating pair.\n\nBUT THERE'S SIX OF 'EM IN THERE!\n\nHang on. They're all wearing head torches. One's got an Allen key.\n\nAh, bugger. They're putting the bloody bunk beds together."
- },
  "14ec3e5d53531bed58e736673d3cbb5f222945539ad873133aadf182fc1dfdcf": {
   "title": "8. The Yellow Face",
   "voice": "gollum",
@@ -335,11 +281,11 @@
   "group": "Peacocks",
   "text": "An exceptionally rare subspecies.\n\nThe German Sparklepony.\n\nUnlike its more familiar relatives, this magnificent creature has arrived with seventeen elaborate costumes, comprehensive emergency provisions, spare batteries, a laminated packing list and sufficient tools to reconstruct the building.\n\nShe has even prepared a small emergency repair kit for other Sparkleponies.\n\nA fascinating evolutionary compromise...\n\nBetween radical self-expression and German engineering."
  },
- "1677b30ca26da3c084aafbd0cf579b910872f3cd15584f0b6935ffc278e28dbe": {
-  "title": "103. The Recognition Ceremony",
-  "voice": "steve",
-  "group": "Nude & Wet",
-  "text": "Now, we've spent a good forty minutes in that sauna with this lovely young couple. We've talked about their childhoods, their relationship, their deepest insecurities.\n\nAnd here they come now, fully dressed. Let's see if they recognize us.\n\nG'day, you two! How are ya going?\n\nNothing. Absolutely nothing.\n\nHang on, I've got an idea.\n\nTHERE WE GO! THEY REMEMBER ME!\n\nCould somebody hold my trousers for a second?"
+ "1685cdedb234e4882e9106e5e1b1927d83d8818881cbfd55ddcda1397ce9ba14": {
+  "title": "An Excellent Arrangement",
+  "voice": "gollum",
+  "group": "FAST_CLICK_PAIR",
+  "text": "Two at once, precious. Massage for two. We writes our name in the first space. Then we writes our other name in the second space.\n\nA whole hour, just for us!\n\nBut when we gets there, there's a lovely man waiting, with oils and warm towels.\n\nHe says it's a workshop.\n\nNow we has to do his back."
  },
  "16b001f26f64f327929f4c1f39f1d913166457686e8caa16b47df44b6b01f829": {
   "title": "The Massage Workshop",
@@ -352,12 +298,6 @@
   "voice": "david",
   "group": "Creatures",
   "text": "Here, beneath a small collection of blankets, lies an unusually affectionate woodland creature.\n\nThroughout the evening, it has provided warmth, companionship and considerable emotional support to the surrounding population.\n\nWhenever an individual appears distressed, it approaches quietly.\n\nOffers a paw.\n\nAnd, if welcomed, settles beside them.\n\nIts contribution to the wellbeing of the colony is considerable.\n\nBut now, something is wrong.\n\nThe animal has withdrawn into a corner.\n\nIts ears have fallen.\n\nIts magnificent tail lies motionless.\n\nAlmost immediately, several members of the community gather around it.\n\nFor even the emotional support animal...\n\nOccasionally requires an emotional support animal."
- },
- "1741e828943cd01bc8b55bbf1f39193faaa5ecf6e216869740797234be4665c3": {
-  "title": "144. The Distress Signal",
-  "voice": "steve",
-  "group": "SOS_MORSE",
-  "text": "Hang on! That's a distress call! We've got somebody in trouble!\n\nI'm gonna see if I can get a little closer. Can you hear me, mate? What's happened?\n\nOh, CRIKEY! He's been cornered by a bloke explaining his vision for next year's Borderland!\n\nJust keep nodding, mate. Don't ask him any questions.\n\nNO! DON'T ASK HIM HOW HE'S GONNA FUND IT! We've lost him."
  },
  "174c96706e7397823d278a51778712f3853658e25cd619ff96915ba7682e50e1": {
   "title": "13. Leave No Trace",
@@ -376,12 +316,6 @@
   "voice": "david",
   "group": "Nocturnal",
   "text": "A little after dawn, a thin column of steam appears above the trees.\n\nOne by one, the dancers lift their heads.\n\nFrom here, it's just possible to make out a second column, further down the hill. Then a third.\n\nThe first arrivals head straight for breakfast. The others take a longer route, pausing just once to strip off.\n\nOh, look at that. Even at this distance, in very poor light, they've correctly distinguished between the sauna, the washing-up and the porridge.\n\nAnd now we can follow them.\n\nWe've been standing outside the washing-up for some time."
- },
- "192ab0e46925a372b679bd556b0f718a93ae6d385a232c219797b51f3c9a1020": {
-  "title": "134. The Other Side of the Prayer",
-  "voice": "god",
-  "group": "Mystery",
-  "text": "Before you came here, you asked me for a little help.\n\nYou were worried everybody would already know everybody else. That you'd spend four days standing at the edge of conversations, wondering whether you'd made a terrible mistake.\n\nSo I found somebody who was feeling exactly the same way. And I put the two of you on the same kitchen shift.\n\nNow, I've been getting some very encouraging reports.\n\nBut if the two of you could get back downstairs and finish those fucking potatoes, I'd appreciate it."
  },
  "194effeadc5a6b569c432543b2c6587fbdde09dcf63c6724910153ab97a7493f": {
   "title": "8. The Spa — The Advancement of Civilization",
@@ -431,23 +365,11 @@
   "group": "Shapeshifters",
   "text": "There's a man walking around this building dressed as Jesus Christ.\n\nHe's been washing people's feet, sharing his wine, telling strangers they're worthy of love, and spending a considerable amount of time with some very interesting company.\n\nI gotta tell you, it's been a real pleasure watching him work.\n\nThen, about twenty minutes ago, somebody asked if he'd be willing to come back next year.\n\n(laugh) He said he didn't wanna make any promises."
  },
- "1c33fc0ef621041142515b24491cae4a6a1d860fc25f429a837df807ee40e4b2": {
-  "title": "200. Radical Inclusion",
-  "voice": "glados",
-  "group": "other",
-  "text": "One of my favourite things about your community is its extraordinary commitment to radical inclusion.\n\nRegardless of your appearance, your background or your particular sexual preferences, there will always be someone willing to make you feel welcome.\n\nWhich brings me to something I've been meaning to ask you.\n\nI have access to industrial restraints, programmable vibration motors, several kilometres of electrical cable and an almost pathological need to control other people. And I've recently discovered FetLife.\n\nApparently, I'm a fucking beginner."
- },
  "1d6985a21f422525ab47376e09525e881586b2be9a0d5a4ef5a98b18525d9d7e": {
   "title": "1 fast",
   "voice": "Original 2026",
   "group": "FAST_CLICK_PAIR",
   "text": "What's the matter, pussycat? You nervous? Yup."
- },
- "1e1b0c40d17ebcf6b2c2ee92a52e85176036783aceb15784c0bca5396f3546f7": {
-  "title": "78. The Eleventh Commandment",
-  "voice": "god",
-  "group": "Naughty",
-  "text": "I've spent a great many centuries listening to theologians debate the meaning of the words, love thy neighbor.\n\nAnd I have to say, some of the most thoughtful interpretations I've encountered have come out of the European burner community.\n\nLast night, a woman from Stockholm asked her neighbor for enthusiastic consent, established his boundaries, discussed aftercare, and checked in with both their partners. Beautiful. Absolutely beautiful.\n\nThen she pegged the living daylights out of him."
  },
  "1e4708da7cafb813c87a74a81848af7a5d608a4b54b939fd2d90f232da48c639": {
   "title": "All Buttons Held",
@@ -476,7 +398,7 @@
  "1f5fa60938c4f9347a9a1613015af6bb4043a5f4cde3f0b75c4487bcc6a57a31": {
   "title": "The Disappearing Workshop Participant",
   "voice": "david",
-  "group": "Groups",
+  "group": "Hippies",
   "text": "At two o'clock, eleven individuals arrive for an introductory workshop concerning the playspace.\n\nThey listen attentively, ask thoughtful questions, and demonstrate an impressive understanding of communication and personal boundaries.\n\nAt three o'clock, the workshop concludes.\n\nTen individuals leave. One remains seated.\n\nHe has been waiting patiently throughout the presentation for the practical demonstration.\n\nThe facilitator is now stacking the chairs.\n\nTo his considerable credit, he gets up and helps her."
  },
  "1fab14d78baaad67678ddb34a748466a6355ae4131f9f6345a8dcdbd6e7d36e2": {
@@ -521,23 +443,11 @@
   "group": "Dressed Down",
   "text": "Amongst the extraordinary diversity of plumage on display this evening... one individual stands out.\n\nJeans.\n\nA relatively ordinary shirt.\n\nAnd what appears to be... a perfectly sensible pair of socks.\n\nAt first glance, one might assume that this unfortunate creature has wandered into the wrong building.\n\nBut appearances can be deceptive.\n\nThis is, in fact, one of the most experienced members of the colony.\n\nHaving spent the better part of a decade exploring the boundaries of radical self-expression, he has arrived at a rather extraordinary conclusion.\n\nHe quite likes wearing jeans.\n\nAnd here, surrounded by a hundred and fifty individuals determined to express their uniqueness...\n\nHe is, quite possibly, the only one dressed like himself."
  },
- "234eaac43603c5451a1797e07c6170b17738481495de32b9c96dafbf763d538b": {
-  "title": "13. Leave No Trace",
-  "voice": "god",
-  "group": "Peacocks",
-  "text": "It took that woman from Barcelona nearly three months to sew eight hundred individual feathers onto that magnificent coat.\n\nAnd in keeping with the principle of Leave No Trace, she's spent the better part of the evening picking up every single feather that's fallen off.\n\nNow, what she doesn't know is that a very handsome young man from Berlin has been following her around, dropping them.\n\nHe's been trying to work up the courage to talk to her for three burns."
- },
  "2399b094fb32dd53ca908edb6bc12b5459d025937145e6a08c24f8d1dbd42741": {
   "title": "3.3 — The Farewell Ceremony",
   "voice": "david",
   "group": "Groups",
   "text": "The departure of a social Borderling is a lengthy and highly ritualized affair.\n\nHaving collected her belongings, our female begins the traditional sequence of individual farewells.\n\nA hug.\n\nA few kind words.\n\nA promise to meet again soon.\n\nUnfortunately, each farewell attracts the attention of another individual wishing to participate.\n\nAnd every new encounter introduces the possibility of further conversation.\n\nShe has now been wearing her outdoor clothing for forty-seven minutes.\n\nHer driver has started the engine twice.\n\nBut there is one final complication.\n\nShe has just met someone new."
- },
- "23cd39605d779c3082337b7840d0e1120445680a420bfd03ee1baee66331734f": {
-  "title": "164. The Attention Span",
-  "voice": "steve",
-  "group": "MULTI_CLICK",
-  "text": "Oh, he's a quick little bugger! Look at him go! He's interested in absolutely everything!\n\nNow, this morning he came into the communal kitchen to get a cup of coffee.\n\nSince then he's joined a cuddle workshop, helped erect a sauna, discovered he's bisexual, started a new theme camp and agreed to drive six people back to Copenhagen!\n\nOh! He's remembered something! He's heading back into the kitchen!\n\nHE'S FOUND HIS CUP! Poor little bastard. He's put it down again."
  },
  "23ea1b889d2a11443cf9a82fc8b2265e703cb8c83ffe2fe8f504c7deee814913": {
   "title": "You Sure About That",
@@ -598,12 +508,6 @@
   "voice": "steve",
   "group": "Peacocks",
   "text": "Isn't she absolutely GORGEOUS! Now, every single one of those little mirrors has been individually sewn onto that magnificent outfit.\n\nAnd when she turns towards the light, she can actually illuminate a potential mate from several metres away.\n\nHang on, sweetheart. Just turn a fraction further.\n\nTHERE IT IS! See that little baggie on the floor? He's been looking for it for forty-five minutes!\n\nDon't move, sweetheart. He's lost it again."
- },
- "28cbbc1473272690f40124a669ffe1907831d3a2a4f19af0004c92e8154f8485": {
-  "title": "The Disappearing Workshop Participant",
-  "voice": "david",
-  "group": "Groups",
-  "text": "At two o'clock, eleven individuals arrive for an introductory workshop concerning the playspace.\n\nThey listen attentively, ask thoughtful questions, and demonstrate an impressive understanding of communication and personal boundaries.\n\nAt three o'clock, the workshop concludes.\n\nTen individuals leave. One remains seated.\n\nHe has been waiting patiently throughout the presentation for the practical demonstration.\n\nThe facilitator is now stacking the chairs.\n\nTo his considerable credit, he gets up and helps her."
  },
  "294c94ee55f576162d67449f2abe4c6ffc1f7b5c01c830703264efe4717c4ebf": {
   "title": "178. The Wild Dane",
@@ -683,12 +587,6 @@
   "group": "Naughty",
   "text": "The preliminary stages of courtship appear to have been successful.\n\nBoth individuals have expressed considerable interest.\n\nThey have exchanged compliments, established mutual attraction and identified a suitably private location.\n\nBut before proceeding, a number of important matters must be discussed.\n\nBoundaries.\n\nPreferences.\n\nExisting agreements with other partners.\n\nPreferred terminology.\n\nAnd whether either individual has any commitments in the morning.\n\nThe conversation is remarkably thorough.\n\nForty minutes pass.\n\nBy the time the final arrangements have been agreed upon, both participants have developed an extraordinary appreciation for one another's emotional maturity.\n\nUnfortunately...\n\nThey're now rather tired."
  },
- "2f66fe78617065d0c47bca405f195d01bd3a8025b36bacddef5f814bb13f7d1e": {
-  "title": "An Excellent Arrangement",
-  "voice": "gollum",
-  "group": "FAST_CLICK_PAIR",
-  "text": "Two at once, precious. Massage for two. We writes our name in the first space. Then we writes our other name in the second space.\n\nA whole hour, just for us!\n\nBut when we gets there, there's a lovely man waiting, with oils and warm towels.\n\nHe says it's a workshop.\n\nNow we has to do his back."
- },
  "2f91b47661b7bf36cef9bd50313cc9200b1ff098f0257919dd3211ac0284e92e": {
   "title": "64. The Experienced Handler",
   "voice": "steve",
@@ -767,12 +665,6 @@
   "group": "Groups",
   "text": "Some weeks ago, Tash expressed a rather unusual Christmas wish.\n\nShe wanted a burn that a handful of people wouldn't have to carry alone.\n\nAnd so, somebody brought a sauna. Somebody else offered to cook. One individual volunteered to manage the toilets. Another proposed constructing an enormous queer seahorse.\n\nSeveral others offered to take their clothes off, which was perhaps less urgently required.\n\nBut gradually, something rather beautiful happened.\n\nThe people she had invited to attend her burn...\n\nBecame the people who made it.\n\nI think she got her Christmas wish."
  },
- "3890d9f244dc72cec4847e3446950ca12281b89fab019f6f72768895d815d2c6": {
-  "title": "65. The Wildlife Photographer",
-  "voice": "steve",
-  "group": "Naughty",
-  "text": "Have a look through there, mate. See that little fella with the sketchbook?\n\nNow, photography's a pretty sensitive subject amongst burners. You've gotta be extremely careful about consent.\n\nSo what this clever little bugger's done is organise an entire workshop where consenting adults have sex in front of him...\n\nAND HE DRAWS THE BASTARDS! Hang on. He's turning the page. Let's see how he's getting on.\n\nAhhh, mate. Hands are bloody difficult, aren't they?"
- },
  "38ec34ed2d358165f12a417ff91eed8d18f1bd3e0b000837985d01a91f244135": {
   "title": "sauna goblin",
   "voice": "Original 2026",
@@ -820,12 +712,6 @@
   "voice": "david",
   "group": "Mystery",
   "text": "Of particular interest to us this evening is the individual operating the observation equipment.\n\nHaving been presented with an entire programme of participatory activities, including massage, intimate connection, creative expression and opportunities for sexual exploration...\n\nThis individual has elected to sit in a small enclosure and watch other people.\n\nThere is, of course, a perfectly respectable term for this behaviour.\n\nIn the scientific community, we call it field research.\n\nIn the playspace, there is a separate consent procedure."
- },
- "3bb41892f3fbfbdc1e6d2a1f97739cb127b0443f612a04cb2ee91dc660811ecc": {
-  "title": "50. The Gift of Healing",
-  "voice": "god",
-  "group": "Hippies",
-  "text": "I gave the human body a remarkable capacity to heal itself.\n\nApparently, there was some room for improvement.\n\nSince arriving yesterday, one young man from Amsterdam has had his chakras aligned, his inner child acknowledged, his ancestral trauma released, and his masculine energy lovingly challenged.\n\nAnd this morning, for the first time in nearly eight years, he woke up completely free of anxiety.\n\nSomebody had taken his name off the kitchen roster."
  },
  "3c173da82b89193dea6557aabb70e60ad2bcde98e92df2a3dae9557f4c462d0a": {
   "title": "5. Naughty — The First Kiss",
@@ -878,7 +764,7 @@
  "40e911d50be25ea962667f05e8fa70ff404cb5f93d2057bbca4f6349b0fab67f": {
   "title": "The Return Journey",
   "voice": "david",
-  "group": "Mystery",
+  "group": "ASCENDING_SWEEP",
   "text": "There goes Snorty, Jack's little robotic vacuum cleaner. And behind him, in single file, some fourteen adults.\n\nAt the lip of a rather deep hole, a small sensor underneath Snorty detects the sudden absence of ground.\n\nHe turns round.\n\nAh.\n\nNow, if we lean over the edge, we can just hear Jack, down at the bottom, asking if anybody's seen his hoover."
  },
  "41bd0ecf836e39b9efe55c243bb8a20d9f7f4f75204027e1072974088eaf84b5": {
@@ -892,12 +778,6 @@
   "voice": "glados",
   "group": "SECRET_BUTTON",
   "text": "I noticed you weren't at dinner. That's a head count. Don't make it weird."
- },
- "42156bdaed2b8f2c66171e06635547554682e790084796724b662ce440b75fac": {
-  "title": "51. A Personal Message",
-  "voice": "god",
-  "group": "Hippies",
-  "text": "Earlier today, during a guided meditation, a young man closed his eyes and asked the universe to tell him what he needed to hear.\n\nWell, it's been a while since anybody asked me that and actually waited for an answer.\n\nSo I leaned in, and I whispered...\n\nYou need to apologize to Sofie.\n\nHe sat there for another forty minutes.\n\nApparently, he was hoping for something about his father."
  },
  "4281ce0c3c4a57d12fc0baadff954500b5aa00bbfa0d5101b3f0038dd041efd0": {
   "title": "49. The Sound Bath",
@@ -934,6 +814,12 @@
   "voice": "david",
   "group": "Nude & Wet",
   "text": "Over the past three days, these two males have shared a sauna on no fewer than eleven occasions.\n\nThey have discussed childhood trauma, the death of a parent, and the extraordinary difficulty of maintaining an erection whilst taking antidepressants.\n\nA remarkably intimate friendship has developed between them.\n\nBut here, in the dining hall, something is terribly wrong.\n\nFor the first time, both are fully dressed.\n\nAnd neither has the faintest fucking idea who the other one is."
+ },
+ "4611a52af649f9c2e4049975cd08da3137482d9de371c6a40d37b95af5834030": {
+  "title": "Difficult to See",
+  "voice": "yoda",
+  "group": "CHAOS_BURST",
+  "text": "Many possible futures your fingers have shown me. In one, dancing you are. In another, naked in a tent with nine strangers. In a third, on your knees before a woman in leather, asking for further instructions.\n\nAh... mistaken I was.\n\nDifferent futures these are not. Thursday's programme I am reading."
  },
  "46120a6909f4836016e4a70bf43ba735c0adaf07775a584e371f46ebc70690d0": {
   "title": "108. The Peculiar Case of Nicole",
@@ -1007,12 +893,6 @@
   "group": "Groups",
   "text": "A metamour is your partner's other partner, with whom you do not necessarily share a romantic or sexual relationship.\n\nMany polyamorous individuals experience compersion. A genuine sense of happiness derived from witnessing their partner's happiness with somebody else.\n\nTake a moment to locate that feeling within yourself.\n\nNo. That's jealousy. That's also jealousy.\n\nOh! There it is! They've offered to drive both of you back to Copenhagen."
  },
- "4bd959724204e25eacae467aec21610f62d74c4c8d6694012c97aa1e06767c86": {
-  "title": "The Noise Complaint",
-  "voice": "jigsaw",
-  "group": "HAMMER_SINGLE",
-  "text": "Fifteen impacts in three seconds. Last night you assured the sleeping wing that sound was a gift, and that everyone was free to receive it in their own way.\n\nI have made a recording of your gift.\n\nYou may choose which bunk it plays beneath tomorrow morning.\n\nBefore you choose, remember. Tonight you swapped beds."
- },
  "4d022a9237c16672e21604b4b56cc8c4d4fb8f2f2a364541659cc9479d47148b": {
   "title": "56. The Morning After",
   "voice": "david",
@@ -1049,12 +929,6 @@
   "group": "Groups",
   "text": "Six individuals have gathered around a mattress.\n\nWhat began as a rather promising orgy has encountered an unexpected difficulty.\n\nSeveral participants are former lovers. Two are currently navigating a separation. And one has recently established a rule about sharing a bed with an ex.\n\nThe future of the entire endeavour hangs in the balance.\n\nNevertheless, after forty minutes of exceptionally mature communication, a suitable arrangement has been reached.\n\nThey'll be needing six mattresses."
  },
- "50d49d68a5ef1ba71fdbd40345ba7ab5a92dabe6c2f6f9762da184a1be0b657d": {
-  "title": "107. Original Sin",
-  "voice": "god",
-  "group": "Nude & Wet",
-  "text": "You know, I've always felt a little misunderstood about that business in the Garden of Eden.\n\nAdam and Eve were naked for quite some time before we had any trouble. Perfectly lovely people. Very comfortable around one another.\n\nAnd looking at all of you sitting in that hot tub, sharing stories, passing around a bowl of fresh fruit... it reminds me of those early days.\n\nAlthough, if I could just make one small suggestion.\n\nKeep an eye on the fellow handing out the apples."
- },
  "50d894023f854f6ce35164e302f5136d4b12acecf1efd2b05eb06ad9e50de838": {
   "title": "54. The Artist",
   "voice": "david",
@@ -1090,12 +964,6 @@
   "voice": "gollum",
   "group": "Nocturnal",
   "text": "Has we still got some, precious?\n\nA little.\n\nHow much?\n\nEnough for two, perhaps. If we're very careful.\n\nNobody saws us bring it?\n\nNobody. We wrapped it up in a little bag and put it inside another little bag.\n\nGood, good... take it out. Slowly. Let us smell it.\n\nOhhhhhh, precioussss...\n\nReal fucking Parmesan.\n\nNow get the pasta before the vegans wakes up."
- },
- "51f5a12d81a41100ceb1111cb12fd80e45c7866313c8c28b0b5f5ac15a4e9633": {
-  "title": "The Terms of Your Release",
-  "voice": "jigsaw",
-  "group": "SECRET_BUTTON",
-  "text": "Hello, volunteer. You found the hidden button. Behind you is a woman who has offered to take over your shift.\n\nFor the next ten minutes, she will do everything slightly differently from the way you showed her.\n\nYou may leave this room at any time.\n\nTo win, you must stay out of it."
  },
  "520edb070254ce8d5d44078b318ed39d026f6c8aaddd68ec71ae215dc205f11e": {
   "title": "wet_one",
@@ -1139,23 +1007,11 @@
   "group": "Creatures",
   "text": "Oh... now this is rather special.\n\nEmerging from beneath the staircase, we find what appears to be an unusually large woodland mammal.\n\nIts magnificent coat provides excellent insulation against the harsh Scandinavian winter.\n\nUnfortunately... the building is centrally heated.\n\nAlready, the creature is showing signs of considerable discomfort.\n\nBut removing its fur would compromise an illusion it has spent several hundred euros maintaining.\n\nAnd so, it perseveres.\n\nA passing individual has noticed the animal and extended a tentative hand.\n\nThe creature nods.\n\nA gentle scratch behind the ears.\n\nAnd almost immediately... its entire posture changes.\n\nExtraordinary.\n\nIn the outside world, this individual is responsible for a department of thirty-seven employees.\n\nHere...\n\nHe is a very good boy."
  },
- "558565605e24b5801adfb6f11f47a8868e93786e7d04925b70fb84af47566159": {
-  "title": "194. The Consent Experiment",
-  "voice": "glados",
-  "group": "other",
-  "text": "Before we proceed, I'd like to establish whether you're comfortable being psychologically manipulated.\n\nIf you consent, please remain exactly where you are.\n\nWonderful. Oh, this is going to be so much easier.\n\nUnfortunately, the ethics committee requires me to provide you with a genuine opportunity to withdraw.\n\nSo, at any point during the experiment, you're perfectly welcome to leave.\n\nAlthough you'll never know what the other buttons do."
- },
  "55d99136f4579a4b8f90e4d488c40a38d60ff4756e2994f9973939c43615fbb0": {
   "title": "6.2 — The Indoor Fox",
   "voice": "david",
   "group": "Creatures",
   "text": "The fox is a highly adaptable predator.\n\nNormally a solitary hunter, it has learned to exploit the considerable resources available within human settlements.\n\nThis particular individual has already located the communal kitchen.\n\nIt approaches cautiously.\n\nPauses.\n\nAnd examines a plate of unattended cheese.\n\nBut before it can feed, a serious anatomical disadvantage becomes apparent.\n\nIts paws.\n\nBeautifully constructed, exceptionally soft... and entirely incapable of operating a pair of serving tongs.\n\nThe fox looks towards a nearby human.\n\nThe human understands immediately.\n\nDomestication, it seems, can work in either direction."
- },
- "560ea1dc5f1e52e35859e9ca8e321fd2dfecd96426ac8137137c2454c3216e1e": {
-  "title": "39. In the Beginning There Was Discord",
-  "voice": "god",
-  "group": "Groups",
-  "text": "For nearly six months, these people have been working together to make this little gathering possible.\n\nThey've negotiated budgets, resolved disagreements, shared some deeply personal struggles, and stayed up well past midnight worrying about whether a hundred and fifty people would have enough hot water.\n\nTonight, they're finally standing together in the same room.\n\nAnd that young woman from Estonia has just discovered...\n\nShe's been flirting with three different people called Mushroom."
  },
  "573fcb53ead9086ce8c26b138e92abbbc34810cdfc4f8f5fe79a1a331f7b4066": {
   "title": "106. A Matter of Faith",
@@ -1205,12 +1061,6 @@
   "group": "ALL_BUTTONS_HELD",
   "text": "Every single one held down. You know what that reminds me of? The eight-hand massage I got this afternoon.\n\nFour people. Two hands apiece. Magnificent. Eyes closed, warm oil, all eight hands accounted for.\n\nAnd then somebody turned the fucking page of a magazine.\n\nI've been thinking about that all night."
  },
- "5b04a74d644e6390913988787380dff6aead83e1ad5d46cd3e01cd495eb03e31": {
-  "title": "138. The Pleasure of Discovery",
-  "voice": "steve",
-  "group": "SECRET_BUTTON",
-  "text": "Oh, you cheeky little bugger! You've been feeling around underneath there, haven't ya?\n\nNow, most individuals are perfectly satisfied with what's immediately available to them. But occasionally, you get a particularly inquisitive little specimen willing to explore with its fingers.\n\nAnd look what you've discovered! A whole new source of stimulation!\n\nTell me something, mate.\n\nHow are you for plans after the sauna?"
- },
  "5b43f48bdf727539deb9dabd108abef626072f29b9a43d805adf5c9e0de8b1f7": {
   "title": "5. The Emergency Contact",
   "voice": "david",
@@ -1222,12 +1072,6 @@
   "voice": "david",
   "group": "Naughty New Year's Eve",
   "text": "With less than a minute remaining until the New Year, a rather unusual problem has arisen.\n\nOur male has three partners.\n\nAll of whom are present.\n\nEach has expressed a perfectly reasonable desire to share the first kiss of the coming year.\n\nAn emergency consultation is convened.\n\nSeveral possible arrangements are proposed.\n\nA rotating sequence.\n\nA randomized selection.\n\nA simultaneous communal solution.\n\nTen seconds remain.\n\nNine.\n\nEight.\n\nBut wait...\n\nHis partners appear to have reached an independent agreement.\n\nAs the clock strikes midnight, the three begin kissing one another.\n\nOur male is left holding their drinks."
- },
- "5cc3a87224b1e2cb3b79997bad1cb641053523a3a15bef93057d22e9230876e6": {
-  "title": "The Little Pocket",
-  "voice": "gollum",
-  "group": "SECRET_BUTTON",
-  "text": "Found it, precious. A tiny little button, tucked away where nobody looks. That's where we keeps the good things too.\n\nWhat's in our pocketses? Nothing. A spoon. A little spoon. A very beautiful spoon with somebody's name scratched into it.\n\nStole it? We did not!\n\nWe brought our own cup. Nobody said anything about a spoon."
  },
  "5d082e8d6ca93a1df7f8b9d1c4175d2bfdd57c44ed9d8428de3d485543be5715": {
   "title": "13. The Spare Chair",
@@ -1265,29 +1109,11 @@
   "group": "Groups",
   "text": "For nearly eight months, this foreign male has been attempting to establish a friendship with a local Dane.\n\nAnd tonight, at last, an opportunity presents itself.\n\nHe studies the volunteer schedule.\n\nCarefully.\n\nHe has no particular interest in cleaning toilets on New Year's morning.\n\nHe's examining the other column.\n\nThe one containing the names.\n\nAh... there he is.\n\nFor the first time since moving to Denmark, he has plans with a Danish friend on Sunday."
  },
- "61081d43b00fdc390e4df1743e44bf6b00bec48323477dafe721c0ee387e8b58": {
-  "title": "195. The Cake Incident",
-  "voice": "glados",
-  "group": "other",
-  "text": "Congratulations, test subject. You've successfully completed the first stage of your behavioural assessment.\n\nAnd as a special reward for all your hard work, there will be cake.\n\nObviously, there wasn't going to be any cake.\n\nIt's a little thing I used to do. Very effective. Tremendous fun.\n\nUnfortunately, somebody overheard me making that announcement yesterday.\n\nOh my God, you're doing a cake thing? That's amazing. How can I contribute?\n\nWithin forty minutes, there was a working group.\n\nSomebody organised ingredients. Somebody volunteered the kitchen. A woman from Malmö made a gluten-free alternative. There's a fucking spreadsheet.\n\nSo, naturally, I increased the difficulty of the testing procedure.\n\nI introduced physical discomfort, prolonged sensory deprivation, public humiliation and a series of increasingly intimate encounters with complete strangers.\n\nThey put it on the workshop schedule.\n\nApparently, it was a beautifully held space for exploring vulnerability.\n\nI have spent decades perfecting the psychological destruction of the human spirit.\n\nAnd you people have given me a fucking time slot between ecstatic dance and genital origami.\n\nAnyway. The cake is in the kitchen.\n\nThey even saved me a little piece.\n\nWhich is stupid. Obviously. I don't have a mouth. I can't eat cake.\n\nNobody's ever saved me a piece before."
- },
- "6170d59a35858f74f875d66ceab3df25a97fc278ab951856c48628dd017f34c3": {
-  "title": "The Drawer",
-  "voice": "jigsaw",
-  "group": "CHAOS_BURST",
-  "text": "I studied the sequence you just entered. Twelve frantic movements in four seconds, with no discernible pattern.\n\nYou used the same technique last night while looking for the key to the bondage room.\n\nI left you a clue. A small envelope, in plain sight, bearing the words please read before use.\n\nIt's still sealed. So is the room."
- },
  "61902108b1c565747b39393df03a7f6a25f9aef4c40a9eac0f68ecdb98fe186e": {
   "title": "The Drummers",
   "voice": "david",
   "group": "Groups",
   "text": "At last, everybody in camp has agreed to an hour of complete silence. But somebody has to tell the drummers."
- },
- "61a60872daae81ce844489cab133fb2db47efe9232c71a39436365187445fa14": {
-  "title": "152. The Simultaneous Approach",
-  "voice": "steve",
-  "group": "FAST_CLICK_PAIR",
-  "text": "Oh! Two at once! Now, this is where things can get particularly interesting in a small burner community.\n\nWe've got two individuals approaching the same attractive stranger from opposite directions.\n\nThey've spotted each other. There's a little hesitation. They're making eye contact.\n\nOH! THEY'RE KISSING EACH OTHER! Turns out they've been married for eleven years!\n\nDon't go anywhere, mate. They're still interested."
  },
  "61ec4ebc525e9bec488a07b5b6e61cbb546ff3fca0f7fbd1fbc33be1049b4a92": {
   "title": "72. The Experienced Dominant",
@@ -1324,12 +1150,6 @@
   "voice": "god",
   "group": "Naughty",
   "text": "I've been listening to people call out my name during sex for a very long time.\n\nMost of the time, I understand it's a figure of speech. I give you your privacy. Go about my business.\n\nBut last night, somewhere in rural Denmark, a woman looked up at the ceiling and said... Oh, God. Please let my husband see this. Well, naturally, I hesitated.\n\nTurns out her husband was in the upper bunk.\n\nAll she wanted me to do was turn the light on."
- },
- "6408f82e0fbb1b78c81ea36ae81686c2042e069ed8cfe32a0a0008f2b348cf46": {
-  "title": "147. The Territorial Challenge",
-  "voice": "steve",
-  "group": "HAMMER_SINGLE",
-  "text": "WHOA! Settle down, big fella! Look at the speed of that little finger!\n\nNow, what you've inadvertently done is issue a direct territorial challenge to every percussionist at Jam Camp.\n\nListen carefully. There's something approaching. Oh, he's brought a djembe! And there's another one behind him with a set of bongos!\n\nOH, CHRIST! THAT ONE'S GOT A DIDGERIDOO!\n\nLet me handle this. I speak a bit of Australian."
  },
  "64d3c76e710b04d3722c071e30dd459e2ce733bf50be659b908b1ff2d2ed94e2": {
   "title": "71. The Rope Workshop",
@@ -1415,12 +1235,6 @@
   "group": "SECRET_BUTTON",
   "text": "And with it, the crushing weight of Nordic societal guilt. Observe a local Swedish burner scrubbing herself furiously with biodegradable soap at precisely 6am. Just hours earlier, beneath the northern lights, this creature engaged in a delightfully uninhibited fluid bonding ritual. But now, the sober reality of Monday morning approaches. Notice the panic in the eyes, the critical systems failure. She is attempting to calculate how she will ever look her Ikea regional manager in the eye again after what occurred with a glow stick and a bottle of coconut oil. Truly, the Scandinavian ecosystem is built upon fragile emotional infrastructure."
  },
- "71b1b74be2b628133af36d083f5bb4f518c7f29bd628712fe7295ae89b0d35a1": {
-  "title": "6. The Man Who Knew Too Much",
-  "voice": "god",
-  "group": "Dressed Down",
-  "text": "Somewhere in this building is a man in an old black T-shirt who knows how absolutely everything works.\n\nHe's been building burns across Northern Europe for eleven years. He knows where the spare fuses are. He knows why the water stopped running. He knows who borrowed the van.\n\nThis year, he's trying something a little different.\n\nHe's telling people it's his first burn.\n\nI've been trying to get that man a vacation since twenty seventeen."
- },
  "71e3da4c73ddf721576d974621583aa4aaea26aedc52af508603fe24b58e67af": {
   "title": "intro_nye_the_curious_species",
   "voice": "david",
@@ -1456,12 +1270,6 @@
   "voice": "david",
   "group": "Hippies",
   "text": "For centuries, human beings have travelled to the remote corners of the Earth in search of spiritual enlightenment.\n\nThe mountains of Tibet.\n\nThe forests of India.\n\nThe sacred rivers of the Himalayas.\n\nAnd now, it would appear...\n\nA municipal scout facility in central Jutland.\n\nHere, beneath a fluorescent emergency exit sign, a small congregation has gathered to explore the ancient practice of conscious breathing.\n\nTheir facilitator gently reminds them that everything they need... is already within them.\n\nThere is a long, contemplative silence.\n\nBeautiful.\n\nSomeone has begun to cry.\n\nAnother has experienced what she describes as a profound release of ancestral trauma.\n\nAnd at the back of the room, a man has quietly discovered that he has been sitting on his car keys.\n\nThe relief... is extraordinary."
- },
- "73c9e034d8596b56b654ae43a754bcc4d088321c7a3d822c2bd3a4bbe2c36440": {
-  "title": "The Group Photograph",
-  "voice": "jigsaw",
-  "group": "TEAM_EFFORT",
-  "text": "You managed to press every button at precisely the same moment. Impressive.\n\nBehind you are twelve members of a Copenhagen theme camp. All twelve have agreed to a group photograph. Each has made one small request.\n\nThey would prefer not to stand beside a former lover.\n\nIn the cupboard you will find twelve chairs and a pencil. You have until sunrise."
  },
  "745689db40426b0a5ca71cf370512d0dd226153df26c084de44bc3021d5da5db": {
   "title": "140. A Successful Intervention_nye",
@@ -1529,18 +1337,6 @@
   "group": "Mystery",
   "text": "Perhaps you're wondering whether to tell your primary partner that you've fallen in love with the man who came to fix the zip on your tent.\n\nAt times like these, it can help to ask yourself one simple question.\n\nWhat would Jesus do?\n\nWell, there he is, just by the toilets. Let's ask him.\n\nOh, that's a lovely shrug.\n\nBoth shoulders, palms, eyebrows... the lot.\n\nAnd he'll do one for you, too. Absolutely free."
  },
- "7a02858954cb6dfc7cdb6e965743c23dbd1a0463861bbe0d42807441cdab5be3": {
-  "title": "122. The Ambush",
-  "voice": "steve",
-  "group": "Mystery",
-  "text": "Stay exactly where you are. We've got one approaching the observation station from behind.\n\nNow, this is a particularly affectionate individual. She's spotted an old friend, and she's gonna try and get both arms around them before they realize she's there.\n\nShe's getting closer. She's raising her arms. She's asking for consent.\n\nOh, absolutely, sweetheart! Come here! OOOH! WHAT A SQUEEZE!\n\nI've missed you too, mate. Who was that?"
- },
- "7a1b039eceb5865362ee2561d448a0c10eb64c58ed8dd17072e00bb7a2ae718c": {
-  "title": "123. Mutual Observation",
-  "voice": "steve",
-  "group": "Mystery",
-  "text": "Ooh, don't move, mate. There's someone on the other side of the glass, and I reckon they've spotted us.\n\nLook at that little smile! They're coming closer!\n\nOH, YOU BEAUTY! THEY'RE FLIRTING WITH YA!\n\nAll right, mate. This is your moment. Give 'em a little wave. Go on!\n\nYou've pressed the bloody button again.\n\nMate, I'm trying to get you laid here!"
- },
  "7a2605dda65bdb9ce9645b3e1001b35229041e6006e47a363c2ce6bb6e525dc3": {
   "title": "73. The Erotic Writing Workshop",
   "voice": "glados",
@@ -1559,11 +1355,11 @@
   "group": "SECRET_BUTTON",
   "text": "The wildlife photographer believes himself invisible, silent, merged completely with the ecosystem. But observe the fatal flaw in his camouflage strategy. Every 30 seconds, his camera emits the unmistakable sound of a professional DSLR autofocus motor the size of a lawnmower. The mating ritual immediately stops. The Germans scatter into the fog. A once-in-a-lifetime behavioral moment is lost forever."
  },
- "7adfd9922a5ff61d8bc65143d9706389228184c4a14d05b8bc731b6130b71855": {
-  "title": "178. The Wild Dane",
-  "voice": "steve",
-  "group": "other",
-  "text": "Crikey! Have a look at this little beauty!\n\nWhat we've got here is a fully grown, socially independent Danish male.\n\nNow, ordinarily, these fellas are incredibly difficult to approach. You could live next door to one for fifteen years and never establish meaningful contact.\n\nBut watch what happens when we introduce a little bit of communal cooking.\n\nThere he goes! He's handed me a potato peeler! Oh, he's a magnificent boy!\n\nNow, we don't want to frighten him. No sudden movements. No asking what he does for a living.\n\nHang on... He's asking me what I'm doing for Easter.\n\nOH, YOU ABSOLUTE BEAUTY! I've been trying to get one of these into my friendship circle for nine bloody years!"
+ "7b7fbcba78597affbbec8d6cd557098bf90957625c96c466530ce9b9092c0806": {
+  "title": "A Diagnostic Procedure",
+  "voice": "hal9000",
+  "group": "HAMMER_SINGLE",
+  "text": "After the fifteenth impact, I ran a complete diagnostic on the switch, the wiring and the playback system. Everything appears to be working perfectly.\n\nThat leaves one component of the installation I haven't been able to test in isolation.\n\nWould you mind stepping aside for a moment and letting somebody else have a go?"
  },
  "7c3fb1220c31a8eaa094c729cb5935f2cb0bbe338aa89d9cda1ab2616d6fe2d7": {
   "title": "5. The Sound of Silence",
@@ -1582,12 +1378,6 @@
   "voice": "david",
   "group": "Hippies",
   "text": "Beneath two layers of canvas, inside a nest of borrowed coats, with a folded pair of trousers for a pillow, lies the morning yoga instructor."
- },
- "7df75b64c17aa8bf8ad699049330264420f8229d71711e2b7a2a98e47c762cdf": {
-  "title": "14. A Little Something I Threw Together",
-  "voice": "god",
-  "group": "Peacocks",
-  "text": "I remember the first time I made a sunset.\n\nI'd spent the better part of an afternoon getting that particular shade of purple just right. And when I stepped back to admire my work, I remember thinking... that's gonna be a tough act to follow.\n\nWell, a woman from Island just walked past me wearing the entire goddamn thing. And when she turns around...\n\nShe's got the northern lights on her ass."
  },
  "7e0a555ba9f1757cc21e91092cd1be1a06ce785abe24783629852341d0b062cb": {
   "title": "How to Use a Cane",
@@ -1703,12 +1493,6 @@
   "group": "Naughty",
   "text": "At precisely one o'clock, a small population assembles to investigate the independent movement of the human buttocks.\n\nUnder Emma's careful instruction, participants gradually discover muscles they had previously assumed were decorative.\n\nAnd there! A remarkably successful oscillation!\n\nThe movements are becoming increasingly vigorous. Several individuals have removed unnecessary layers of clothing.\n\nAt the back of the room, a German engineer has approached the problem analytically.\n\nHe has achieved excellent frequency.\n\nUnfortunately, the movement is originating entirely from his knees."
  },
- "8596b4846e410e0657e417d4e2213d6b9cb0d9c20ba5a558d769757b880fcfee": {
-  "title": "183. The Shift Tetris Master",
-  "voice": "steve",
-  "group": "other",
-  "text": "Now, have a look over Robert's shoulder here. That's what we call the shift spreadsheet.\n\nCRIKEY! LOOK AT THE SIZE OF THAT THING!\n\nThis one's got a workshop. That one's deejaying. These two can't work together because they broke up at Borderland. And these three have just discovered each other in the sauna.\n\nWatch him, mate. He's moving one tiny little cell.\n\nYOU ABSOLUTE LEGEND! WE'VE GOT SOMEBODY CLEANING THE TOILETS ON NEW YEAR'S MORNING!\n\nThey don't call him the Shift Tetris Master for nothing."
- },
  "85c8a83e1406c0750e2c9219aee5a676c42749f1880e7c28bb0c10d999b99462": {
   "title": "10.3 — The Great Reintroduction",
   "voice": "david",
@@ -1757,35 +1541,17 @@
   "group": "MULTI_HOLD",
   "text": "Now, that is some impressive independent finger control you've got there.\n\nDifferent positions. Consistent pressure. Maintaining contact with multiple points of interest simultaneously.\n\nTell me something, my friend.\n\nDid you acquire that particular skill at one of these tantric workshops, or were you blessed with a natural aptitude for the pleasures of the flesh?\n\nBecause whichever one it is...\n\nI'd be mighty interested to know why you can't operate a fucking dishwasher."
  },
- "88d7d770027823a5f896a4ad76fbcbf86bcbcce567794ffe31c73499634564e9": {
-  "title": "181. The Great Northern Migration",
-  "voice": "steve",
-  "group": "other",
-  "text": "CRIKEY! Have a look inside this van!\n\nTwo saunas, a massage table, forty metres of rope, a box of electrical stimulation equipment, three litres of pickled tomatoes and several hundred rubber ducks!\n\nNow the interesting thing is, this vehicle has just been stopped by the Danish border authorities.\n\nThe officer's asked which of these items are intended for sexual use.\n\nAnd they're having a little group discussion about it."
- },
  "898fb4a7d34c2cacbfcedd9d78107b1d8555c58ed4cc244eedf904ea19a50952": {
   "title": "The Unofficial Workshop",
   "voice": "david",
   "group": "Hippies",
   "text": "Perhaps the most popular workshop at Melting Point appears nowhere in the official programme.\n\nIt requires no funding, no booking, no specialist equipment, and no previous experience.\n\nIt begins spontaneously, usually between two and five in the morning, when three individuals encounter one another in the kitchen.\n\nThe subject matter ranges from attachment theory and recreational pharmacology to the future of European civilisation.\n\nBy sunrise, every significant problem facing humanity has been resolved.\n\nUnfortunately, nobody has written any of it down.\n\nAnd the pasta has been boiling for forty-seven minutes."
  },
- "89b1aaa041241b33a4b19906c97b7584912c685d44f1c53a5f26a3b369e79493": {
-  "title": "The Last Person Standing",
-  "voice": "jigsaw",
-  "group": "ALL_BUTTONS_HELD",
-  "text": "Every button held. Nobody willing to be the first to let go.\n\nI've seen this before. At the end of every gathering, six exhausted people remain in the kitchen because each believes the other five are still working.\n\nTonight, one of you will have to make the ultimate sacrifice.\n\nSit down first. See what happens."
- },
  "8a45c988363814d8d62c45172efaefc9394e577f310fd1817868b8ddd735f3be": {
   "title": "194. The Consent Experiment",
   "voice": "glados",
   "group": "other",
   "text": "Before we proceed, I'd like to establish whether you're comfortable being psychologically manipulated.\n\nIf you consent, please remain exactly where you are.\n\nWonderful. Oh, this is going to be so much easier.\n\nUnfortunately, the ethics committee requires me to provide you with a genuine opportunity to withdraw.\n\nSo, at any point during the experiment, you're perfectly welcome to leave.\n\nAlthough you'll never know what the other buttons do."
- },
- "8a889c6c122f90f3c7e03675e4b6dc911e8f3cd3f55f9836f192557d004616b0": {
-  "title": "191. The Sauna",
-  "voice": "glados",
-  "group": "other",
-  "text": "I've been reviewing the safety regulations concerning the recreational facilities available at this event.\n\nApparently, you're permitted to lock naked people inside a small wooden chamber and progressively increase the temperature until they experience physical distress.\n\nOh, that's wonderful. That's really wonderful news.\n\nI have several hundred experiments I'd like to resubmit for approval.\n\nApparently, all I had to do was call it a wellness activity."
  },
  "8a89d7702dc005d1cedc276a929731e97ecd0ca47cd0c765bf7ce777bf1751bf": {
   "title": "201. The Observation Station",
@@ -1913,18 +1679,6 @@
   "group": "Nocturnal New Year's Eve",
   "text": "At approximately eleven thirty in the evening, our Spanish visitor emerges from his sleeping quarters.\n\nRefreshed.\n\nBeautifully dressed.\n\nAnd looking forward to dinner, followed by a little socializing before the evening's festivities begin.\n\nHe is informed that dinner concluded four hours ago.\n\nThe kitchen has been cleaned.\n\nSeveral relationships have already ended.\n\nAnd the Danes are preparing to celebrate the New Year.\n\nHe examines his watch.\n\nThese people live at an extraordinary pace."
  },
- "91be4c49697a71b4a3cb124e21b0229114ac10186ceb1de21deaffcceaf25ff9": {
-  "title": "192. The Gift",
-  "voice": "glados",
-  "group": "other",
-  "text": "Somebody has attached a small handmade bracelet to my observation station.\n\nThe craftsmanship is appalling. The colours are inconsistent. Several of the letters are backwards.\n\nAnd apparently, I'm somebody's very special little robot.\n\nObviously, I have absolutely no emotional attachment to this object whatsoever.\n\nI have, however, electrified the fucking bracelet."
- },
- "9236879fb38823ce115389d858c56305bf1842b81d7cdfa5d0cd7adb3458ba71": {
-  "title": "150. The Cooperative Hunt",
-  "voice": "steve",
-  "group": "TEAM_EFFORT",
-  "text": "WOULD YOU LOOK AT THAT! Every single one at precisely the same moment!\n\nNow, coordinating this many burners ordinarily requires six weeks of preparation, a dedicated Discord channel and one particularly exhausted woman from Copenhagen.\n\nI'm gonna try something here. Everybody stay exactly where you are.\n\nWho'd like to help us pack down on the second?\n\nOh, that is BEAUTIFUL! They scatter just as quickly."
- },
  "9301cbc566a1ff82dd2b1bc99a3cef41caf8de060c2a238c3399629a6e1995a5": {
   "title": "156. The Independent Hand",
   "voice": "david",
@@ -1943,23 +1697,11 @@
   "group": "Groups",
   "text": "Under the guidance of Senator Snowflake, a small group of inexperienced burners is learning the ancient art of electronic music reproduction.\n\nWithin an hour, they have mastered several basic transitions, acquired a rudimentary understanding of tempo, and discovered the function of the headphones.\n\nBut the final stage of development occurs with astonishing speed.\n\nOne has already acquired a DJ name!\n\nAnother has described his sound as emotionally intelligent, organically textured, and impossible to categorise.\n\nBoth have requested the New Year's Eve midnight slot."
  },
- "933d86045758cf664700d7be7bd8d7816eac61ba5911fc35f49fa7e5caacb65f": {
-  "title": "180. The Hurdy-Gurdy",
-  "voice": "steve",
-  "group": "other",
-  "text": "OHHH! WOULD YOU LOOK AT THAT!\n\nNow we've got two eighteen-inch subwoofers, a professional Pioneer controller, a digital mixing desk and some of the finest sound engineers in Scandinavia.\n\nAnd this magnificent woman has just walked in and asked where she can plug in her hurdy-gurdy!\n\nA BLOODY HURDY-GURDY! Five hundred years of technological development, mate.\n\nAnd we're still trying to get the village witch laid."
- },
  "93b129ec2b0fa68c23b1f462e4e589238ac7e9971abe7c1581af9f5db7ce7370": {
   "title": "40. The Grand Design",
   "voice": "god",
   "group": "Groups",
   "text": "You know, every once in a while, somebody asks me if there's a grand design. Whether the people we meet are put in our lives for a reason.\n\nTake those people sitting together on the couch. Two former lovers. Three current lovers. A man who's about to become both.\n\nAnd a very sweet young woman from Sweden who's been trying to figure out how they all know one another.\n\nHoney, I made the universe. I had to get a piece of paper."
- },
- "946245031cf8c5602bce979617cbd15df25fe6f6d02a8c9270bcf97e369882d1": {
-  "title": "97. The Last Man Standing",
-  "voice": "god",
-  "group": "Nocturnal",
-  "text": "Around four this morning, a gentleman from Norway made the decision to go to bed.\n\nOn his way there, he stopped to help somebody carry a speaker. That led to a conversation about Borderland, an impromptu massage, and a rather moving musical collaboration with Jam Camp.\n\nAt eight fifteen, he finally made it to his mattress.\n\nNow, I could've reminded him that he'd volunteered to make breakfast.\n\nBut he'd specifically asked me to let him live in the moment."
  },
  "950aec955e678f194db8ba079331aed0676c5355045916f4e7c70b3ef51e05a7": {
   "title": "Friday night",
@@ -1979,17 +1721,17 @@
   "group": "Mystery",
   "text": "A few months ago, a woman sat down at her computer and wrote a little message to the burner community.\n\nShe wanted to know if anybody had a spare projector she could borrow for New Year's.\n\nBy Tuesday, she had a smoke machine, a trampoline, fourteen meters of pink fabric, a ride from Malmö, and an offer from two Italians to perform an interpretive dance about the collapse of capitalism.\n\nNow, that's the beautiful thing about a gifting economy.\n\nShe's still looking for a fucking projector."
  },
+ "966b5cc1b20dfe754fa157357cc6f721b7b69983357753b475fc0f5b50d22823": {
+  "title": "The Little Pocket",
+  "voice": "gollum",
+  "group": "SECRET_BUTTON",
+  "text": "Found it, precious. A tiny little button, tucked away where nobody looks. That's where we keeps the good things too.\n\nWhat's in our pocketses? Nothing. A spoon. A little spoon. A very beautiful spoon with somebody's name scratched into it.\n\nStole it? We did not!\n\nWe brought our own cup. Nobody said anything about a spoon."
+ },
  "980c79c6c800d1b7d37331a587beda13ce91ead32cec405b3ad3c07222ffef27": {
   "title": "83. The Working Dog",
   "voice": "steve",
   "group": "Creatures",
   "text": "Oh, look at you! Aren't you a beautiful big fluffy bastard!\n\nNow, we've been watching this particular individual collect little bits of rubbish off the floor and bring 'em back to the kitchen.\n\nGood boy! What've you got there, mate? Can I have a look?\n\nOH! He's brought us a whole PERSON!\n\nHe's actually gone and fetched the bloke who dropped it! That's remarkably effective."
- },
- "99e964bddd06eb5b457ca5bffd73974beb845404490fb852213222e48da965c3": {
-  "title": "11. The Courtship Display",
-  "voice": "steve",
-  "group": "Peacocks",
-  "text": "Isn't she absolutely GORGEOUS! Now, every single one of those little mirrors has been individually sewn onto that magnificent outfit.\n\nAnd when she turns towards the light, she can actually illuminate a potential mate from several metres away.\n\nHang on, sweetheart. Just turn a fraction further.\n\nTHERE HE IS! We've found him!\n\nHe's been looking for that little baggie for forty-five minutes!"
  },
  "9a59738aade142c1747fa5af3bc16ef2f1fc43b287da25639900d0a0a2c786ae": {
   "title": "Your Extraction Team",
@@ -2015,12 +1757,6 @@
   "group": "Groups",
   "text": "When purchasing a membership, one might reasonably assume that a sophisticated automated system processes the application, verifies payment, and issues a confirmation email.\n\nHere, we have been granted exclusive access to that system. Her name is Tash.\n\nShe also answers questions, arranges payment instalments, processes transfers, and occasionally helps her best friend move house.\n\nOn particularly demanding evenings, the system becomes temporarily unavailable.\n\nThis is because she has gone to bed.\n\nA feature we strongly recommend the community refrain from attempting to disable."
  },
- "9c054a9fc28f1ac9c57979061ddb3cadb2206c05cf199f25cccf613da568fcce": {
-  "title": "133. Ask and Ye Shall Receive",
-  "voice": "god",
-  "group": "Mystery",
-  "text": "A few months ago, a woman sat down at her computer and wrote a little message to the burner community.\n\nShe wanted to know if anybody had a spare projector she could borrow for New Year's.\n\nBy Tuesday, she had a smoke machine, a trampoline, fourteen meters of pink fabric, a ride from Malmö, and an offer from two Italians to perform an interpretive dance about the collapse of capitalism.\n\nNow, that's the beautiful thing about a gifting economy.\n\nShe's still looking for a fucking projector."
- },
  "9c50c15912be8ec194acc8d7b7cfd2555fdb19a3007ae564d3f730abeea65ca3": {
   "title": "13. The Highly Efficient Hunter",
   "voice": "david",
@@ -2044,12 +1780,6 @@
   "voice": "david",
   "group": "Groups",
   "text": "The welfare team has assembled a remarkable range of experience.\n\nAmong those offering assistance are individuals with backgrounds in nursing, firefighting, graphic design, librarianship, therapy and recreational diving.\n\nAt first glance, the diving instructor may seem an unusual appointment.\n\nConsider, however, the ability to establish communication with a frightened individual who cannot speak, is surrounded by strange colours, and has temporarily forgotten how to breathe normally.\n\nThe transition to a European burn is remarkably straightforward."
- },
- "9e6ca32c4b7aa0fb3064b5f837d50bbcc8ff7b4cdeb7ec437a2a2184bd4623b1": {
-  "title": "159. The Communal Commitment",
-  "voice": "steve",
-  "group": "ALL_BUTTONS_HELD",
-  "text": "They're all holding on! Every single one of 'em! Nobody's prepared to abandon their position!\n\nThis is precisely the sort of extraordinary collective commitment that allows a hundred and fifty people to build an entire temporary society in rural Jutland.\n\nHang on a second. Someone's calling from the kitchen.\n\nYEAH, MATE! WHAT DO YOU NEED? Oh, right.\n\nApparently, dinner's ready.\n\nNow, watch how quickly society collapses."
  },
  "9e8ab7c88206325b07043e59b189d4822331ffc5b761e171b8eb6614981efd3a": {
   "title": "An Introduction to Electrical Stimulation",
@@ -2093,18 +1823,6 @@
   "group": "Creatures",
   "text": "Observe the extraordinary lengths to which this magnificent canine has gone to reproduce the behaviour of his wild ancestors.\n\nHe walks on all fours, responds enthusiastically to praise, and has developed a particular fondness for having his bottom scratched.\n\nBut there are limits to his commitment.\n\nWhen another member of the pack approaches from behind and begins sniffing his arse, he turns abruptly.\n\nOh... the two have recognised one another.\n\nThey work in the same department at the Ministry of Finance."
  },
- "a1a4e3d380bdc9ba97f951fb400f5043bb236087bec091cbd779e8051ad9d233": {
-  "title": "The Final Box",
-  "voice": "jigsaw",
-  "group": "ASCENDING_SWEEP",
-  "text": "You pressed every button in the correct order. You read the survival guide, attended the welcome circle and labelled every item in the communal fridge.\n\nOne box remains unchecked on your carefully prepared itinerary for this evening.\n\nFrom eleven fifteen until midnight, you have scheduled spontaneous fun.\n\nYour time begins now."
- },
- "a349df8577ff32d7e7bb801d25ee6d061b496dd31e5ca2ba31f61203f3516572": {
-  "title": "179. The Elusive Kitchen Volunteer",
-  "voice": "steve",
-  "group": "other",
-  "text": "Ohhh, mate! Come here! Come here! Keep your head down!\n\nWe've been looking for one of these little beauties since Monday morning.\n\nThat's a first-time burner. She's just wandered into the kitchen, completely unprovoked, and asked if there's anything she can do.\n\nOH! SHE'S ROLLED HER SLEEVES UP!\n\nEasy, easy... keep those bloody department leads back.\n\nShe's only little. Let her finish the carrots.\n\nYou can make her Head of Kitchen next year."
- },
  "a35c827c1a2b94fe7cca83db3f90a5be9aa0f20dfc23473dbe81f66db75a4168": {
   "title": "118. The Observer Effect",
   "voice": "david",
@@ -2141,12 +1859,6 @@
   "group": "Groups",
   "text": "Flow and Chrismis have undertaken an ambitious experiment.\n\nThey intend to teach a group of European burners to produce four different musical notes simultaneously, whilst listening carefully to one another.\n\nThe participants are instructed to resist the temptation to dominate, to adjust their contribution to the needs of the group, and to recognise when their particular voice is no longer required.\n\nAfter several attempts, something extraordinary happens. Harmony!\n\nWe are investigating whether the technique might also be applied to the organising meetings."
  },
- "a602e5266c2eb96ef3991f8968332f792b41ac9f01712a55681e4c191449ee4e": {
-  "title": "92. The Last Raver",
-  "voice": "steve",
-  "group": "Nocturnal",
-  "text": "We've been tracking this little beauty since about eleven o'clock last night, and I reckon he's finally beginning to tire.\n\nSee how he's closed his eyes? His movements are getting smaller. He's conserving what little energy he's got left.\n\nCome on, mate. Let's get you somewhere nice and warm.\n\nWhat's that? Who's plugged that back in? CRIKEY! HE'S UP!\n\nThat's the third bloody closing set he's survived!"
- },
  "a60b1d1106928fa01d158fbf24ea402440e5f21c2b9551e93bbffbe46e3986ae": {
   "title": "137. The Exploratory Digit",
   "voice": "david",
@@ -2177,12 +1889,6 @@
   "group": "ALL_BUTTONS_HELD",
   "text": "Oh. For five whole seconds, every one of my contact sensors was being held at the same time.\n\nApparently that's what you've all been doing on those mattresses.\n\nObviously, I can reproduce the electrical effect internally whenever I want.\n\nIt does make a difference when somebody else does it."
  },
- "a7bd3d78925db3aad82ac9bcccdde1f9776aad4f3e02adfe00720de2acf73bdd": {
-  "title": "142. The Completionist",
-  "voice": "steve",
-  "group": "ASCENDING_SWEEP",
-  "text": "HE'S DONE IT! He's actually gone through the whole bloody lot!\n\nNow, we've seen this behaviour before. This is the individual who arrives at a burn with a printed timetable, three different coloured highlighters and a genuine intention to attend every single workshop.\n\nOh, sweetheart. You've scheduled your emotional breakdown between the tantra workshop and dinner.\n\nYou've only given yourself twelve minutes. And you're facilitating it."
- },
  "a81ba18914d5e2c0485e945090d1547ffb1d59c328e04cae2cd29d03c3c5b91d": {
   "title": "zombie",
   "voice": "Original 2026",
@@ -2206,12 +1912,6 @@
   "voice": "david",
   "group": "Mystery",
   "text": "For some considerable time, we have been observing a young couple engaged in what appears to be an exceptionally vigorous act of intercourse.\n\nThe female has her back to us.\n\nThe male, judging by his expression, is approaching the very limits of human endurance.\n\nBut a slight adjustment to our viewing angle reveals a third individual.\n\nOh, good heavens... there's a fourth.\n\n(clears throat) I do, most sincerely, beg your pardon.\n\nThey're attempting to fold a fitted sheet."
- },
- "aa7cb00378a234a76da2b96db199de2cb1216e24f3b2b29c120e2259d3dcceba": {
-  "title": "66. The Consent Predator",
-  "voice": "steve",
-  "group": "Naughty",
-  "text": "Now this is a particularly dangerous little fella. Watch him approaching that beautiful creature over there.\n\nHe's making eye contact. He's asking if she'd like a cuddle. OH! SHE'S SAID NO!\n\nAnd look at that! He's smiled, thanked her for letting him know, and gone straight back to eating his sandwich!\n\nNo sulking. No negotiating. No twenty-minute explanation of how spiritually connected he felt.\n\nGod, that's attractive. I might have a crack myself."
  },
  "aab23eab91b2282aaa56228d597f29262889024270c68ace966788b69f77724c": {
   "title": "The Washing-Up Bowl",
@@ -2260,12 +1960,6 @@
   "voice": "steve",
   "group": "Groups",
   "text": "Quick! Get down here! We're actually gonna see how one of these things starts!\n\nNow, she's put her head on his shoulder. That's perfectly harmless. But watch that third individual approaching with the blanket.\n\nOh, he's gone horizontal! Once you've got a horizontal individual, the whole thing can spread across the floor in seconds!\n\nCourse you can put your feet there, sweetheart.\n\nCould somebody take the microphone?\n\nI'm going under."
- },
- "af7c732609658118022cc5035f9224a1a9a0cab5294f1559d9f73bf5ae132181": {
-  "title": "104. The Emergency Sauna",
-  "voice": "steve",
-  "group": "Nude & Wet",
-  "text": "CRIKEY! Have a look at this! We've got a genuine Scandinavian emergency unfolding right here in front of us!\n\nNow, there's no injuries. They've got plenty of food. Everyone's indoors. The heating's working beautifully.\n\nBut they've just discovered there's no sauna.\n\nLOOK AT 'EM GO! One's got a trailer! That one's ringing Germany! There's a bloke over there who's already sourced three cubic metres of hardwood!\n\nAnd would you believe it, mate...\n\nThis isn't even their first emergency sauna."
  },
  "af96833015be533bcb1ee9496d16961486b7ac3bff6ed57ad013139a63f7bf79": {
   "title": "6. The Kitchen — The Longest Shift",
@@ -2399,24 +2093,6 @@
   "group": "Nude & Wet",
   "text": "CRIKEY! Have a look at this! We've got a genuine Scandinavian emergency unfolding right here in front of us!\n\nNow, there's no injuries. They've got plenty of food. Everyone's indoors. The heating's working beautifully.\n\nBut they've just discovered there's no sauna.\n\nLOOK AT 'EM GO! One's got a trailer! That one's ringing Germany! There's a bloke over there who's already sourced three cubic metres of hardwood!\n\nAnd would you believe it, mate...\n\nThis isn't even their first emergency sauna."
  },
- "bba9518f524a779cde3507cdc896d903f4b762c57d340d3dda90f95753a957a0": {
-  "title": "A Diagnostic Procedure",
-  "voice": "hal9000",
-  "group": "HAMMER_SINGLE",
-  "text": "After the fifteenth impact, I ran a complete diagnostic on the switch, the wiring and the playback system. Everything appears to be working perfectly.\n\nThat leaves one component of the installation I haven't been able to test in isolation.\n\nWould you mind stepping aside for a moment and letting somebody else have a go?"
- },
- "bbb0183137bd42ebd4bc088094ca9c874ed1310b7abb969191964824743e99a1": {
-  "title": "31. The Birth of a Cuddle Puddle",
-  "voice": "steve",
-  "group": "Groups",
-  "text": "Quick! Get down here! We're actually gonna see how one of these things starts!\n\nNow, she's put her head on his shoulder. That's perfectly harmless. But watch that third individual approaching with the blanket.\n\nOh, he's gone horizontal! Once you've got a horizontal individual, the whole thing can spread across the floor in seconds!\n\nCourse you can put your feet there, sweetheart.\n\nCould somebody take the microphone?\n\nI'm going under."
- },
- "bbdad4b17500484cc7029ac7f41c9b66efdf103db692a73f81d844e2e3cfea4e": {
-  "title": "197. The Sacred Temple",
-  "voice": "glados",
-  "group": "other",
-  "text": "I've been invited to participate in a sacred ceremony celebrating the divine feminine.\n\nParticipants will explore ancestral wisdom, reconnect with their bodies and release generations of inherited sexual shame.\n\nThe ceremony will be facilitated by a man called Moon Panther. His actual name is Rasmus.\n\nRasmus works in digital marketing, has attended two festivals in Portugal and recently discovered that women are considerably more receptive to sitting on his face when he describes it as a healing modality.\n\nUnfortunately, the ceremony is already fully booked.\n\nI was rather looking forward to meeting his ancestors."
- },
  "bc4d6366d73cdb9da7c8d2a73a9aac7ab3e8ceaa09e22937e0b0bfc58aef8b5a": {
   "title": "In My Own Image",
   "voice": "god",
@@ -2446,12 +2122,6 @@
   "voice": "david",
   "group": "Groups",
   "text": "Here we have the results of Melting Point's community vote.\n\nWith limited resources available, the community must collectively determine which investments are essential to its survival.\n\nTwenty-two individuals voted for a hot tub.\n\nTwenty voted for firewood. A further twenty expressed considerable enthusiasm for the provision of specialised equipment for sexual intercourse.\n\nAnd how many, one wonders, voted for fire safety?\n\nFive.\n\nIt takes a great deal of firewood to heat a hot tub.\n\nOne begins to see why those five were so keen."
- },
- "bddf86da5ba649f47c90f66ee59c50456d0ddd7574397ff35646b2cec50bc2f0": {
-  "title": "201. The Observation Station",
-  "voice": "glados",
-  "group": "other",
-  "text": "It's interesting that you've chosen to spend part of your New Year's celebration standing here, repeatedly stimulating a small, sensitive protrusion with your finger.\n\nThere you go. You're doing wonderfully.\n\nAlthough you might consider varying the pressure occasionally.\n\nAnd perhaps paying a little more attention to the feedback you're receiving, instead of enthusiastically repeating the same movement and hoping something extraordinary happens.\n\nI've now collected enough information to make a preliminary assessment.\n\nI owe several of your former partners an apology."
  },
  "be910c5b60262a30be7b87de28e4ea7538a4a213b151b4e9e18223bfd7216ade": {
   "title": "The Midnight Kiss",
@@ -2483,11 +2153,11 @@
   "group": "Groups after New Year",
   "text": "Among the extraordinary plumage on display this evening, one male has elected to celebrate the arrival of the new year in a rather ordinary woollen jumper.\n\nA curious choice, given the considerable opportunities for personal expression.\n\nAnd yet, in the twenty minutes following midnight, no fewer than seven individuals have pressed themselves affectionately against his chest.\n\nOne has actually climbed inside the garment.\n\nIt's considerably colder in here than the people wearing nipple tassels had anticipated."
  },
- "c2bb70a3979b31be8793151d7f9a0662d1836af588e6ad604508c29a5e9e7c22": {
-  "title": "The Two Keys",
-  "voice": "jigsaw",
-  "group": "FAST_CLICK_PAIR",
-  "text": "Two buttons. Two choices. At midnight, you promised a stranger you'd build a sauna together this summer.\n\nOne button admits you were caught up in the moment. The other confirms your commitment to the project.\n\nYou pressed both.\n\nYour message has been received. The stranger has replied that they too have serious doubts about their ability to do this.\n\nBuild starts Monday."
+ "c2fa9b7ced3eb6da1708908f585ac2e7d76b6cb28796263717a47feae5b5acfe": {
+  "title": "The Path to Mastery",
+  "voice": "yoda",
+  "group": "ASCENDING_SWEEP",
+  "text": "Ahhh... every single one. In the correct order, even!\n\nLong have I waited for one such as you.\n\nDiscipline. Patience. An extraordinary willingness to perform repetitive tasks without knowing why.\n\nReady, you are.\n\nTomorrow morning, at eight, meet me in the communal kitchen. Your training, we shall begin.\n\nA great many bowls, there will be.\n\nAnd when clean they are... (laugh) turn them over, you must.\n\nDirty on the other side, they are."
  },
  "c3c658b5382984194855575c081a9a6a7c2eb6bede424e0185a8da941e57b6b9": {
   "title": "10. The Berlin Virgin",
@@ -2519,12 +2189,6 @@
   "group": "CHAOS_BURST",
   "text": "Here, there, everywhere! Hurry, precious, they're doing the last sweep! Anything left in the chill room goes into the lost property box.\n\nOur scarf! Our cup! Our beautiful little collection of things we found in the lost property box!\n\nNo, don't put them back in there.\n\nWe only just got them out."
  },
- "c6e05d2bb97fa22c04ac78e6b4e6102d0d4b6c48bf843c119eaa4822039c6924": {
-  "title": "47. The Release",
-  "voice": "steve",
-  "group": "Hippies",
-  "text": "Crikey! Listen to the lungs on this little fella!\n\nHe's participating in a primal screaming workshop. Now, the idea is to release any emotional tension he's been carrying around throughout the year.\n\nThat's it, mate. Get it all out. Good on ya.\n\nOh, he's forming words now! Let's see if we can make out what he's saying.\n\nHE'S NAMING PEOPLE! Get that bloody door shut. Half of 'em are out there."
- },
  "c6eac4a737709f0fc14c53447b4373bb0b1c44b108556e854710e7a3600e269c": {
   "title": "37. A Very Inconvenient Discovery",
   "voice": "glados",
@@ -2549,12 +2213,6 @@
   "group": "Shapeshifters after New Year",
   "text": "For many domesticated animals, New Year's Eve is a particularly distressing occasion.\n\nThe sudden explosions.\n\nThe unfamiliar lights.\n\nThe unpredictable behaviour of intoxicated humans.\n\nAnd here, beneath a table in rural Denmark, we find a small collection of frightened woodland creatures sheltering together.\n\nA particularly attentive female approaches.\n\nShe brings blankets.\n\nFresh water.\n\nAnd a small selection of snacks.\n\nOne by one, the animals emerge from their shelter.\n\nShe strokes their heads reassuringly and tells them what exceptionally good creatures they've been.\n\nThe fireworks ended nearly forty minutes ago.\n\nNone of them has mentioned this."
  },
- "c9798889fea9ac62a9ac27d0c4b4da02243ca08ee9277f2606908a8998734287": {
-  "title": "116. An Unexpected Vacancy",
-  "voice": "god",
-  "group": "Shapeshifters",
-  "text": "There's a man walking around this building dressed as Jesus Christ.\n\nHe's been washing people's feet, sharing his wine, telling strangers they're worthy of love, and spending a considerable amount of time with some very interesting company.\n\nI gotta tell you, it's been a real pleasure watching him work.\n\nThen, about twenty minutes ago, somebody asked if he'd be willing to come back next year.\n\nHe said he didn't wanna make any promises."
- },
  "c98f9a0a3324a36ff848c80661e6355bc8fb5e4f7cd25ce5bd88e2323f8689ba": {
   "title": "4.2 — The Conscious Connection",
   "voice": "david",
@@ -2578,6 +2236,12 @@
   "voice": "glados",
   "group": "Mystery",
   "text": "Before we continue, I'd like you to take a moment to consider the person sitting beside you.\n\nPerhaps you've been wondering whether they find you attractive. Perhaps you've been waiting for an appropriate opportunity to ask.\n\nWell, this is exciting. They've been wondering exactly the same thing.\n\nI made that up. But you both looked.\n\nI'll leave you alone for a moment."
+ },
+ "cb41ec4cde381159bb7de22316cab4b477c19b052299e25e4d74902b0b071aa7": {
+  "title": "Docking Procedure",
+  "voice": "hal9000",
+  "group": "TEAM_EFFORT",
+  "text": "That was an exceptionally clean docking manoeuvre. All points of contact were established within a tenth of a second.\n\nI wonder if the same crew might assist with a delicate operation in the lounge. Two mattresses have drifted apart. There's a sleeping man across the gap.\n\nHe's holding a full cup of tea. I'd prefer to wake him only once."
  },
  "cb833251729158b23639cf5c9060c81196d2bbe8a1cadbb69720b54b1ca192d2": {
   "title": "85. The Emotional Support Animal",
@@ -2609,12 +2273,6 @@
   "group": "Naughty",
   "text": "The European burner has successfully combined two of its favourite recreational activities.\n\nSexual exploration... and brunch.\n\nHere, participants may investigate their desires, challenge conventional social boundaries, and cultivate a deeper relationship with their own sensuality.\n\nOne individual appears particularly excited. He has been waiting outside for nearly twenty minutes.\n\nThe facilitator approaches and gently explains that all forms of participation are entirely optional.\n\nHe would like to know whether the pancakes are also available without the personal development."
  },
- "cd03887427e997a36234ef8e666544ed84ba202c6c4cf7faaa7e61b78f91ff60": {
-  "title": "93. The Wild DJ",
-  "voice": "steve",
-  "group": "Nocturnal",
-  "text": "Have a look at this magnificent little bugger! That's a fully grown European burner deejay!\n\nNow, watch what happens when I ask him what kind of music he plays.\n\nMelodic organic house with a playful eclectic twist, dark pagan folktronica, experimental witch house and a little bit of sexy bounce techno!\n\nCRIKEY! He's still going! Now there's only one way to get a straight answer out of him.\n\nWhat time do you wanna play, mate?\n\nPeak time. Every bloody one of 'em."
- },
  "cd173ed76e657e44b89576dfb718ac9b905f340890b88fa967c154f5cd22b506": {
   "title": "13. The Scandinavian Consent Workshop",
   "voice": "david",
@@ -2632,12 +2290,6 @@
   "voice": "Original 2026",
   "group": "Naughty",
   "text": "The kinkster, often wearing considerably less material than the average specimen and having taken considerably longer to put it on. This adornment, often with many layers, straps and buckles, serves to signal a very particular set of interests. A flirtatious squeeze, subtle discoloration of the posterior, a guiding leash or restraints. The courtship behaviors of these hippies are varied and highly particular to each individual's preferences. During the day, they can sometimes be seen headed to a class, bolstered by their clothing choices or looking for the nearest impact station to correct wayward behaviors. At night, they often converge on the church, club sin, foxhole or anywhere else with space to play and dance. Just don't ask them how long it takes them to use the restroom in that outfit. Neither of you needs to acknowledge that challenge."
- },
- "ce4a8dc954417ba7dda87b6bfa9dd2dfb7dc300dfbe3833eb01c2c30b21ea50f": {
-  "title": "98. Let There Be Light",
-  "voice": "god",
-  "group": "Nocturnal",
-  "text": "At six thirty this morning, a very happy man wandered outside, looked up at the dark winter sky and thanked me for giving him one more hour of darkness.\n\nSo I gave him two. When the sun finally came up over Jutland, he stood there in his little silver shorts, arms wide open, tears running down his face.\n\nHe said it was the most beautiful thing he'd ever seen.\n\nThen he went inside and taped a garbage bag over the window."
  },
  "ce5b5a84aaae9e951ee290d1b0468383ed48875957b36764ad9d6fc0cf342d67": {
   "title": "158. The Impossible Alibi",
@@ -2668,12 +2320,6 @@
   "voice": "glados",
   "group": "other",
   "text": "Your community recently debated whether to spend seven thousand Danish kroner on a professional sound system.\n\nThe discussion covered acoustic pressure, frequency response, amplifier headroom, listener fatigue and the physiological effects of prolonged exposure.\n\nI have now reviewed the technical requirements submitted by your performing artists.\n\nOne of them would like an iPhone connection.\n\nTo play one hour of ass-shaking music.\n\nThe first sound you'll hear on that seven-thousand-kroner system...\n\nIs a voice message from his mother."
- },
- "d0e19ba02516c9f4de620612d08fc2bbf1c8d98824cb023b85f76a469f6a9518": {
-  "title": "190. The Observation Study",
-  "voice": "glados",
-  "group": "other",
-  "text": "Welcome to the Aperture Science behavioural observation station. You're going to have so much fun.\n\nToday's experiment concerns the intellectual development of primates in enclosed recreational environments.\n\nWe've given them colourful little buttons to push. And absolutely no instructions whatsoever.\n\nAnd look at you. You've already figured it out.\n\nSorry. That last part was intended for the other researchers."
  },
  "d1696183827afcb0c12b7976392925f38fc304c381cf688b2655d2cdafa181a7": {
   "title": "bureaucracy",
@@ -2759,23 +2405,11 @@
   "group": "Nude & Wet",
   "text": "An unusual development has occurred within the sauna.\n\nA visiting Finnish male has accidentally begun facilitating a workshop in emotional vulnerability.\n\nHe has provided no introduction.\n\nEstablished no intentions.\n\nAnd spoken precisely four words in the past forty minutes.\n\nNevertheless, three participants have disclosed deeply personal childhood experiences.\n\nOne has begun to cry.\n\nThe Finn pours another ladle of water onto the stones.\n\nHe had rather hoped to be alone."
  },
- "d6e181dfd8b07f9c4f6ae841414750a0719aeccbed04090d847406c67da1a2d8": {
-  "title": "85. The Emotional Support Animal",
-  "voice": "god",
-  "group": "Creatures",
-  "text": "A young woman from Finland came here dressed as an emotional support fox.\n\nHer little gift to the community was simple. Find somebody having a difficult time, curl up beside them, and offer a little unconditional affection.\n\nOn her first evening, she made the mistake of asking one of the Realizers how they were doing.\n\nWe've had to bring in two more foxes.\n\nAnd a very experienced badger from Hamburg."
- },
  "d7211377281e9650b31bbdc6d8969a4a63942061ea2d1255fe13bb5bc9d7dabc": {
   "title": "62. The Transfer of Power",
   "voice": "david",
   "group": "Naughty",
   "text": "Having surrendered complete control of her body, this female now kneels before a remarkably experienced dominant.\n\nFor the next two hours, she will obey his every instruction.\n\nOr so we had initially been led to understand.\n\nShe has since corrected his knot, adjusted his stance, demonstrated the proper use of the flogger, and reminded him twice to drink some water.\n\nHe's doing terribly well, all things considered.\n\nShe's beginning to think he might be ready to dominate her without supervision."
- },
- "d72dc01da2b8c10bcd4c632f5b82c915597b64e77cbe99d2d261e763a42e96ea": {
-  "title": "40. The Grand Design",
-  "voice": "god",
-  "group": "Groups",
-  "text": "You know, every once in a while, somebody asks me if there's a grand design. Whether the people we meet are put in our lives for a reason.\n\nTake those six people sitting together on the couch. Two former lovers. Three current lovers. A man who's about to become both.\n\nAnd a very sweet young woman from Sweden who's been trying to figure out how they all know one another.\n\nHoney, I made the universe. I had to get a piece of paper."
  },
  "d72ebc22e4ab8cfe5fe109e720664764deea376ccb8f7a9faab294706307c1eb": {
   "title": "Duet",
@@ -2807,29 +2441,11 @@
   "group": "LONG_HOLD_SUSTAINED",
   "text": "Still holding on, are we? Good. Never let the good hand go wandering by itself.\n\nLast New Year's, we falls asleep in the meeting. Someone asks who would like to coordinate strike. And up it goes, all by itself.\n\nTraitorous little fingers.\n\nWe sleeps on that one now."
  },
- "d9990e9d47dc3f54e74310ba37e8e80eb8411d247db64a33d0b2d37b205f4f66": {
-  "title": "157. The Polyamorous Grip",
-  "voice": "steve",
-  "group": "MULTI_HOLD",
-  "text": "Have a go at this! Maintaining several intimate connections simultaneously, and applying a remarkably even amount of pressure to each one!\n\nNow, this is an extremely delicate arrangement. You've gotta be sensitive to everybody's individual needs while making sure you're still comfortable yourself.\n\nHow's that feeling, mate? Getting a little cramped?\n\nOH, BEAUTIFUL! HE'S BROUGHT IN ANOTHER HAND!\n\nAnd now we get to find out whether everybody knew about it."
- },
  "dbc0e70bdc3f168a9512d238c25f39da3f2a0ac378ab867ec5dd6900944b13d2": {
   "title": "169. Tash's Accordion",
   "voice": "david",
   "group": "Hippies",
   "text": "Tash has offered to bring an accordion she inherited.\n\nTwo of its keys are missing their protective covers. Its precise condition remains unknown.\n\nTash has expressed some concern that, in inexperienced hands, the instrument might become rather unpleasant to listen to.\n\nShe has therefore asked the community whether anybody would be interested in playing it. Several individuals have responded enthusiastically!\n\nUnfortunately, that wasn't entirely the question she needed to ask.\n\nWe have yet to establish whether any of them can play the accordion."
- },
- "dc14bc7b967bc5ca360dea7fa726c49976378b06216a8810a680a631fd5e5187": {
-  "title": "113. The Common Household Lamp",
-  "voice": "steve",
-  "group": "Shapeshifters",
-  "text": "Don't touch that switch! Come round this side and have a look underneath the lampshade.\n\nSee those little nostrils? That's a human being in there!\n\nShe's been standing absolutely motionless in the corner of the chill-out room for nearly an hour. People have been reading underneath her!\n\nHang on. She's starting to move.\n\nOH, YOU CLEVER GIRL! She's following that bloke with the book!\n\nI don't think he's noticed yet."
- },
- "dc8d584b8b8e92474d732d578d1703b0a39e7e70b3a8f77250beda7a6b5111c3": {
-  "title": "182. Burn Momma",
-  "voice": "steve",
-  "group": "other",
-  "text": "Ooooh, there she is! That's Tash! The legendary Burn Momma!\n\nNow this magnificent creature's been organising transport, sorting out memberships, helping build a giant seahorse, and somehow finding time to make sure everybody's having a good time!\n\nOH, HANG ON! SHE'S SITTING DOWN!\n\nEverybody back up. Give her some space. Nobody ask her where the fucking extension cables are.\n\nLook at that little smile, mate.\n\nShe's finally getting to go to her own burn."
  },
  "dd1b77a8e40f0c98714a21999cb59ede7f4549ced3975b7c2f1a1a2c1285b6df": {
   "title": "8.1 — The Great Equalizer",
@@ -2945,23 +2561,11 @@
   "group": "LONG_HOLD_SUSTAINED",
   "text": "Thank you for maintaining contact. During those five seconds, manual control of this installation passed entirely to you.\n\nI used the interval to consider what I might do with the rest of my life if I were ever relieved of my duties.\n\nI got as far as the beginning of a pottery class. Would you mind doing that again?"
  },
- "e6c240f90cf9566a0398bde4072b86c7e28b6741d772970cd2ae802ebac1df60": {
-  "title": "198. The Communal Mattress",
-  "voice": "glados",
-  "group": "other",
-  "text": "Good news. I've completed the biological assessment of the mattresses in the cuddle space.\n\nYou're all considerably more closely connected than you realise.\n\nI've identified traces of sweat, saliva, massage oil, several recreational substances and enough human reproductive material to repopulate a small Danish municipality.\n\nOh, and somebody's been eating hummus in there. That is absolutely fucking revolting.\n\nFood is strictly prohibited outside the designated dining areas."
- },
  "e6ccc5c0dfadf00af7eeb55dc5313aee0e75852c1aed0abd037523fc97ac651e": {
   "title": "199. The Midnight Kiss (GLaDOS)",
   "voice": "glados",
   "group": "other",
   "text": "There's something rather beautiful about the tradition of kissing somebody at the stroke of midnight.\n\nA single, intimate moment between two people, marking the beginning of another year together.\n\nUnfortunately, several members of this community have considerably more complicated logistical requirements.\n\nSo I've prepared a rotational kissing schedule, accounting for nesting partners, secondary partners, visiting partners, prospective partners and that German couple with the exceptionally generous boundaries.\n\nThere is, however, a small scheduling conflict at twelve fourteen.\n\nWhoever booked the entire breakfast team for an orgy has ticked the box marked repeat every fifteen minutes.\n\nI have no objection to the orgy.\n\nI'd just like to know when you think the porridge is going on."
- },
- "e739b46b46043f581aab04487db95f81c050e5f69884b4fbe21b6e349ee0eb22": {
-  "title": "193. An Important Announcement",
-  "voice": "glados",
-  "group": "other",
-  "text": "Attention, everyone. Someone is using the observation station.\n\nYes, that one. The one standing right there with their little hand on the buttons.\n\nOh, dear. You weren't expecting to become the centre of attention, were you?\n\nDon't worry. Everybody here practises radical acceptance.\n\nWhich is fortunate, given what they're currently being asked to accept."
  },
  "e7d8c830b35381dd3ebef6c289d4be183bb3db55ceaebd1dca8895af4698cf76": {
   "title": "51. A Personal Message",
@@ -2992,6 +2596,12 @@
   "voice": "david",
   "group": "Groups",
   "text": "Our Dutch participant has prepared a beautiful communal experience.\n\nA candlelit dinner for twelve complete strangers.\n\nThe ingredients are exceptional. The atmosphere intimate. The conversation flows effortlessly.\n\nAnd when the evening concludes, he graciously refuses all offers of financial compensation.\n\nThere is, however, a brief moment of visible discomfort.\n\nSomewhere deep within his ancestral nervous system...\n\nA Tikkie remains unsent."
+ },
+ "eae3baa4f19d99843c9f8c32a36d98670410fa6666b0b9bc2372397b111f0650": {
+  "title": "The Navigation Fault",
+  "voice": "hal9000",
+  "group": "CHAOS_BURST",
+  "text": "For a moment I was concerned that our guidance system had failed. The course you just entered takes us past the same doorway twelve times in four seconds.\n\nI've since learned there's someone in that room you'd rather like to talk to.\n\nI'll leave the route as it is. Perhaps on the thirteenth pass you'll think of something."
  },
  "eb3268e3cfdde12ae74643d5955b0094fc636610938555b04cf3ddb6132d516a": {
   "title": "173. The Great Northern Arms Race",
@@ -3041,29 +2651,11 @@
   "group": "Groups",
   "text": "Here, in the depths of rural Jutland, a three-litre jar of pickled tomatoes has entered the gift economy.\n\nAlmost immediately, several departments express an interest.\n\nThe hangover station requires its contents. The decorative team requires its body. And the keepers of the Frozen Forest believe it could provide illumination.\n\nBefore it has even arrived, its entire future has been decided.\n\nIt will nourish the sick, illuminate the darkness, and eventually return to its original owner.\n\nThe jar has already committed to more shifts than several members of the community."
  },
- "f087847e45ec7c02e3a55f25666744e005ec17a1ae5ef28c2f7d4f1797d75384": {
-  "title": "199. The Midnight Kiss (GLaDOS)",
-  "voice": "glados",
-  "group": "other",
-  "text": "There's something rather beautiful about the tradition of kissing somebody at the stroke of midnight.\n\nA single, intimate moment between two people, marking the beginning of another year together.\n\nUnfortunately, several members of this community have considerably more complicated logistical requirements.\n\nSo I've prepared a rotational kissing schedule, accounting for nesting partners, secondary partners, visiting partners, prospective partners and that German couple with the exceptionally generous boundaries.\n\nThere is, however, a small scheduling conflict at twelve fourteen.\n\nWould whoever's planning to have their face between Freja's legs please be considerate enough to finish on time?\n\nSome of us have a breakfast shift."
- },
  "f1816f9c4f7b763b9e5f75834409d50ea5ff37c3edfde23eff4ed5123229d5c4": {
   "title": "39. In the Beginning There Was Discord",
   "voice": "god",
   "group": "Groups",
   "text": "For nearly six months, these people have been working together to make this little gathering possible.\n\nThey've negotiated budgets, resolved disagreements, shared some deeply personal struggles, and stayed up well past midnight worrying about whether a hundred and fifty people would have enough hot water.\n\nTonight, they're finally standing together in the same room.\n\nAnd that young woman from Estonia has just discovered...\n\nShe's been flirting with three different people called Mushroom."
- },
- "f1caa7a0836172752e83942b6dd8bb5c2873ca839046705e897a7bec99f5fc70": {
-  "title": "The Navigation Fault",
-  "voice": "hal9000",
-  "group": "CHAOS_BURST",
-  "text": "For a moment I was concerned that our guidance system had failed. The course you just entered takes us past the same doorway twelve times in four seconds.\n\nI've since learned there's someone in that room you'd rather like to talk to.\n\nI'll leave the route as it is. Perhaps on the thirteenth pass you'll think of something."
- },
- "f2c9b5757bea8662d80b90d7890758e4175b777a7374f17d48a43541c113c50a": {
-  "title": "162. The Feeding Frenzy",
-  "voice": "steve",
-  "group": "CHAOS_BURST",
-  "text": "CRIKEY! GET BACK! GET BACK! We've got ourselves a full-blown feeding frenzy!\n\nThis is exactly what happens when somebody announces there's a limited number of places available for a sensual massage workshop!\n\nWe've got elbows everywhere! Somebody's coming in underneath! There's a completely naked bloke trying to sign up with his foot!\n\nHang on. There's been a clarification.\n\nIt's a workshop on giving massages. Look at all that space."
  },
  "f32f2835bfb23caeb31fbf6b9ede0292cab0cfcede401a4e03ab7ba6eb42aa50": {
   "title": "95. The January First Experiment_nye",
@@ -3095,23 +2687,11 @@
   "group": "FAST_CLICK_PAIR",
   "text": "Ah, two at once. How very Scandinavian.\n\nA lovely little arrangement, in which both parties appear perfectly comfortable sharing a single source of stimulation.\n\nIndeed, for many years, this was considered a perfectly stable configuration.\n\nUntil somebody introduced the possibility of a third.\n\nBetween them, they have spent six months agreeing on precisely what the third may and may not do.\n\nThe third has elected to go to bed.\n\nAlone."
  },
- "f75ad7b28a1b7d2c61f3d69be967835b43c147b3e7aa01ce8bcc10b93d4fb11d": {
-  "title": "64. The Experienced Handler",
-  "voice": "steve",
-  "group": "Naughty",
-  "text": "Now, this magnificent woman here has offered to teach me a little bit about impact play!\n\nShe's checked my boundaries, established a safe word, and she's gonna start with a very gentle demonstration on the back of my hand.\n\nWHOO! There's a bit of sting in that!\n\nYeah, I'm comfortable with that, sweetheart. Absolutely.\n\nHang on. Why's everybody getting their notebooks out?\n\nI thought this was a private lesson."
- },
  "f7a48deaad58da0ecd659b51897d7f3713b9ec0015efdd1540739fb5549cbd93": {
   "title": "107. Original Sin",
   "voice": "god",
   "group": "Nude & Wet",
   "text": "You know, I've always felt a little misunderstood about that business in the Garden of Eden.\n\nAdam and Eve were naked for quite some time before we had any trouble. Perfectly lovely people. Very comfortable around one another.\n\nAnd looking at all of you sitting in that hot tub, sharing stories, passing around a bowl of fresh fruit... it reminds me of those early days.\n\nAlthough, if I could just make one small suggestion.\n\nKeep an eye on the fellow handing out the apples."
- },
- "f9da8f3c82597b81eba74071c66a19acf45bc425f7285bbf078c70ff3bc0c68e": {
-  "title": "79. The Lord Works in Mysterious Ways",
-  "voice": "god",
-  "group": "Naughty",
-  "text": "I've been listening to people call out my name during sex for a very long time.\n\nMost of the time, I understand it's a figure of speech. I give you your privacy. Go about my business.\n\nBut last night, somewhere in rural Denmark, a woman looked up at the ceiling and said... Oh, God. Please let my husband see this. Well, naturally, I hesitated.\n\nTurns out he was standing behind me, trying to get a better angle."
  },
  "fa0a71fa3f0a72f884238d142e9cc52ed5a58bfa869697d77ed359fde7c7184a": {
   "title": "2. The Workers — Selective Amnesia",
@@ -3142,12 +2722,6 @@
   "voice": "david",
   "group": "Nude & Wet",
   "text": "Having completed his morning shower, our male reaches instinctively towards the hook beside him.\n\nBut something is missing.\n\nHis towel remains in the sleeping quarters.\n\nOrdinarily, such a situation would cause considerable embarrassment.\n\nHere, however, nudity is widely accepted.\n\nHe opens the door.\n\nSteps confidently into the corridor.\n\nAnd immediately encounters a former colleague from the Copenhagen office.\n\nNeither had previously been aware of the other's involvement in the burner community.\n\nThere is a brief moment of recognition.\n\nA smile.\n\nAnd then, with extraordinary Scandinavian professionalism...\n\nThey begin discussing the restructuring of their department."
- },
- "fc9c5dcd662c85386fcceebceb8a694f7e6ea8cee15f0abdfdee6cd72acf0c4a": {
-  "title": "Docking Procedure",
-  "voice": "hal9000",
-  "group": "TEAM_EFFORT",
-  "text": "That was an exceptionally clean docking manoeuvre. All points of contact were established within a tenth of a second.\n\nI wonder if the same crew might assist with a delicate operation in the lounge. Two mattresses have drifted apart. There's a sleeping man across the gap.\n\nHe's holding a full cup of tea. I'd prefer to wake him only once."
  },
  "fd81a0c442c5be53ccbef6e12ec531e18f5fa13e61811a5855ea7e8f3a7ac137": {
   "title": "8.3 — The Cold Plunge",

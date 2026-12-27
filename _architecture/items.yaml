@@ -200,7 +200,25 @@ items:
       2026-12-26: PocketBase approved. Built and tested locally in D:/repos/Serenity/jookoi-pages-data (5 test groups, plus the real page in Chrome). Next: owner DNS record + server access, then deploy (steps 3 to 9). Nothing committed or deployed.
 
       2026-12-26: owner added DNS A/AAAA for data.jookoi.com. Added npm run server:check (read only, owner runs it, agent has no server access). Next: read its output, then plan maintenance (OS security updates, PocketBase release check, off-server backups) and install.
+
+      2026-12-27: deployed at https://data.jookoi.com with TLS, api set in web/config.public.js (8e0a4b0, on main), a like on the live page was saved. Steps 3, 4, 5, 9 of the plan done. Added GET/POST recordings: votes by recording hash. Open: owner creates the superuser (6), backups off the server and one restore (8), first commit and GitHub repo of jookoi-pages-data, votes-report.mjs still reads local files.
+
+      2026-12-27: admin created (step 6), two-step login not set up. How to change it: jookoi-pages-data README.
+
+      2026-12-27: tracks/ page (faf2244) lists every clip with text and votes, reads GET recordings (likes and dislikes with people and taps, by sourceHash). Built by jookoi-text-to-voice.
     ts_created: 2026-12-26T19:33:55Z
     ts_started: 2026-12-26T19:39:20Z
     ts_done: null
-    ts_touched: 2026-12-26T19:49:02Z
+    ts_touched: 2026-12-26T23:49:35Z
+  t1b9:
+    title: Write and record clips for the DESCENDING_SWEEP egg
+    status: backlog
+    priority: 14000
+    body: |-
+      Only egg without clips. Firmware, tests, logs and web page know it. Until it has a clip, the gesture just plays the last button's click.
+      Done 2026-12-26: folder on the Melting Point card, mapping in jookoi-text-to-voice `narrations/card.json`. Borderland card left as it was.
+      Next: owner has scripts written, generates them, then `npm run safari`.
+    ts_created: 2026-12-26T20:21:45Z
+    ts_started: null
+    ts_done: null
+    ts_touched: 2026-12-26T20:21:45Z
