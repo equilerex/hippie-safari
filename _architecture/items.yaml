@@ -46,10 +46,12 @@ items:
       Egg 13 `SHRUG` (first and last button together, own clip in `_jookoi-new-sd/audio/easter-egg/SHRUG/`) is built and tested, 2026-12-27. Not yet done: commit, `npm run box:flash`, copy the `SHRUG` folder and `logs/index.html` to the card, then try it by hand. Website: `npm run web:sync`, push, and deploy `jookoi-pages-data` (its `EGG_FOLDERS` has `SHRUG` locally, without it the server does not count plays of the clip).
 
       2026-12-27 23:00: SHRUG firmware flashed and committed (3fde6fd), dashboard with a period picker on the box, data server deployed with SHRUG in EGG_FOLDERS. unsynced.json (3 lines of a start without a card) is in the trash of the card. Still by hand: the shrug itself on the real buttons.
+
+      2026-12-27 23:55: card in the box equals staging by name and size (593 clips), firmware 3aa00f6 (an upload stops the playing clip). The card is nearly full because of /bl26 (643 old files): when a sync says the card is full, clear /trash first.
     ts_created: 2026-12-27T15:42:35Z
     ts_started: 2026-12-27T15:42:35Z
     ts_done: null
-    ts_touched: 2026-12-27T22:00:20Z
+    ts_touched: 2026-12-27T22:37:00Z
   r75j:
     title: New drawings and a melting title on the waiting screen, public notes readable by everybody
     status: done
