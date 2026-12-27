@@ -9,7 +9,7 @@ Session: 26-12-2026 19:54. Status: in progress.
 **Approach:** compile the firmware's own C++ to WebAssembly, as Glitch Glimmer does. No rules are rewritten in JavaScript. `InteractionCoordinator` already runs without hardware in the native tests, so the page only replaces the buttons, clock, SD card, speaker and display.
 
 ## Steps
-1. **Pull first. Done.** `feature/revert-back-to-original-ux` is now level with origin (`f660d54`): `prepend` for New Year clips and the frozen clock fix. 109 native tests pass.
+1. **Pull first. Done.** `feature/revert-back-to-original-ux` is now level with origin (`93377fe`): `prepend` for New Year clips and the frozen clock fix. 109 native tests pass.
 2. **C++ side (`web/firmware/`).** One entry file wires the real modules like `SystemManagerImpl` does. A small `SD.h` stand-in reads a file list, so folder scanning, `config.json` and `safari-conf.json` also use firmware code.
 3. **Shared button map.** Move the chip/port map out of `SystemManagerImpl.cpp` so board and web use the same one.
 4. **Build.** `npm run setup:wasm` and `npm run wasm`, adapted from Glitch Glimmer, same pinned Emscripten 6.0.9. Reuses the SDK installed in the Glitch Glimmer repo, because drive D has only 10 GB free. The compiled output is gitignored.

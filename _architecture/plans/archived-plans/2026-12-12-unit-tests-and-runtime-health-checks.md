@@ -4,7 +4,7 @@ Session: 12-12-2026 04:45. Status: done.
 
 ## Context
 
-The installation ran a whole event with logging dead after boot, and nobody noticed. Cause (fixed in `98ac8b8`): `SystemManagerImpl::update()` compared two reads of `isPlaying()` from the same tick, so `audioStoppedMs` stayed 0 and the quiet-window flush never ran. Events piled up in the RAM queue and were never written to SD. It was a pure logic bug, so a host test could have caught it.
+The installation ran a whole event with logging dead after boot, and nobody noticed. Cause (fixed in `1e1aa48`): `SystemManagerImpl::update()` compared two reads of `isPlaying()` from the same tick, so `audioStoppedMs` stayed 0 and the quiet-window flush never ran. Events piled up in the RAM queue and were never written to SD. It was a pure logic bug, so a host test could have caught it.
 
 Two gaps to close:
 1. **No tests at all.** `test/` has only the PlatformIO README. Logic bugs reach the board.

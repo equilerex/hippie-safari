@@ -199,7 +199,7 @@ items:
 
       2026-12-26 night: npm run safari (Clack guide, help = docs/web-guide.md) combines sync and publish. Button renamed Special events, egg clips titled 'Easter egg - type - name'. Owner approved commit, merge to main and publish; clips are still being generated, so more updates follow.
 
-      2026-12-26 night: live at https://safari.jookoi.com, main pushed (18013a1). Special events grouped by start moment, panel does not list changes (owner's call), paper titles on the box stay. First GitHub run failed: lib_deps ArduinoJson without owner is silently skipped by pio pkg install on a fresh machine, fixed with bblanchon/. Open: phone test, Plausible view visible, data server.
+      2026-12-26 night: live at https://safari.jookoi.com, main pushed (370ecf6). Special events grouped by start moment, panel does not list changes (owner's call), paper titles on the box stay. First GitHub run failed: lib_deps ArduinoJson without owner is silently skipped by pio pkg install on a fresh machine, fixed with bblanchon/. Open: phone test, Plausible view visible, data server.
 
       2026-12-27, user: buttons follow the paper labels, 6 is ??? (Nude & Wet), 7 is Creatures. Supersedes the note of 2026-12-26 on papers 6 and 7. Solved on the card by swapping the folder numbers, no code.
     ts_created: 2026-12-26T18:55:36Z
@@ -218,11 +218,11 @@ items:
 
       2026-12-26: owner added DNS A/AAAA for data.jookoi.com. Added npm run server:check (read only, owner runs it, agent has no server access). Next: read its output, then plan maintenance (OS security updates, PocketBase release check, off-server backups) and install.
 
-      2026-12-27: deployed at https://data.jookoi.com with TLS, api set in web/config.public.js (8e0a4b0, on main), a like on the live page was saved. Steps 3, 4, 5, 9 of the plan done. Added GET/POST recordings: votes by recording hash. Open: owner creates the superuser (6), backups off the server and one restore (8), first commit and GitHub repo of jookoi-pages-data, votes-report.mjs still reads local files.
+      2026-12-27: deployed at https://data.jookoi.com with TLS, api set in web/config.public.js (75a7ac7, on main), a like on the live page was saved. Steps 3, 4, 5, 9 of the plan done. Added GET/POST recordings: votes by recording hash. Open: owner creates the superuser (6), backups off the server and one restore (8), first commit and GitHub repo of jookoi-pages-data, votes-report.mjs still reads local files.
 
       2026-12-27: admin created (step 6), two-step login not set up. How to change it: jookoi-pages-data README.
 
-      2026-12-27: tracks/ page (faf2244) lists every clip with text and votes, reads GET recordings (likes and dislikes with people and taps, by sourceHash). Built by jookoi-text-to-voice.
+      2026-12-27: tracks/ page (9bfb959) lists every clip with text and votes, reads GET recordings (likes and dislikes with people and taps, by sourceHash). Built by jookoi-text-to-voice.
     ts_created: 2026-12-26T19:33:55Z
     ts_started: 2026-12-26T19:39:20Z
     ts_done: null
@@ -258,7 +258,7 @@ items:
     status: backlog
     priority: 16000
     body: |-
-      `WebServerManagerImpl::serveLogsFile` streams a whole file with `server.streamFile` inside the main loop, and `AudioPlayerImpl::process` runs in that same loop. A first visit is about 470 KB plus the logs, from a card opened at 1 MHz: audio stops and presses wait for several seconds. The Wi-Fi is open to visitors since fa8f880. No cache headers, so every reload repeats it. Found by reading the code, not measured on the box.
+      `WebServerManagerImpl::serveLogsFile` streams a whole file with `server.streamFile` inside the main loop, and `AudioPlayerImpl::process` runs in that same loop. A first visit is about 470 KB plus the logs, from a card opened at 1 MHz: audio stops and presses wait for several seconds. The Wi-Fi is open to visitors since ef27aa3. No cache headers, so every reload repeats it. Found by reading the code, not measured on the box.
       Next: measure with a clip playing. Cheap fix: `Cache-Control` for the js and webp files. Real fix: send in chunks and run the coordinator tick between them.
 
       Built 2026-12-27: files go out in 1 KB pieces. Not listened to on the box yet.
@@ -277,7 +277,7 @@ items:
 
       2026-12-27: flashed to the box (hash verified, not started with the card yet). READMEs updated, the card README lists the folders and hours of the current card. Left: commit, deploy, publish.
 
-      Live since 2026-12-27: server deployed, site published, branch and main pushed (f8ea91e).
+      Live since 2026-12-27: server deployed, site published, branch and main pushed (c785839).
     ts_created: 2026-12-27T04:58:26Z
     ts_started: 2026-12-27T04:58:26Z
     ts_done: 2026-12-27T05:11:04Z
@@ -336,7 +336,7 @@ items:
       Rejected: speed per voice, the card does not say which voice a clip is.
       Next: owner listens at 2x on the box.
 
-      2026-12-27: final build flashed (start 5.8 s), site published and checked live. Committed ee7afe4. Next also: copy logs/index.html and README.md from _jookoi-new-sd to the card.
+      2026-12-27: final build flashed (start 5.8 s), site published and checked live. Committed 36ebbd8. Next also: copy logs/index.html and README.md from _jookoi-new-sd to the card.
     ts_created: 2026-12-27T06:48:14Z
     ts_started: 2026-12-27T06:48:14Z
     ts_done: null
@@ -377,7 +377,7 @@ items:
       plans/2026-12-27-volume-and-speed-with-the-secret-button.md. Built and committed, 154 firmware and 55 web tests pass. Not on the box.
       Next: deliverable 7. One `npm run box:flash` when the owner says the box is free (it also brings the egg names, the message fix and the screen repair), new `/logs/index.html` to the card, then try it by hand.
 
-      2026-12-27: flashed 1adf411 with box:flash, dashboard and README on the card, health ok, screenMisses 0. Next: the owner tries it by hand (deliverable 7), then fold out z762 Volume control with a potentiometer.
+      2026-12-27: flashed d8c6bcd with box:flash, dashboard and README on the card, health ok, screenMisses 0. Next: the owner tries it by hand (deliverable 7), then fold out z762 Volume control with a potentiometer.
     ts_created: 2026-12-27T12:43:57Z
     ts_started: 2026-12-27T12:43:57Z
     ts_done: null
@@ -391,7 +391,7 @@ items:
       Order is not remembered over a restart on purpose: the shuffle is new each start, and saving a position would write to flash for nothing.
       Next: flash, upload the file, look at the screen.
 
-      2026-12-27: flashed 25b43f0, texts, dashboard and README on the card, login page and Texts tab tried on the real box. Next: the owner looks at the screen.
+      2026-12-27: flashed 999e1b6, texts, dashboard and README on the card, login page and Texts tab tried on the real box. Next: the owner looks at the screen.
     ts_created: 2026-12-27T13:27:52Z
     ts_started: 2026-12-27T13:27:52Z
     ts_done: null
