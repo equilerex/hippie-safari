@@ -2,14 +2,17 @@
 #include <WiFi.h>
 #include <SD.h>
 #include "WebServerManagerImpl.h"
+#include "WelcomePage.h"
 #include "../include/Config.h"
 
-// Open on purpose: visitors may look at the dashboard. The server only reads.
+// Open on purpose: visitors may look at the dashboard. They can change volume and speed, and set the clock.
 static const char* WIFI_AP_SSID = "hippySafari";
+// Phones rejoin by themselves and hold a place. The default of 4 could lock the owner out.
+static const int WIFI_MAX_PHONES = 8;
 
 bool WebServerManagerImpl::initialize() {
   WiFi.mode(WIFI_AP);
-  if (!WiFi.softAP(WIFI_AP_SSID)) {
+  if (!WiFi.softAP(WIFI_AP_SSID, nullptr, 1, 0, WIFI_MAX_PHONES)) {
     snprintf(lastError, sizeof(lastError), "softAP() failed");
     return false;
   }
@@ -19,12 +22,18 @@ bool WebServerManagerImpl::initialize() {
   Serial.print(" IP=");
   Serial.println(WiFi.softAPIP());
 
+  // Every name leads to the box. Phones look up a test address after joining, get
+  // the welcome page instead and open it.
+  nameServer.start(53, "*", WiFi.softAPIP());
+  server.on("/welcome", HTTP_GET, [this]() { server.send(200, "text/html", WELCOME_PAGE); });
   server.on("/", HTTP_GET, [this]() { handleRoot(); });
   server.on("/logs/list", HTTP_GET, [this]() { handleLogList(); });
   server.on("/health", HTTP_GET, [this]() {
     std::string json = healthProvider ? healthProvider() : "{}";
     server.send(200, "application/json", json.c_str());
   });
+  server.on("/clock", HTTP_GET, [this]() { sendClock(); });
+  server.on("/clock", HTTP_POST, [this]() { handleClockChange(); });
   server.onNotFound([this]() { handleFile(); });
 
   server.begin();
@@ -33,6 +42,7 @@ bool WebServerManagerImpl::initialize() {
 }
 
 void WebServerManagerImpl::update() {
+  nameServer.processNextRequest();
   server.handleClient();
 }
 
@@ -44,6 +54,7 @@ static const char* mimeTypeFor(const String& name) {
   if (name.endsWith(".html")) return "text/html";
   if (name.endsWith(".js")) return "application/javascript";
   if (name.endsWith(".json")) return "application/json";
+  if (name.endsWith(".webp")) return "image/webp";
   return "text/plain";
 }
 
@@ -58,16 +69,69 @@ void WebServerManagerImpl::serveLogsFile(const char* name) {
     server.send(500, "text/plain", "Failed to open file");
     return;
   }
-  server.streamFile(f, mimeTypeFor(path));
+  // A ?v= address changes with the file, so phones keep it. The page and logs are always fresh.
+  server.sendHeader("Cache-Control", server.hasArg("v") ? "public, max-age=31536000, immutable" : "no-cache");
+  server.setContentLength(f.size());
+  server.send(200, mimeTypeFor(path), "");
+  WiFiClient client = server.client();
+  static uint8_t piece[1024];  // About 12 ms of card reading at 1 MHz
+  while (client.connected()) {
+    size_t length = f.read(piece, sizeof(piece));
+    if (length == 0 || client.write(piece, length) != length) break;
+    if (keepPlaying) keepPlaying();
+  }
   f.close();
 }
 
+void WebServerManagerImpl::addPercentSetting(const char* path, uint8_t lowest, uint8_t highest, uint8_t& value,
+                                             std::function<void()> changed) {
+  auto answer = [this, &value]() { server.send(200, "application/json", "{\"percent\":" + String(value) + "}"); };
+  server.on(path, HTTP_GET, answer);
+  server.on(path, HTTP_POST, [this, lowest, highest, &value, changed, answer]() {
+    long percent = server.arg("percent").toInt();  // 0 when missing or not a number
+    if (percent < lowest || percent > highest) {
+      server.send(400, "application/json", "{\"error\":\"percent must be " + String(lowest) + " to " + String(highest) + "\"}");
+      return;
+    }
+    if (percent != value) {
+      value = percent;
+      changed();
+    }
+    answer();
+  });
+}
+
+void WebServerManagerImpl::sendClock() {
+  server.send(200, "application/json", "{\"ts\":" + String((unsigned long)(readClock ? readClock() : 0)) + "}");
+}
+
+void WebServerManagerImpl::handleClockChange() {
+  time_t wallTime = strtoul(server.arg("ts").c_str(), nullptr, 10);
+  if (!writeClock || wallTime >= 4102444800UL || !writeClock(wallTime)) {  // 2100-01-01
+    server.send(400, "application/json", "{\"error\":\"clock not set\"}");
+    return;
+  }
+  sendClock();
+}
+
+// True when the request was for another address, such as a phone's internet test
+bool WebServerManagerImpl::sendToWelcomePage() {
+  String box = WiFi.softAPIP().toString();
+  String host = server.hostHeader();
+  if (host.length() == 0 || host == box || host == box + ":80") return false;
+  server.sendHeader("Location", "http://" + box + "/welcome");
+  server.send(302, "text/plain", "");
+  return true;
+}
+
 void WebServerManagerImpl::handleRoot() {
+  if (sendToWelcomePage()) return;
   if (pageListener) pageListener();
   serveLogsFile("index.html");
 }
 
 void WebServerManagerImpl::handleFile() {
+  if (sendToWelcomePage()) return;
   // Requests come in as "/index.html", "/highcharts.js", "/2026-07-05.json", etc.
   // (index.html references these as relative paths, e.g. "./highcharts.js").
   String uri = server.uri();

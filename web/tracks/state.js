@@ -1,9 +1,10 @@
 // The published page's own state. It has the names that the shared components of app/ use, and only listening and voting.
 import { computed, markRaw, reactive, watch } from 'vue'
 import { canVote, readClips, readStored, readTexts, readVotes, sendVote, visitorId, writeStored } from './api.js'
-import { describeDocuments } from './scripts.js'
+import { validSpeed } from './config.js'
+import { describeDocuments, groupByCardFolder } from './scripts.js'
 
-const STORED = { open: 'listen.open', mine: 'hippie.votes' } // hippie.votes belongs to the page with the box too
+const STORED = { open: 'listen.open', mine: 'hippie.votes', speed: 'hippie.speed' } // votes and speed belong to the page with the box too
 const NONE = { likes: { people: 0, taps: 0 }, dislikes: { people: 0, taps: 0 } }
 
 export const state = reactive({
@@ -13,6 +14,8 @@ export const state = reactive({
   offline: '', // votes cannot be saved now
   canVote,
   open: readStored(STORED.open, ''),
+  wanted: '', // hash of the clip that the address asks for with ?clip=types/<folder>/<mode>/<name>
+  speed: validSpeed(readStored(STORED.speed, 1)),
   playing: null, // { title, voice, file, made, hash, keys }
   mine: readStored(STORED.mine, {}), // path of a clip on the box -> 'like' or 'dislike', the latest one
   votes: {}, // hash of a clip -> { likes: { people, taps }, dislikes: { people, taps } }
@@ -20,6 +23,7 @@ export const state = reactive({
   documents: computed(() => describeDocuments(state.loaded, {})),
   recordings: computed(() => state.loaded.flatMap(({ scripts }) => scripts.map(({ title, tracks }) => ({ ...tracks[0], title })))),
 })
+watch(() => state.speed, (speed) => writeStored(STORED.speed, speed))
 watch(() => state.open, (open) => writeStored(STORED.open, open))
 
 export const countsOf = (hash) => state.votes[hash] ?? NONE
@@ -52,7 +56,7 @@ export const play = (title, voice, track) => { state.playing = { ...track, title
 // The next one in the order of the list.
 export function playNext() {
   const scripts = state.documents.find(({ document }) => document === state.open)?.scripts ?? []
-  const list = [...Map.groupBy(scripts, ({ group }) => group).values()].flat()
+  const list = groupByCardFolder(scripts).flatMap(({ members }) => members)
   const next = list[list.findIndex(({ name }) => name === state.playing?.hash) + 1]
   if (next) play(next.title, next.voice, next.tracks[0])
 }
@@ -60,7 +64,9 @@ export function playNext() {
 function describe({ hash, keys, url }, texts) {
   const { title = keys[0].split('/').at(-1), voice = 'Other', group = '', text = '' } = texts[hash] ?? {}
   const track = { voice: voice || 'Other', file: url, made: 0, change: '', hash, keys }
-  return { name: hash, title, group, text, direction: '', voice: track.voice, tracks: [track], versions: [track] }
+  // The newest event comes last, its folder counts
+  const card = { file: keys.at(-1).replace('/audio/', '') }
+  return { name: hash, title, group, card, text, direction: '', voice: track.voice, tracks: [track], versions: [track] }
 }
 export async function start() {
   try {
@@ -68,6 +74,11 @@ export async function start() {
     const scripts = clips.map((clip) => describe(clip, texts))
     state.loaded = markRaw([...Map.groupBy(scripts, ({ voice }) => voice)].map(([document, own]) => ({ document, scripts: own.map((script) => ({ ...script, document })) })).sort((a, b) => b.scripts.length - a.scripts.length))
     if (!state.loaded.some(({ document }) => document === state.open)) state.open = state.loaded[0]?.document ?? ''
+    const asked = new URLSearchParams(location.search).get('clip')
+    // A clip that moved to another folder since is found by its file name
+    const named = (end) => state.loaded.flatMap((one) => one.scripts).find(({ tracks }) => tracks[0].keys.some((key) => key.endsWith(end)))
+    const wanted = asked && (named(`/audio/${asked}`) ?? named(`/${asked.split('/').at(-1)}`))
+    if (wanted) { state.open = wanted.document; state.wanted = wanted.name; play(wanted.title, wanted.voice, wanted.tracks[0]) }
   } catch { state.error = 'The clips could not be loaded. Reload the page to try again.' }
   state.loading = false
   refreshVotes()

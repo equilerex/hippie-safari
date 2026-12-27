@@ -3,6 +3,7 @@
 #include <emscripten/emscripten.h>
 #include <ArduinoJson.h>
 #include <ctime>
+#include <map>
 #include <memory>
 #include <string>
 
@@ -30,6 +31,9 @@ EM_JS(double, hookPlayClip, (const char* path, int playId), {
   return Module.hooks.playClip(UTF8ToString(path), playId);
 });
 EM_JS(void, hookLog, (const char* line), { Module.hooks.log(UTF8ToString(line)); });
+EM_JS(void, hookSavePosition, (const char* key, const char* value), {
+  Module.hooks.savePosition(UTF8ToString(key), UTF8ToString(value));
+});
 EM_JS(void, hookStopClip, (), { Module.hooks.stopClip(); });
 EM_JS(void, hookDisplay, (const char* line1, const char* line2), {
   Module.hooks.display(UTF8ToString(line1), UTF8ToString(line2));
@@ -140,6 +144,17 @@ private:
   std::string lastWritten;
 };
 
+// The page keeps them in the browser and hands them in before fw_boot()
+class PagePositionStore : public PositionStore {
+public:
+  std::map<std::string, std::string> values;
+  std::string load(const std::string& key) override { return values[key]; }
+  void save(const std::string& key, const std::string& value) override {
+    values[key] = value;
+    hookSavePosition(key.c_str(), value.c_str());
+  }
+} positions;
+
 struct Box {
   ContentManagerImpl content;
   ConfigLoaderImpl config{&content};
@@ -199,6 +214,8 @@ extern "C" {
 
 EMSCRIPTEN_KEEPALIVE void fw_sd_add(const char* path, const char* text) { SD.addFile(path, text); }
 
+EMSCRIPTEN_KEEPALIVE void fw_position(const char* key, const char* value) { positions.values[key] = value; }
+
 // Same order as SystemManagerImpl::initializeSubsystems(). Returns the number of
 // types, 0 if there is no content.
 EMSCRIPTEN_KEEPALIVE int fw_boot(uint32_t nowMs, double epoch) {
@@ -207,6 +224,7 @@ EMSCRIPTEN_KEEPALIVE int fw_boot(uint32_t nowMs, double epoch) {
   NUM_BUTTON_TYPES = MAX_BUTTON_TYPES;
   box.reset(new Box());
   box->playback.setEasterEggState(&box->eggState);
+  box->playback.setPositionStore(&positions);
   if (!box->content.initialize()) return 0;
   g_tuning.loadFromSD();
   box->logger.initialize();
@@ -253,6 +271,12 @@ EMSCRIPTEN_KEEPALIVE void fw_stop() {
   box->playback.endCurrent(EndReason::CLICK);
   box->audio.stop();
   box->display.showStandby();
+}
+// The page changes the speed itself. This is for the log only. changed: somebody moved the slider
+EMSCRIPTEN_KEEPALIVE void fw_speed(int percent, int changed) {
+  if (!box) return;
+  if (changed) box->logger.logSpeedChanged(percent);
+  else box->logger.setClipSpeed(percent);
 }
 // The page is closing: hand over what is still queued
 EMSCRIPTEN_KEEPALIVE void fw_flush_log() {

@@ -38,6 +38,19 @@ export function describeDocuments(documents, { items = [], running = false, revi
   })
 }
 
+// Scripts in the order of the card: the button folders 01, 02, 03, then the easter eggs by name, then what has no folder.
+// A clip that was moved by hand counts where it is now. groups: what the document calls them.
+const KINDS = ['types', 'easter-egg', '']
+export function groupByCardFolder(scripts) {
+  const placeOf = ({ card, group }) => {
+    const [kind, name] = (card?.file ?? card?.folder ?? '').split('/')
+    return KINDS.includes(kind) && name ? { kind, name } : { kind: '', name: group || 'No folder on the card' }
+  }
+  const byFolder = Map.groupBy(scripts, (script) => Object.values(placeOf(script)).join('/'))
+  return [...byFolder].map(([key, members]) => ({ key, ...placeOf(members[0]), members, groups: [...new Set(members.map(({ group }) => group).filter(Boolean))] }))
+    .sort((a, b) => KINDS.indexOf(a.kind) - KINDS.indexOf(b.kind) || (a.kind ? a.name.localeCompare(b.name, 'en', { numeric: true }) : 0))
+}
+
 const oneLine = (text) => text.replace(/\s+/g, ' ').trim()
 
 // Texts with more than one recording: the same script in two documents, or one script in several voices. The newest recording comes first.

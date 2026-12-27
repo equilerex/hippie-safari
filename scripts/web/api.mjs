@@ -54,13 +54,14 @@ function readBody(req, res, limit, use) {
 
 // Events a visitor causes, and the fields docs/telemetry.md lists for them
 const LOG_FIELDS = {
-  2: ['btn', 'type', 'var', 'mode', 'len'],
+  2: ['btn', 'type', 'var', 'mode', 'len', 'speed'],
   3: ['btn', 'var', 'played', 'end'],
   4: ['type', 'mode'],
   11: ['egg', 'var', 'at'],
   12: ['egg', 'played', 'end'],
   13: ['btn', 'hold', 'lock'],
   14: ['type', 'mode'],
+  19: ['speed'],
 };
 
 // Anyone can post here: rebuild each line from known fields instead of storing it

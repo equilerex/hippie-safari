@@ -31,7 +31,7 @@ if (process.platform === 'win32' && fs.existsSync(pythonRoot)) {
 const sources = [
   'web/firmware/web_firmware.cpp',
   ...[
-    'ButtonEdgeProcessor', 'ButtonPinMap', 'ConfigLoaderImpl', 'ContentManagerImpl', 'EasterEggDetectorImpl',
+    'ButtonEdgeProcessor', 'ButtonPinMap', 'CardScanner', 'ClipList', 'ConfigLoaderImpl', 'ContentManagerImpl', 'EasterEggDetectorImpl',
     'InteractionCoordinator', 'ModeConfigParser', 'PlaybackControllerImpl', 'PlaybackLoggerImpl',
     'RuntimeTuning', 'RuntimeTuningJson',
   ].map((name) => `src/${name}.cpp`),

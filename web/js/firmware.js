@@ -1,9 +1,10 @@
 // The only bridge to the compiled firmware. Used by the page and by the tests.
 // createModule: the factory from build/firmware.mjs. millis() and epoch() are the
 // two clocks: millis never jumps, epoch is wall time written as a UTC epoch.
+// positions: what onPosition(key, value) handed out before, so every button goes on where it was.
 const MAX_TEXT = 16000;  // ccall copies strings to the wasm stack. The firmware ignores files over 8 KB.
 
-export async function bootFirmware({ createModule, manifest, millis, epoch, player, onDisplay, onClip, onLog }) {
+export async function bootFirmware({ createModule, manifest, millis, epoch, player, positions = {}, onPosition, onDisplay, onClip, onLog }) {
   const clips = new Map(manifest.clips.map((clip) => [clip.path, clip]));
   const module = await createModule({
     hooks: {
@@ -17,9 +18,11 @@ export async function bootFirmware({ createModule, manifest, millis, epoch, play
           console.warn(error);
           return -1;
         }
-        return clip.durationMs || 0;
+        // Telemetry compares the time heard with this length, so it has to be the length at this speed
+        return (clip.durationMs || 0) / (player.element?.playbackRate || 1);
       },
       log: (line) => onLog?.(line.trim()),
+      savePosition: (key, value) => onPosition?.(key, value),
       stopClip: () => player.stop(),
       display: (line1, line2) => onDisplay?.(line1, line2),
     },
@@ -30,6 +33,7 @@ export async function bootFirmware({ createModule, manifest, millis, epoch, play
 
   for (const clip of manifest.clips) call('fw_sd_add', null, clip.path, '');
   for (const file of manifest.files ?? []) call('fw_sd_add', null, file.path, file.text.slice(0, MAX_TEXT));
+  for (const [key, value] of Object.entries(positions)) call('fw_position', null, key, String(value));
   const typeCount = call('fw_boot', 'number', now(), epoch());
 
   const update = () => call('fw_update', null, now(), epoch());
@@ -50,6 +54,7 @@ export async function bootFirmware({ createModule, manifest, millis, epoch, play
       call('fw_stop', null);
       update();
     },
+    logSpeed: (speed, changed) => call('fw_speed', null, Math.round(speed * 100), changed ? 1 : 0),
     flushLog: () => call('fw_flush_log', null),
     clipFailed(playId) {
       call('fw_clip_failed', null, playId);

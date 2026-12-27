@@ -14,9 +14,10 @@ struct Harness {
   PlaybackLoggerImpl logger{sink};
   PlaybackControllerImpl playback{&content, &config, &logger};
 
-  Harness() {
+  explicit Harness(PositionStore* positions = nullptr, uint8_t clips = 3) {
     resetTestGlobals();
-    content.addTypes(3);
+    content.addTypes(3, clips);
+    playback.setPositionStore(positions);
     logger.initialize();
     playback.setEasterEggState(&eggState);
     playback.initialize();
@@ -312,6 +313,87 @@ void test_replacing_mode_shuts_out_adding_ones() {
     TEST_ASSERT_EQUAL_STRING(clip, h.press(0, NEW_YEAR).c_str());
 }
 
+// Outlives a Harness, like the flash outlives a power cut
+class MemoryPositionStore : public PositionStore {
+public:
+  std::map<std::string, std::string> values;
+  std::string load(const std::string& key) override { return values[key]; }
+  void save(const std::string& key, const std::string& value) override {
+    TEST_ASSERT_LESS_OR_EQUAL(15, key.size());
+    values[key] = value;
+  }
+};
+
+void test_positions_survive_a_power_cut() {
+  MemoryPositionStore flash;
+  {
+    Harness h(&flash);
+    h.press(0);
+    h.press(0);
+    h.press(1);
+  }
+  Harness h(&flash);
+  TEST_ASSERT_EQUAL_STRING("default/A3.wav", h.press(0).c_str());
+  TEST_ASSERT_EQUAL_STRING("default/B2.wav", h.press(1).c_str());
+  TEST_ASSERT_EQUAL_STRING("default/C1.wav", h.press(2).c_str());
+  TEST_ASSERT_EQUAL_STRING("default/A1.wav", h.press(0).c_str());
+}
+
+void test_positions_follow_the_clip_when_the_card_changed() {
+  MemoryPositionStore flash;
+  {
+    Harness h(&flash);
+    h.press(0);  // A2 is next
+    h.press(1);
+    h.press(1);  // B3 is next
+  }
+  Harness h(&flash);
+  auto& a = h.content.types[0].variants;
+  a.insert(a.begin(), "default/A0.wav");
+  h.content.types[1].variants = {"default/B1.wav"};  // B3 is gone, and its place too
+  TEST_ASSERT_EQUAL_STRING("default/A2.wav", h.press(0).c_str());
+  TEST_ASSERT_EQUAL_STRING("default/B1.wav", h.press(1).c_str());
+  TEST_ASSERT_EQUAL_STRING("default/B1.wav", h.press(1).c_str());
+}
+
+void test_position_in_a_time_window_that_closed_goes_on_in_the_defaults() {
+  MemoryPositionStore flash;
+  {
+    Harness h(&flash);
+    addSpecials(h);
+    h.press(0, 0);               // A1, outside every window
+    h.press(0, NEW_YEAR);        // In the friday folder
+  }
+  Harness h(&flash);
+  addSpecials(h);
+  TEST_ASSERT_EQUAL_STRING("default/A2.wav", h.press(0, 0).c_str());
+}
+
+void test_broken_saved_positions_start_at_the_first_clip() {
+  MemoryPositionStore flash;
+  {
+    Harness h(&flash);
+    h.press(0);
+  }
+  for (auto& entry : flash.values) entry.second = "9\nx";
+  Harness h(&flash);
+  TEST_ASSERT_EQUAL_STRING("default/A1.wav", h.press(0).c_str());
+}
+
+void test_egg_positions_survive_a_power_cut() {
+  MemoryPositionStore flash;
+  auto withEgg = [](Harness& h) { h.content.eggs[EasterEggPattern::SOS_MORSE] = {"1.wav", "2.wav", "3.wav"}; };
+  {
+    Harness h(&flash);
+    withEgg(h);
+    h.egg(EasterEggPattern::SOS_MORSE);
+  }
+  Harness h(&flash);
+  withEgg(h);
+  TEST_ASSERT_TRUE(h.egg(EasterEggPattern::SOS_MORSE).find("2.wav") != std::string::npos);
+  TEST_ASSERT_TRUE(h.egg(EasterEggPattern::SOS_MORSE).find("3.wav") != std::string::npos);
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_presses_walk_every_clip_and_wrap);
@@ -333,5 +415,10 @@ int main(int, char**) {
   RUN_TEST(test_append_mode_on_a_button_plays_after_the_defaults);
   RUN_TEST(test_adding_modes_stack_by_priority);
   RUN_TEST(test_replacing_mode_shuts_out_adding_ones);
+  RUN_TEST(test_positions_survive_a_power_cut);
+  RUN_TEST(test_positions_follow_the_clip_when_the_card_changed);
+  RUN_TEST(test_position_in_a_time_window_that_closed_goes_on_in_the_defaults);
+  RUN_TEST(test_broken_saved_positions_start_at_the_first_clip);
+  RUN_TEST(test_egg_positions_survive_a_power_cut);
   return UNITY_END();
 }

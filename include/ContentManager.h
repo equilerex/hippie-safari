@@ -14,7 +14,7 @@ public:
   // Initialize SD card and perform initial content discovery
   virtual bool initialize() = 0;
 
-  // Scan /audio/types/ for content folders and cache results
+  // Read every button and easter egg folder, from the saved list if there is one
   virtual bool discoverContent() = 0;
 
   // Get list of all discovered types
@@ -42,7 +42,6 @@ public:
   virtual bool retrySDMount() = 0;
 
   // Easter egg content
-  virtual bool discoverEasterEggs() = 0;  // Scan /audio/easter-egg/ folders for patterns with .wav files
   // An egg folder in the shape of a button folder, nullptr if it has no clips. Clips
   // directly in it are the normal ones ("x.wav"), a mode folder's are "new-year/x.wav".
   virtual const TypeContent* getEasterEgg(EasterEggPattern pattern) const = 0;

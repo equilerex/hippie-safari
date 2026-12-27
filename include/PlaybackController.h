@@ -6,6 +6,7 @@
 #include <ctime>
 #include "Config.h"
 #include "ContentTypes.h"
+#include "PositionStore.h"
 
 // Picks clips and tracks what is playing (one clip or one egg), so every stop
 // is logged with how long it played and why it ended. The caller drives the
@@ -48,6 +49,9 @@ public:
   virtual bool isInStandby() const = 0;
 
   virtual void setEasterEggState(EasterEggState* eggState) = 0;
+
+  // Set before initialize(). Without one, every start begins at the first clips.
+  virtual void setPositionStore(PositionStore* store) = 0;
 };
 
 

@@ -130,6 +130,9 @@ button:disabled { opacity: 0.45; cursor: default; }
 
 nav { position: fixed; top: 10px; right: 10px; left: 10px; display: flex; justify-content: flex-end; gap: 8px; pointer-events: none; }
 nav > * { pointer-events: auto; }
+#speed { display: flex; justify-content: center; align-items: center; gap: 10px; }
+#speedSlider { width: min(220px, 45vw); padding: 0; border: 0; background: none; accent-color: #e9c58a; }
+#speedValue { min-width: 2.2em; font-variant-numeric: tabular-nums; }
 nav a { display: grid; place-items: center; text-decoration: none; }
 #eventPicker { min-width: 0; flex: 0 1 auto; }
 /* Phones: the event gets its own row */

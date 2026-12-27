@@ -6,6 +6,8 @@ import { createHolds } from './controls.js';
 import { startEditMode } from './edit-mode.js';
 import { chooseEvent, eventUrl, rememberedEvent, rememberEvent } from './events.js';
 import { bootFirmware, SECRET_BUTTON } from './firmware.js';
+import { createSpeedControl } from './speed.js';
+import { readPositions, savePosition } from './positions.js';
 import { createBackendStatus } from './backend-status.js';
 import { createTelemetry } from './telemetry.js';
 import { createTimePanel, prettyName, replacedTitles } from './time-panel.js';
@@ -161,6 +163,10 @@ async function start() {
         : 'Could not load that clip. Reload the page if the card changed.');
     },
   });
+  createSpeedControl({
+    slider: byId('speedSlider'), output: byId('speedValue'), element: player.element,
+    onChanged: (speed) => firmware?.logSpeed(speed, true),
+  });
   // Playing again is the page's own doing. The firmware stays idle, so its clip
   // order and telemetry are as if nothing happened, and any button takes over.
   function toggleStop() {
@@ -185,6 +191,8 @@ async function start() {
     player,
     millis,
     onLog: telemetry.log,
+    positions: readPositions(event.id),
+    onPosition: (key, value) => savePosition(event.id, key, value),
     epoch: () => (panel ? panel.epoch() : wallEpoch()),
     onDisplay: (line1, line2) => {
       display = [line1, line2];
@@ -200,6 +208,7 @@ async function start() {
       votePanel.setClip(playing);
     },
   });
+  firmware.logSpeed(player.element.playbackRate, false);
   if (!firmware.typeCount) throw new Error('No clips on the card. Run: npm run web:sync');
 
   panel = createTimePanel({

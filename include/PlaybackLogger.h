@@ -23,6 +23,9 @@ public:
   virtual void logPlaybackFailed(uint8_t button, const char* variantName) = 0;
   virtual void logEasterEggTriggered(EasterEggPattern pattern, const char* variantName, EggMoment at) = 0;
   virtual void logEasterEggEnded(EasterEggPattern pattern, uint32_t playedMs, EndReason end) = 0;
+  // In percent. Clips that start from now on carry it when it is not 100
+  virtual void setClipSpeed(uint8_t percent) = 0;
+  virtual void logSpeedChanged(uint8_t percent) = 0;
   virtual void logModeChanged(const char* typeName, const char* modeName) = 0;
   // Mode had no matching variants; fell back to "default/" variants
   virtual void logFallbackUsed(const char* typeName, const char* attemptedModeName) = 0;

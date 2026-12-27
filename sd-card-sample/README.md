@@ -7,7 +7,9 @@ How to prepare the card: audio format, folders, time-based clips and tuning. No 
 1. Format the card as FAT32.
 2. Copy `safari-conf.json` and the whole `logs/` folder from here to the card root. The dashboard needs every file in it.
 3. Add your clips in the layout below.
-4. Put the card in and power on. Content is read at boot, so restart after every change.
+4. Put the card in and power on. The first start after a change plays the old list for some seconds, then the box finds the change and restarts once by itself.
+
+The box writes its own `clip-list.txt` to the card root to start faster. Leave it alone. Deleting it is safe, the next start then takes about 15 s.
 
 ## Audio format
 
@@ -143,7 +145,7 @@ What the current card plays, with 615 clips. The clips are not in the repository
 | `SECRET_BUTTON/new-year` | 1 to 3 January | After the normal secret clips. Holds the normal clips of buttons 2, 3 and 7 while a voice has them |
 | `borderland-fridays` | Fridays 07:00 to Saturday 06:00, July and August 2027 | Instead of the normal intros |
 
-All of this follows the clock of the box, so check it before the event. For another year, change the dates in each `config.json`.
+All of this follows the clock of the box. The dashboard shows it under **Settings** and sets it from your phone. For another year, change the dates in each `config.json`.
 
 ## Easter eggs
 
@@ -153,10 +155,14 @@ Timed folders work here too: `easter-egg/SECRET_BUTTON/new-year/` with clips and
 
 ## Tuning
 
-`safari-conf.json` sets button and gesture timings. A missing key or file keeps the built-in default.
+`safari-conf.json` sets the volume, the talking speed and the button and gesture timings. A missing key or file keeps the built-in default.
+
+The dashboard and the welcome page change volume and speed too and write them here. If this file has a mistake in it, the box plays at 80 % and leaves the file as it is.
 
 | Key | Default | Meaning |
 |---|---|---|
+| `volumePercent` | 80 | Volume, 15 to 100. Anything else counts as 80 |
+| `speedPercent` | 100 | Talking speed, 100 to 200. Mono clips only. Anything else counts as 100 |
 | `buttonDebounceMs` | 50 | Ignore contact noise shorter than this |
 | `buttonClickMaxHoldMs` | 1000 | Longest hold that still plays a clip |
 | `gestureGapMs` | 300 | Quiet time that ends a gesture |
@@ -177,7 +183,7 @@ Timed folders work here too: `easter-egg/SECRET_BUTTON/new-year/` with clips and
 
 The box writes one file per day, `logs/YYYY-MM-DD.json`. Two ways to see them:
 
-- **On the spot:** join the `hippySafari` Wi-Fi, no password, and open `http://192.168.4.1`. A playing clip can stutter while the page loads.
+- **On the spot:** join the `hippySafari` Wi-Fi, no password. A welcome page with a button to the dashboard opens. If it does not, open `http://192.168.4.1`.
 - **On a computer:** open `logs/index.html` from the card and pick the log files.
 
 Before an event, delete the dated `.json` files and `unsynced.json`, or the dashboard counts your tests too. Keep `index.html`, `highcharts.js`, `heatmap.js`, `camp.webp` and `keymap.json`.

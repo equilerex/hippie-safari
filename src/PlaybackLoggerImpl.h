@@ -27,6 +27,8 @@ public:
   void logPlaybackFailed(uint8_t button, const char* variantName) override;
   void logEasterEggTriggered(EasterEggPattern pattern, const char* variantName, EggMoment at) override;
   void logEasterEggEnded(EasterEggPattern pattern, uint32_t playedMs, EndReason end) override;
+  void setClipSpeed(uint8_t percent) override { clipSpeed = percent; }
+  void logSpeedChanged(uint8_t percent) override;
   void logModeChanged(const char* typeName, const char* modeName) override;
   void logFallbackUsed(const char* typeName, const char* attemptedModeName) override;
   void logSDError(const char* message) override;
@@ -97,6 +99,7 @@ private:
   bool lastWriteFailed = false;
   uint8_t consecutiveFlushFailures = 0;
   uint32_t failedWriteCount = 0;
+  uint8_t clipSpeed = DEFAULT_SPEED_PERCENT;
   uint32_t lastSuccessfulFlushMs = 0;
   char lastError[256] = {0};
 };

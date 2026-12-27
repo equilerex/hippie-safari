@@ -100,6 +100,9 @@ main { flex: 1; min-height: 0; width: 100%; max-width: 100rem; margin-inline: au
 .hud { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.5rem; padding: .75rem 1.25rem; background: var(--surface-readout); border-bottom: 1px solid var(--border-panel); box-shadow: 0 1px 0 var(--glow-magenta); }
 .hud__name { font: 700 1.25rem/1 var(--font-display); letter-spacing: .02em; text-transform: uppercase; text-shadow: 0 0 14px var(--glow-magenta); }
 .hud__nav { display: flex; flex-wrap: wrap; gap: .5rem; }
+.speed { display: inline-flex; align-items: center; gap: .5rem; font-size: var(--text-sm); }
+.speed input { width: 7rem; accent-color: var(--text-accent); }
+.speed output { min-width: 2.2em; font-variant-numeric: tabular-nums; }
 .hud__count { color: var(--text-accent); font-variant-numeric: tabular-nums; }
 .hud__run { display: flex; align-items: center; gap: 1rem; margin-left: auto; font-size: var(--text-sm); }
 .hud__summary { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .3rem .6rem; color: var(--text-primary); text-decoration: none; }
@@ -136,7 +139,12 @@ main { flex: 1; min-height: 0; width: 100%; max-width: 100rem; margin-inline: au
 .scripts { flex: 1; min-height: 0; }
 .scripts__search { flex: 1 1 10rem; width: auto; max-width: 18rem; margin-left: auto; }
 .scripts__list { position: relative; flex: 1; min-height: 0; overflow-y: auto; }
-.scripts__list .group { position: sticky; top: 0; z-index: 1; border-top: 0; }
+.folder { --folder: var(--led-cyan); }
+.folder--egg { --folder: var(--led-amber); }
+.folder--none { --folder: var(--led-off); }
+.folder + .folder { margin-top: 2rem; }
+.scripts__list .group { position: sticky; top: 0; z-index: 1; gap: .25rem 1rem; padding-block: .8rem; border-block: 2px solid var(--folder); border-left: 6px solid var(--folder); background: color-mix(in srgb, var(--folder) 16%, var(--surface-panel)); font: 700 1.25rem/1.2 var(--font-display); }
+.group__named { flex: 1; min-width: 0; color: var(--text-muted); font: 400 var(--text-sm)/1.3 var(--font-read); }
 :is(.scripts, .variants) > .actions { padding: .75rem 1rem; background: var(--surface-chrome); border-top: 1px solid var(--key-rim); border-radius: 0 0 var(--radius-panel) var(--radius-panel); }
 
 .script { border-bottom: 1px solid var(--border-subtle); }

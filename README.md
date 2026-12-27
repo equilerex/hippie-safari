@@ -104,7 +104,7 @@ Keys `1` to `0` are the buttons from left to right, `E` is the secret one and `S
 
 ## Dashboard
 
-Join the box's `hippySafari` Wi-Fi network and open `http://192.168.4.1`. The network has no password, so visitors can open it too. The page only shows what was played, nothing can be changed there.
+Join the box's `hippySafari` Wi-Fi network. A welcome page opens with a button to the dashboard. If it does not, open `http://192.168.4.1`. The network has no password, so visitors can open it too. **Settings**, at the bottom, has the volume (15 to 100 %) and the clock of the box. Visitors can change those as well.
 
 <div align="center">
 <img src="docs/dashboard.webp" alt="Telemetry dashboard with visits, listening time and easter eggs found" width="80%"><br>
@@ -112,8 +112,6 @@ Join the box's `hippySafari` Wi-Fi network and open `http://192.168.4.1`. The ne
 </div>
 
 It shows which clips people finish, which they skip and when, what they press next, which eggs were found over time, and when the box was down. Log files from the card can also be opened in it on a computer. The web version has the same dashboard under **Telemetry**.
-
-Opening it can make a playing clip stutter for a few seconds, because the box sends the page and plays sound at the same time.
 
 ## How it works
 

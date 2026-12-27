@@ -20,7 +20,7 @@ flowchart LR
     end
     ic --> ap["AudioPlayerImpl<br>ES8388"]
     ic --> dm["DisplayManagerImpl<br>OLED"]
-    pc --> cm["ContentManagerImpl<br>SD scan"]
+    pc --> cm["ContentManagerImpl<br>clip list"]
     lg --> sd["SdLogSink<br>/logs"]
     sd --> web["WebServerManagerImpl<br>Wi-Fi AP, dashboard"]
 ```
@@ -46,14 +46,15 @@ Interfaces are in `include/`, implementations in `src/`.
 | `PlaybackControllerImpl` | Clip index per button and per egg, and why each clip ended |
 | `ConfigLoaderImpl` | Which mode is active at a given time |
 | `ModeConfigParser` | `config.json` to time windows |
-| `ContentManagerImpl` | SD mount, folder scan at boot, clip paths |
+| `ContentManagerImpl` | SD mount, clip list (saved one or a scan), clip paths. `CardScanner` walks the card, `ClipList` turns its lines into buttons and eggs |
 | `PlaybackLoggerImpl` | Event queue, JSON lines, daily files, degraded state |
 | `LogFlushPolicy` | When the queue may be written |
 | `SdLogSink` | SD writes for the logger, behind `ILogSink` |
 | `RtcManagerImpl` | DS3231 |
 | `DisplayManagerImpl` | OLED screens |
-| `WebServerManagerImpl` | Wi-Fi access point, dashboard files, `/logs/list`, `/health` |
-| `RuntimeTuning` | Gesture and button timings, overridden by `/safari-conf.json` |
+| `WebServerManagerImpl` | Wi-Fi access point, welcome page that opens when a phone joins, dashboard files, `/logs/list`, `/health`, `/volume`, `/speed`, `/clock` |
+| `SpeechStretcher` | Faster speech at the same pitch, plain C++ |
+| `RuntimeTuning` | Volume, talking speed, gesture and button timings, overridden by `/safari-conf.json`. Volume and speed are written back to it |
 | `ButtonPinMap` | Button index to chip and port, shared with the web build |
 
 ## Web version
@@ -70,13 +71,16 @@ For firmware changes:
 
 The order in `SystemManagerImpl::initializeSubsystems()` matters.
 
-1. External I2C bus, then content scan. No SD card or no content means standby.
-2. RTC. `RtcManagerImpl` sets the system clock from it, and `now()` reads that running clock. The logger stamps events with `time(nullptr)`, so it must start after this.
-3. `safari-conf.json`, then the logger.
-4. Audio, buttons, OLED, playback.
+1. OLED with a progress bar, so the box does not look dead. Then the external I2C bus.
+2. Clip list: `/clip-list.txt` from the card (0.3 s) when its hash fits, else a scan (about 10 s) that writes it. No SD card or no content shows the problem on the OLED and means standby.
+3. RTC. A time before the firmware's build time is set to the build time. `RtcManagerImpl` sets the system clock from it, and `now()` reads that running clock. The logger stamps events with `time(nullptr)`, so it must start after this.
+4. `safari-conf.json`, then the logger.
+5. Audio, OLED pins again, buttons, playback with the positions from flash (`PositionStore`).
 
 > [!WARNING]
 > `rtc.begin()` and `audioKit->begin()` reset the external I2C pins. `extI2C.begin(18, 23)` and `delay(50)` must follow both, or the buttons die with error 263.
+
+After boot, `checkCardWhenQuiet()` scans the card in small steps while nobody uses the box. When two scans in a row differ from the saved list in the same way, it deletes the list and restarts once. Two, so one bad read never restarts the box.
 
 ## Clip choice
 
@@ -88,11 +92,14 @@ On each click `PlaybackControllerImpl` asks `ConfigLoaderImpl` for the button's 
 - Easter eggs use the same code: an egg folder is a `TypeContent` whose normal clips have no folder. `openModes` tells when its list changed.
 - When `openModes` of a button changes, its index goes to 0 and `defaultStart` takes over `nextDefault`: the `default/` clips are rotated so they go on where they were left. Other buttons are not touched.
 - `RtcManager::now()` returns 0 without a working RTC, and no window opens at 0. The system clock may still hold the build time then, so never use it to choose a mode.
+- Positions are saved by clip name, not number, so they survive a changed card. The browser build keeps them in localStorage.
 
 ## Constraints
 
-- **One thread.** Everything runs in `loop()`. Anything that blocks delays audio.
+- **One thread.** Everything runs in `loop()`. Anything that blocks delays audio. Dashboard files are sent 1 KB at a time with `serveVisitors()` in between. A loop frozen for 60 s restarts the box (`main.cpp`), the log then says `BOOT` with `wdt`.
+- **Talking speed ends at 2x.** The card gives 116 KB/s at 1 MHz. 2x needs 88, 2.5x would need 110. A clip at 1x plays through the library decoder, a faster one through `processFast()`. While a dashboard file loads, a fast clip goes first (`needsTime()`).
 - **The OLED is drawn once per clip.** It is on bit-banged I2C, which blocks the CPU. Animations or progress bars make audio stutter.
+- **The card scan reads names only.** `openNextFile()` opens each file and took 71 s for 615 clips. Use `getNextFileName()`.
 - **SD writes wait for quiet.** `LogFlushPolicy` flushes 5 s after audio and input stop, or every 20 s while silent. At 80 of 100 queued events it writes even during playback.
 - **Firmware logs raw facts.** Sessions and every other interpretation belong to the dashboard. Event ids are never renumbered or reused ([event list](../docs/telemetry.md)).
 - **Interaction code talks to interfaces only.** That is what lets the host tests run it.

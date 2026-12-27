@@ -49,7 +49,7 @@ All buttons connect a PCF8574 port to GND. Pressed reads low.
 | 15 | SD MOSI | |
 | 18 | External I2C SDA | Also onboard key 5 |
 | 19 | PCF8574 interrupt | Pull-up, falling edge. Also onboard key 3 |
-| 21 | Amplifier enable | **HIGH = on** |
+| 21 | Amplifier enable | **HIGH = on**. Off between clips, so the speaker does not play board noise. Does not switch the 3.5 mm output |
 | 22 | OLED SCL | |
 | 23 | External I2C SCL | Also onboard key 4 |
 | 25 | I2S word select | |

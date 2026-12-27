@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { bootFirmware, SECRET_BUTTON } from '../../../web/js/firmware.js';
 import { createHolds } from '../../../web/js/controls.js';
 import { buildShortcuts, replacedTitles } from '../../../web/js/time-panel.js';
+import { readPositions, savePosition } from '../../../web/js/positions.js';
 import { epochFromInput, wallEpoch } from '../../../web/js/wallclock.js';
 
 const build = new URL('../../../web/build/firmware.mjs', import.meta.url);
@@ -42,11 +43,13 @@ function card() {
   };
 }
 
-async function boot(start = at('2026-06-01T12:00')) {
+async function boot(start = at('2026-06-01T12:00'), positions = {}) {
   const box = { millis: 100000, epoch: start, played: [], display: [], log: [], playId: 0 };
   box.firmware = await bootFirmware({
     createModule,
     manifest: card(),
+    positions,
+    onPosition: (key, value) => { positions[key] = value; },
     millis: () => box.millis,
     epoch: () => box.epoch,
     player: {
@@ -243,4 +246,21 @@ test('the page stop is logged as a cut off clip and the order goes on', async ()
   assert.deepEqual(ends.map((line) => line.end), ['click']);
   assert.ok(ends[0].played >= 3000);
   assert.equal(box.log.filter((line) => line.evt === 2).length, 2);
+});
+
+test('buttons go on where they were after the page is opened again', async () => {
+  const kept = new Map();
+  const storage = { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, value) };
+  const positions = {};
+  const first = await boot(undefined, positions);
+  first.click(0);
+  for (const [key, value] of Object.entries(positions)) savePosition('summer', key, value, storage);
+  assert.ok(Object.keys(positions).length > 0);
+
+  const second = await boot(undefined, readPositions('summer', storage));
+  second.click(0);
+  assert.match(second.played.at(-1), /A2/);
+  assert.deepEqual(readPositions('winter', storage), {}, 'every event has its own positions');
+  storage.setItem('hippie.positions.summer', 'junk');
+  assert.deepEqual(readPositions('summer', storage), {});
 });

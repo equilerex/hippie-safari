@@ -148,6 +148,7 @@ void PlaybackLoggerImpl::logPlaybackStarted(uint8_t button, const char* typeName
   line.text("var", variantName, 96);
   line.text("mode", modeName, 32);
   line.number("len", lengthMs);
+  if (clipSpeed != DEFAULT_SPEED_PERCENT) line.number("speed", clipSpeed);
   enqueue(line);
 }
 
@@ -180,6 +181,13 @@ void PlaybackLoggerImpl::logEasterEggEnded(EasterEggPattern pattern, uint32_t pl
   line.number("egg", (uint8_t)pattern);
   line.number("played", playedMs);
   line.text("end", getEndReasonName(end), 8);
+  enqueue(line);
+}
+
+void PlaybackLoggerImpl::logSpeedChanged(uint8_t percent) {
+  clipSpeed = percent;
+  Line line = startLine(EventType::SPEED_CHANGED);
+  line.number("speed", percent);
   enqueue(line);
 }
 
@@ -376,7 +384,8 @@ void PlaybackLoggerImpl::writeKeymap() {
       "    \"13\": \"BUTTON_RELEASED\",\n"
       "    \"14\": \"FALLBACK_USED\",\n"
       "    \"15\": \"BOOT\",\n"
-      "    \"16\": \"HEARTBEAT\"\n"
+      "    \"16\": \"HEARTBEAT\",\n"
+      "    \"19\": \"SPEED_CHANGED\"\n"
       "  },\n"
       "  \"easterEggPatterns\": {\n";
   for (uint8_t i = 1; i < EASTER_EGG_PATTERN_COUNT; i++) {
@@ -388,7 +397,7 @@ void PlaybackLoggerImpl::writeKeymap() {
   keymap +=
       "  },\n"
       "  \"schema\": \"ts=unix_epoch_s, up=ms_since_boot, evt=eventType, btn=button, type=folder, clip=index, "
-      "var=folder/file (eggs: file), len=clip_ms, played=ms, end=done|click|egg|error, egg=patternId, "
+      "var=folder/file (eggs: file), len=clip_ms at its speed, speed=percent (missing: 100), played=ms, end=done|click|egg|error, egg=patternId, "
       "at=press|release|settle|hold, hold=ms, lock=press_during_egg_lockout\"\n"
       "}\n";
 

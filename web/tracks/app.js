@@ -2,6 +2,7 @@ import { createApp } from 'vue'
 import PanelBox from './components/panel-box.js'
 import PlayButton from './components/play-button.js'
 import PlayerDeck from './components/listen-deck.js'
+import SpeedSlider from './components/speed-slider.js'
 import StatusLight from './components/status-light.js'
 import VoteButtons from './components/vote-buttons.js'
 import { myVote, start, state } from './state.js'
@@ -16,7 +17,7 @@ const views = [
 const viewInAddress = () => views.find(({ id }) => id === location.hash.slice(1))?.id ?? views[0].id
 
 const app = createApp({
-  components: { PlayerDeck },
+  components: { PlayerDeck, SpeedSlider },
   data: () => ({ state, view: viewInAddress() }),
   computed: { voted() { return state.recordings.filter(myVote).length } },
   created() {
@@ -27,6 +28,7 @@ const app = createApp({
   template: /* html */ `
   <header class="hud">
     <h1 class="hud__name">Hippie Safari tracks</h1>
+    <speed-slider />
     <nav class="hud__nav" aria-label="Views">
       <a v-for="{ id, name } in views" :key="id" class="key key--small" :href="'#' + id" :aria-current="view === id ? 'page' : undefined">
         <status-light :state="view === id ? 'making-steady' : 'none'" />{{ name }}

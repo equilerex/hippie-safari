@@ -99,6 +99,17 @@ void test_long_and_odd_names_stay_valid_json() {
   TEST_ASSERT_EQUAL(1, doc["len"].as<int>());
 }
 
+void test_speed_is_on_clips_only_when_it_is_not_normal() {
+  Harness h;
+  h.logger.logPlaybackStarted(1, "02_b", "default/01.wav", "default", 9000);
+  h.logger.logSpeedChanged(150);
+  h.logger.logPlaybackStarted(1, "02_b", "default/01.wav", "default", 6000);
+  std::vector<std::string> lines = h.lines();
+  TEST_ASSERT_TRUE(lines.at(0).find("speed") == std::string::npos);
+  TEST_ASSERT_TRUE(lines.at(1).find("\"evt\":19,\"speed\":150}") != std::string::npos);
+  TEST_ASSERT_TRUE(lines.at(2).find("\"len\":6000,\"speed\":150}") != std::string::npos);
+}
+
 void test_keymap_lists_every_egg_under_its_id() {
   Harness h;
   DynamicJsonDocument doc(4096);
@@ -224,6 +235,7 @@ int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_every_event_is_valid_json_with_its_fields);
   RUN_TEST(test_long_and_odd_names_stay_valid_json);
+  RUN_TEST(test_speed_is_on_clips_only_when_it_is_not_normal);
   RUN_TEST(test_keymap_lists_every_egg_under_its_id);
   RUN_TEST(test_queue_overflow_drops_the_oldest);
   RUN_TEST(test_failed_write_keeps_events_and_logs_the_outage);

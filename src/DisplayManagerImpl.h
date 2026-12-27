@@ -16,6 +16,7 @@ private:
   U8G2_SH1106_128X64_NONAME_F_SW_I2C* display = nullptr;
   TwoWire* bus = nullptr;
   bool available = false;
+  bool startingShown = false;
   char lastError[256] = {0};
 
   // Helper: truncate filename to fit on display
@@ -31,6 +32,11 @@ public:
   void showStandby() override;
   void showDebug(const char* line1, const char* line2 = nullptr) override;
   void clear() override;
+
+  // The start screen with a progress bar, 0 to 100. Later calls only redraw the bar.
+  void showStarting(uint8_t percent);
+  // The audio driver takes over the pins of the display. Call after it has started.
+  void restorePins();
   const char* getLastError() const override;
 };
 

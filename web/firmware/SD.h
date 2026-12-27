@@ -35,6 +35,12 @@ public:
     if (!node || nextChild == node->children.end()) return File();
     return File((nextChild++)->second);
   }
+  // The board's version returns the full path as a String. Both have length() and c_str()
+  std::string getNextFileName(bool* isDirectory) {
+    File next = openNextFile();
+    *isDirectory = next.isDirectory();
+    return next.name();
+  }
   void rewindDirectory() {
     if (node) nextChild = node->children.begin();
   }

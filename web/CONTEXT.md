@@ -39,6 +39,9 @@ Build, sync, serve, test and publish scripts are in `scripts/web/`.
 - One SD folder per event, exactly what was on its card. A new event is a folder plus a line in `events.json`. No tags to keep in step.
 - MP3s are named by a hash of the source and shared, so a clip used at several events is stored and published once.
 - `?event=<id>` picks the event, then the last choice (localStorage), then the default. Changing it reloads the page, like swapping the card.
+- Where each button is in its clips is kept per event in the browser (`js/positions.js`). The firmware makes the values, the page only stores them.
+- Clip names under "Most skipped clips" on the published dashboard open `tracks/?clip=<path>`. The box has no internet, so there they are plain text.
+- Talking speed (`js/speed.js`, 1x to 2.5x) is `playbackRate` of the browser. The firmware only logs it. The Tracks page shares the saved value.
 - Votes are shared: a clip at the same path has one tally across events.
 
 ## Stop, play again, telemetry

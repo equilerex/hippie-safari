@@ -19,7 +19,7 @@ Each button has its own index into its own clip list.
 | Click | Plays the clip at the index, then moves to the next. Wraps at the end |
 | Other buttons, clip end, easter eggs | Kept |
 | One of the button's timed folders opens or closes | The timed clips start from their first. The clips of `default/` go on where they were left |
-| Power loss | Back to the first clip. Indices live in RAM |
+| Power loss | Goes on where it was. The next clip is saved in the box's own memory at every press, by file name. If that file is gone, the clip at the same place in the list plays, or the first one. If the timed folder closed meanwhile, `default/` goes on where it was |
 
 Example: press A, B, A. The box plays A1, B1, A2.
 
@@ -72,7 +72,7 @@ For an occasion such as New Year. The clips are **added** to what the button pla
 
 - Time comes from the DS3231 RTC, which keeps running without power.
 - The box uses local wall-clock time and has no time zone or daylight saving. The `Z` in `startDateTime` is required but means nothing: write local time.
-- An RTC that lost power or reads earlier than 2025 is set to the firmware's build time at boot. A plausible but wrong RTC is not corrected.
+- An RTC that lost power or reads earlier than the firmware's build time is set to that time at boot. One that runs ahead is not corrected, the dashboard shows it as wrong and can set it.
 
 ## Easter eggs
 

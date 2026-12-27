@@ -59,6 +59,6 @@ Every egg except `SECRET_BUTTON` locks all input for `eggLockoutMs` (3000). The 
 | `ContentManagerImpl` | finds egg folders at boot, hands out variants |
 | `PlaybackControllerImpl` | plays the variant, logs triggered and ended |
 
-Variant index per egg is kept in RAM. Power loss and a change of the egg's timed folders reset it.
+The next variant of each egg survives power loss, like the buttons. A change of the egg's timed folders resets it.
 
 Tuning keys live in `safari-conf.json` on the SD card (`RuntimeTuning`).

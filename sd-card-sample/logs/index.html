@@ -60,6 +60,19 @@
 
   .desk { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; }
   .controls { display: flex; flex-wrap: wrap; gap: 1rem 1.25rem; align-items: flex-end; }
+  #boxSettings { align-items: flex-start; }
+  #boxSettings output { color: var(--ivory); font-size: 1.15rem; }
+  #boxSettings input { width: 16rem; padding: 0; border: 0; background: none; accent-color: #d6b46d; }
+  #boxNote { flex-basis: 100%; margin: 0; }
+  #keep { padding-bottom: 1.25rem; margin-bottom: 1rem; border-bottom: 1px solid var(--brass); }
+  #keep h2 { font-size: 1.375rem; margin: 1rem 0 .5rem; }
+  #keep ol { padding-left: 1.25rem; margin: 0 0 1.5rem; } #keep li { margin: .75rem 0; } #keep li button { display: block; margin-top: .5rem; }
+  #keep p { max-width: 60ch; margin: 0 0 .75rem; } #keep a { color: var(--ivory); }
+  #greeting { margin: 1.5rem 0 0; padding-top: 1rem; border-top: 1px solid var(--brass); color: var(--sand); text-align: center; }
+  #settings .note { color: var(--sand); max-width: 60ch; }
+  #settings .note a { color: var(--ivory); }
+  #greeting a { display: inline-block; padding: .4rem 0; color: var(--ivory); }
+  #boxNote:empty { display: none; }
   .controls label { display: flex; flex-direction: column; gap: .3rem; font-size: .95rem; color: var(--sand); max-width: 100%; }
   input, button, #back, #pickLogs { font: inherit; font-size: 1rem; min-height: 44px; max-width: 100%; padding: .45rem .75rem; border: 1px solid var(--brass); border-radius: 2px; background: #0004; color: var(--ivory); color-scheme: dark; }
   input[type="number"] { width: 8rem; }
@@ -90,13 +103,14 @@
   /* A photo opens each part */
   .band { position: relative; overflow: hidden; margin-top: 1.25rem; min-height: 205px; display: flex; align-items: flex-end; scroll-margin-top: 48px; border-bottom: 3px double var(--brass); background: #1b110b; }
   /* Crops of the photo in the header, so there is no second file to load */
-  .band.panel, .band.glasses { background: #1b110b url(./camp.webp) no-repeat 84% 73% / 170%; }
+  .band.canvas, .band.panel, .band.glasses { background: #1b110b url(./camp.webp?v=8672a7c7) no-repeat 84% 73% / 170%; }
+  .band.canvas { background-position: 60% 0; }
   .band.glasses { background-position: 100% 100%; }
   .band > div { position: relative; width: 100%; padding: 3rem 1rem .9rem; background: linear-gradient(#0000, #120a06d9 70%); }
   .band p { font-size: 1.0625rem; color: #f1e7cf; }
   @media (min-width: 700px) {
     .band { min-height: 250px; } .band > div { padding: 5rem 1.75rem 1.25rem; }
-    .band.panel { background-position: 0 66%; background-size: 100%; } .band.glasses { background-position: 0 97%; background-size: 100%; }
+    .band.canvas { background-position: 0 4%; background-size: 100%; } .band.panel { background-position: 0 66%; background-size: 100%; } .band.glasses { background-position: 0 97%; background-size: 100%; }
   }
   .band.plain { min-height: 0; background: none; }
   .band.plain > div { padding: 1.5rem 0 .75rem; background: none; }
@@ -178,26 +192,26 @@
   .level2 { --shell: #8da5b8; --speck: #3a2a20; } .level3 { --shell: #d0a044; --speck: #6e3410; }
   .missing .shell { fill: #0003; stroke: #cbb891; stroke-width: 1.5; stroke-dasharray: 3 4; }
 </style>
-<script src="./highcharts.js"></script>
-<script src="./heatmap.js"></script>
+<script src="./highcharts.js?v=e1b71903"></script>
+<script src="./heatmap.js?v=955db0a1"></script>
 </head>
 <body>
 <header id="top">
   <a id="back" hidden>Back to the box</a>
   <h1><span>Hippy Safari</span> <small>Analytics</small></h1>
-  <img src="./camp.webp" width="1100" height="1125" alt="The box at night: ten lit buttons, brass opera glasses, binoculars and a leather journal in lamp light">
+  <img src="./camp.webp?v=8672a7c7" width="1100" height="1125" alt="The box at night: ten lit buttons, brass opera glasses, binoculars and a leather journal in lamp light">
 </header>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><clipPath id="eggClip"><path d="M30 3C45 3 57 28 57 46a27 27 0 0 1-54 0C3 28 15 3 30 3z"/></clipPath><radialGradient id="eggShade" cx=".36" cy=".34" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#1d0f06" stop-opacity=".6"/></radialGradient></defs></svg>
 <main>
   <nav aria-label="Sections"><a href="#top">Overview</a><a href="#when">When</a><a href="#what">Buttons</a><a href="#how">Listening</a><a href="#found">Eggs</a><a class="boxOnly" href="#box">Box</a></nav>
   <div class="desk">
     <div id="status" role="status">Select log files to begin.</div>
-    <a id="pickLogs" href="#settings">Open log files</a>
+    <a id="pickLogs" href="#keep">Open a file from the box</a>
   </div>
   <div class="tiles" id="tiles"></div>
   <a class="tray" href="#found"><span>Egg collection, easy to very hard</span><span id="eggTray"></span></a>
 
-  <div class="band plain" id="when"><div><h2>When they come</h2><p>The days and hours the crowd finds the post.</p></div></div>
+  <div class="band canvas" id="when"><div><h2>When they come</h2><p>The days and hours the crowd finds the post.</p></div></div>
   <section class="plate full baize" id="activity">
     <h3>Activity over time</h3>
     <p class="note">Drag or pinch sideways to zoom. Click a name in the legend to hide its line.</p>
@@ -251,6 +265,12 @@
     <p class="note">How long they listened before the clip stopped, and what they did then.</p>
     <div id="moveOn"></div>
   </section>
+  <section class="plate full" id="tempo">
+    <h3>Talking speed</h3>
+    <p class="note">The average speed of the clips that played, and how often somebody changed it.</p>
+    <p id="speedSummary"></p>
+    <div id="speeds"></div>
+  </section>
   <section class="plate full" id="visits">
     <h3>Sessions</h3>
     <p class="note">Sequence score: share of clip changes that stay on a button, or move to the next button after hearing all its clips.</p>
@@ -296,20 +316,41 @@
   </section>
 </main>
 <footer>
-  <details id="settings" open>
-    <summary>Settings, log files and export</summary>
+  <section id="keep">
+    <div id="keepSave">
+      <h2>See this later on the live site</h2>
+      <ol>
+        <li>Save everything you see here as one file. <button id="save">Save telemetry file</button></li>
+        <li>When you have internet again, open <a href="https://safari.jookoi.com/telemetry/">safari.jookoi.com/telemetry</a>.</li>
+        <li>Tap <b>Open a file from the box</b> there and choose the file.</li>
+      </ol>
+    </div>
+    <div id="keepOpen">
+    <h2 id="openTitle">Open a file from the box</h2>
+    <p id="openHelp">On the box, tap <b>Save telemetry file</b> at the bottom of its dashboard. Choose that file here to see the real box instead of the web visits. It stays on your device, nobody else sees it.</p>
+    <input type="file" id="files" multiple accept=".json" aria-labelledby="openTitle">
+    </div>
+  </section>
+  <details id="settings">
+    <summary>Settings</summary>
+    <div class="controls" id="boxSettings" hidden>
+      <label>Volume <output id="volumeNow" for="volume"></output> <input type="range" id="volume" min="15" max="100" step="5"></label>
+      <label id="speedLabel" hidden>Talking speed <output id="speedNow" for="speed"></output> <input type="range" id="speed" min="100" max="200" step="10"></label>
+      <label>Clock of the box <output id="clockNow"></output> <button id="setClock">Set from this device</button></label>
+      <p id="boxNote" role="status"></p>
+    </div>
     <div class="controls">
-      <label>Log files <input type="file" id="files" multiple accept=".json"></label>
       <label>New session after (seconds without a press) <input type="number" id="sessionGapSec" value="90" min="10" step="10"></label>
       <label>Skip counts from (ms listened) <input type="number" id="minListenMs" value="2000" min="0" step="500"></label>
       <button id="export">Export sessions CSV</button>
     </div>
   </details>
+  <p id="greeting">Greetings from Joosep and Annaka. <br>Press the buttons online: <a href="https://safari.jookoi.com">safari.jookoi.com</a><br>Live telemetry: <a href="https://safari.jookoi.com/telemetry/">safari.jookoi.com/telemetry</a><br>How the box is made: <a href="https://github.com/equilerex/hippie-safari">github.com/equilerex/hippie-safari</a></p>
 </footer>
 
 <script>
 const EVT = { STARTED: 2, ENDED: 3, SD_ERROR: 5, SD_RECOVERED: 6, CONFIG_ERROR: 7,
-  EGG: 11, PRESS: 13, FALLBACK: 14, BOOT: 15, HEARTBEAT: 16 };
+  EGG: 11, PRESS: 13, FALLBACK: 14, BOOT: 15, HEARTBEAT: 16, SPEED: 19 };
 const EGG_NAMES = { 1: 'SECRET_BUTTON', 2: 'ASCENDING_SWEEP', 3: 'SOS_MORSE', 4: 'HAMMER_SINGLE', 5: 'TEAM_EFFORT',
   6: 'FAST_CLICK_PAIR', 7: 'LONG_HOLD_SUSTAINED', 8: 'MULTI_HOLD', 9: 'ALL_BUTTONS_HELD', 10: 'CHAOS_BURST',
   11: 'MULTI_CLICK', 12: 'DESCENDING_SWEEP' };
@@ -317,6 +358,9 @@ const SECRET_BUTTON = 255;
 const HEARTBEAT_LIMIT_S = 65 * 60;
 const CLOCK_SET_TS = 1577836800;  // 2020-01-01, anything earlier means the clock was unset
 const NEEDS_NEW = 'Needs logs from the current firmware.';
+
+// The published dashboard, not the one on the box or a file
+const onSite = location.pathname.startsWith('/telemetry/');
 
 let events = [];
 let skippedLines = 0;
@@ -399,21 +443,31 @@ function nameEnds() {
 function unpackEvents({ start, names, clips, rows }) {
   let ts = start;
   const clip = id => {
-    const [btn, type, file, mode, len] = clips[id];
-    return { btn, type: names[type], var: file, mode: names[mode], len };
+    const [btn, type, file, mode, len, speed] = clips[id];
+    return { btn, type: names[type], var: file, mode: names[mode], len, speed };
   };
   return rows.map(([evt, seconds, sid, ...row]) => {
     ts += seconds;
     if (evt === EVT.STARTED) return { ts, evt, sid, ...clip(row[0]) };
     if (evt === EVT.ENDED) return { ...(row.length > 2 && clip(row[2])), ts, evt, sid, played: row[0], end: names[row[1]] };
     if (evt === EVT.EGG) return { ts, evt, sid, egg: row[0], at: names[row[1]] };
+    if (evt === EVT.SPEED) return { ts, evt, sid, speed: row[0] };
     return { ts, evt, sid, btn: row[0] };
   });
 }
 
-function loadPicked(fileList) {
+// Files are only read here, never sent. Reloading the page brings back what it showed before.
+let picked = false;
+async function loadPicked(fileList) {
   const files = Array.from(fileList).filter(f => f.name !== 'keymap.json').sort((a, b) => a.name.localeCompare(b.name));
-  return loadTexts(files, file => file.text());
+  if (!files.length) return;
+  picked = true;
+  document.querySelectorAll('.boxOnly').forEach(node => { node.hidden = false; });
+  await loadTexts(files, file => file.text());
+  $('status').textContent = events.length
+    ? `${files.length === 1 ? files[0].name : files.length + ' files'}: ${$('status').textContent}. Reload the page to close.`
+    : 'No telemetry found in that file.';
+  if (events.length) scrollTo(0, 0);
 }
 
 // Served by the box itself: fetch the log list
@@ -421,14 +475,70 @@ async function loadFromDevice() {
   try {
     const names = await (await fetch('/logs/list')).json();
     await loadTexts(names.sort(), async name => (await fetch('/' + name)).text());
-    $('settings').open = !events.length;
   } catch (error) {
     $('status').textContent = 'No device log list. Select log files.';
   }
 }
 
+// ---- volume, speed and clock of the box. Older firmware has none of them: the controls stay hidden.
+// The box keeps local wall time written as if it were UTC, so that is what is sent.
+const wallTime = () => Math.floor(Date.now() / 1000) - new Date().getTimezoneOffset() * 60;
+let boxClockAhead = 0;  // Seconds, against this device
+
+async function askBox(path, method = 'GET') {
+  const response = await fetch(path, { method });
+  if (!response.ok) throw new Error(response.status);
+  return response.json();
+}
+function showClock() {
+  $('clockNow').textContent = when(wallTime() + boxClockAhead) + (Math.abs(boxClockAhead) > 120 ? ', wrong' : '');
+}
+async function changeBox(path, show, done) {
+  try {
+    show(await askBox(path, 'POST'));
+    $('boxNote').textContent = done;
+  } catch (error) {
+    $('boxNote').textContent = 'Not changed. Check that you are still on the Wi-Fi of the box.';
+  }
+}
+const readClock = ({ ts }) => { boxClockAhead = ts - wallTime(); showClock(); };
+
+async function loadBoxSettings() {
+  try {
+    volume.show(await askBox('/volume'));
+    readClock(await askBox('/clock'));
+    askBox('/speed').then(answer => { speed.show(answer); $('speedLabel').hidden = false; }).catch(() => {});  // Newer than the other two
+  } catch (error) { return; }
+  $('boxSettings').hidden = false;
+  setInterval(showClock, 1000);
+  if (Math.abs(boxClockAhead) > 120) {
+    $('settings').open = true;
+    $('boxNote').textContent = 'The clock of the box is wrong, so timed clips play at the wrong time.';
+  }
+}
+// Sent once the slider has rested for half a second. An answer that arrives while it moves again is ignored.
+function percentSlider(id, text, done) {
+  let timer = 0;
+  const label = percent => { $(id + 'Now').textContent = text(percent); };
+  const show = ({ percent }) => { $(id).value = percent; label(percent); };
+  $(id).addEventListener('input', e => {
+    label(e.target.value);
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      timer = 0;
+      changeBox(`/${id}?percent=${e.target.value}`, answer => { if (!timer) show(answer); }, done);
+    }, 500);
+  });
+  return { show };
+}
+const volume = percentSlider('volume', percent => percent + ' %', 'Volume changed.');
+const speed = percentSlider('speed', percent => percent / 100 + 'x', 'Speed changed.');
+$('setClock').addEventListener('click', () => changeBox('/clock?ts=' + wallTime(), readClock, 'Clock set.'));
+
 // Opened from the web version: ?event= names whose visits to show
 async function loadFromWeb(event) {
+  // The bare address shows the newest event, the last one in the list
+  event ??= (await (await fetch('../events.json')).json()).at(-1).id;
   document.querySelectorAll('.boxOnly').forEach(node => { node.hidden = true; });
   $('back').href = '../index.html?event=' + encodeURIComponent(event);
   $('back').hidden = false;
@@ -437,10 +547,11 @@ async function loadFromWeb(event) {
     if (!api) throw new Error('no server');
     const response = await fetch(`${api}telemetry?event=${encodeURIComponent(event)}`);
     if (!response.ok) throw new Error(response.status);
-    events = unpackEvents(await response.json());
+    const visits = unpackEvents(await response.json());
+    if (picked) return;
+    events = visits;
     skippedLines = 0;
     showEvents();
-    $('settings').open = !events.length;
     $('status').textContent = `${shortType(event)}, web visits. ${$('status').textContent}, times in UTC`;
   } catch (error) {
     $('status').textContent = 'Telemetry is not available right now. You can still select log files.';
@@ -475,7 +586,7 @@ function buildModel() {
       item = { kind: 'press', ts: e.ts, button: buttonName(e) };
       model.presses.push(item);
     } else if (e.evt === EVT.STARTED && (e.btn !== undefined || isOldClip(e))) {
-      item = { kind: 'start', ts: e.ts, button: e.type || buttonName(e), clip: clipName(e.var), mode: e.mode || '' };
+      item = { kind: 'start', ts: e.ts, button: e.type || buttonName(e), clip: clipName(e.var), mode: e.mode || '', speed: (e.speed || 100) / 100 };
       model.starts.push(item);
       if (e.btn === undefined) {
         // Old logs have no raw presses: a started clip stands in for one
@@ -573,8 +684,8 @@ function chart(id, options) {
     legend: { itemStyle: { color: cssVar('--text'), fontSize: '0.95rem', fontWeight: 'normal' }, itemHoverStyle: { color: cssVar('--series-1') } },
     // Phones: the room goes to the plot
     responsive: { rules: [{ condition: { maxWidth: 520 }, chartOptions: {
-      chart: { spacing: [10, 2, 10, 2] }, yAxis: { title: { text: null } }, legend: { itemDistance: 14, itemStyle: { fontSize: '0.9rem' } } } }] }
-  }, options, { xAxis: Highcharts.merge(axis, options.xAxis), yAxis: Highcharts.merge(axis, options.yAxis) }));
+      chart: { spacing: [10, 2, 10, 2] }, yAxis: [].concat(options.yAxis).map(() => ({ title: { text: null } })), legend: { itemDistance: 14, itemStyle: { fontSize: '0.9rem' } } } }] }
+  }, options, { xAxis: Highcharts.merge(axis, options.xAxis), yAxis: Array.isArray(options.yAxis) ? options.yAxis.map(own => Highcharts.merge(axis, own)) : Highcharts.merge(axis, options.yAxis) }));
 }
 
 // Inks far apart in hue. A second round of the same hues is lighter
@@ -848,6 +959,39 @@ function renderMoveOn(model) {
   });
 }
 
+function renderSpeeds(model) {
+  const starts = onlyClocked(model.starts);
+  const changes = onlyClocked(events.filter(e => e.evt === EVT.SPEED));
+  $('speedSummary').textContent = '';
+  if (!changes.length && !starts.some(s => s.speed > 1)) return empty('speeds', 'Everybody listens at normal speed so far.');
+  const times = [...starts, ...changes].map(i => i.ts);
+  const first = Math.min(...times), last = Math.max(...times);
+  const step = [HOUR / 4, HOUR, 3 * HOUR, 6 * HOUR].find(s => (last - first) / s <= 150) || 24 * HOUR;
+  const bucketOf = ts => Math.floor(ts / step) * step * 1000;
+  const speeds = new Map(), moves = new Map();
+  starts.forEach(s => speeds.set(bucketOf(s.ts), [...(speeds.get(bucketOf(s.ts)) || []), s.speed]));
+  changes.forEach(c => addTo(moves, bucketOf(c.ts)));
+  const mean = list => Math.round(100 * list.reduce((sum, speed) => sum + speed, 0) / list.length) / 100;
+  const sorted = map => Array.from(map).sort((a, b) => a[0] - b[0]);
+
+  const faster = starts.filter(s => s.speed > 1);
+  $('speedSummary').textContent = `Changed ${changes.length} times. ${percent(faster.length, starts.length)} of the clips played faster than normal` +
+    (faster.length ? `, at ${mean(faster.map(s => s.speed))}x on average.` : '.');
+  chart('speeds', {
+    chart: { type: 'line', zooming: { type: 'x' }, height: 320 },
+    xAxis: { type: 'datetime', crosshair: true },
+    yAxis: [
+      { title: { text: 'Average speed' }, min: 1, max: 2.5, tickInterval: 0.5, labels: { format: '{value}x' } },
+      { title: { text: 'Changes' }, min: 0, allowDecimals: false, opposite: true, gridLineWidth: 0 }
+    ],
+    tooltip: { shared: true },
+    series: [
+      { name: 'Changes', type: 'column', yAxis: 1, color: cssVar('--series-4'), borderWidth: 0, maxPointWidth: 14, pointRange: step * 1000, data: sorted(moves) },
+      // Only moments with clips: a quiet night has no speed
+      { name: 'Average speed', color: cssVar('--series-1'), lineWidth: 3, marker: { enabled: speeds.size < 40, symbol: 'circle', radius: 4 }, tooltip: { valueSuffix: 'x' }, data: sorted(speeds).map(([ts, list]) => [ts, mean(list)]) }
+    ]
+  });
+}
 function renderLengths(rows) {
   if (!rows.length) return empty('lengths', 'No sessions yet.');
   const steps = [['Under 10 s', 10], ['10 to 30 s', 30], ['30 to 60 s', 60], ['1 to 3 min', 180], ['3 to 10 min', 600], ['Over 10 min', Infinity]];
@@ -967,7 +1111,7 @@ function renderSkips(model, minListenMs) {
   const stats = new Map();
   const clip = item => {
     const key = `${shortType(item.button)} / ${item.clip}`;
-    if (!stats.has(key)) stats.set(key, { name: key, title: clipTitle(item.clip), button: shortType(item.button), color: inkOfButton(model, item.button), starts: 0, skips: 0, played: 0, share: 0, shares: 0 });
+    if (!stats.has(key)) stats.set(key, { name: key, title: clipTitle(item.clip), path: `types/${item.button}/${item.clip.includes('/') ? '' : 'default/'}${item.clip}`, button: shortType(item.button), color: inkOfButton(model, item.button), starts: 0, skips: 0, played: 0, share: 0, shares: 0 });
     return stats.get(key);
   };
   model.starts.forEach(s => clip(s).starts++);
@@ -983,7 +1127,7 @@ function renderSkips(model, minListenMs) {
 
   chart('skips', {
     chart: { type: 'bar', height: 90 + rows.length * 34 },
-    xAxis: { categories: rows.map(r => escapeHtml(r.title)) },
+    xAxis: { categories: rows.map(r => onSite ? `<a href="../tracks/?clip=${encodeURIComponent(r.path)}">${escapeHtml(r.title)}</a>` : escapeHtml(r.title)) },
     // Room for the text after the longest bar
     yAxis: { title: { text: 'Skips' }, allowDecimals: false, max: rows[0].skips * 1.8, endOnTick: false },
     legend: { enabled: false },
@@ -1236,6 +1380,7 @@ function render() {
   drawIn('skips', () => renderSkips(model, minListenMs));
   drawIn('attention', () => renderAttention(model));
   drawIn('moveOn', () => renderMoveOn(model));
+  drawIn('speeds', () => renderSpeeds(model));
   drawIn('next', () => renderNext(model, sessions));
   renderSessions(sessionRows);
   drawIn('lengths', () => renderLengths(sessionRows));
@@ -1245,19 +1390,30 @@ function render() {
   drawIn('uptime', () => renderUptime(model));
   renderHealth(model);
 
-  $('pickLogs').hidden = events.length > 0;
+  $('pickLogs').hidden = events.length > 0 && !onSite;
+  $('keepOpen').hidden = events.length > 0 && !onSite && location.protocol.startsWith('http');
   $('status').textContent = `${events.length} events loaded` + (skippedLines ? `, ${skippedLines} unreadable lines skipped` : '') +
     (model.isNew ? '' : '. Old log format: some views need logs from the current firmware.');
+}
+
+function download(name, type, text) {
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([text], { type }));
+  link.download = name;
+  link.click();
+}
+
+// Every event, one per line like the logs of the box, so this page can open it again
+function saveTelemetry() {
+  const lastDay = new Date(events.at(-1).ts * 1000).toISOString().slice(0, 10);
+  download(`hippy-safari-${lastDay}.json`, 'application/json', events.map(e => JSON.stringify(e)).join('\n'));
 }
 
 function exportCsv() {
   const header = 'start,durationS,presses,completed,distinctClips,buttons,eggs,sequenceScore,tags';
   const lines = sessionRows.map(r => [when(r.start), r.duration, r.presses, r.completed, r.distinct, r.buttons, r.eggs,
     r.score === null ? '' : r.score.toFixed(2), `"${r.tags.join(', ')}"`].join(','));
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(new Blob([[header, ...lines].join('\n')], { type: 'text/csv' }));
-  link.download = 'sessions.csv';
-  link.click();
+  download('sessions.csv', 'text/csv', [header, ...lines].join('\n'));
 }
 
 $('files').addEventListener('change', e => loadPicked(e.target.files));
@@ -1267,10 +1423,13 @@ $('attentionSeconds').addEventListener('change', () => events.length && render()
 ['eggPeriod', 'eggFrom', 'eggTo'].forEach(id => $(id).addEventListener('change', () => events.length && drawIn('eggTimes', () => renderEggTimes(buildModel()))));
 $('minListenMs').addEventListener('change', () => events.length && render());
 $('export').addEventListener('click', exportCsv);
+$('save').addEventListener('click', () => events.length && saveTelemetry());
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => events.length && render());
 const webEvent = new URLSearchParams(location.search).get('event');
-if (webEvent) loadFromWeb(webEvent);
-else if (location.protocol.startsWith('http')) loadFromDevice();
+$('keepSave').hidden = onSite;
+$('openHelp').hidden = !onSite;
+if (webEvent || onSite) loadFromWeb(webEvent);
+else if (location.protocol.startsWith('http')) loadFromDevice().then(loadBoxSettings);
 </script>
 </body>
 </html>

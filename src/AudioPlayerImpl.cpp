@@ -10,6 +10,7 @@ struct WavHeaderInfo {
   uint16_t channels = 0;
   uint16_t bitsPerSample = 0;
   uint32_t dataBytes = 0;
+  uint32_t dataStart = 0;
 };
 
 static bool readU32LE(File& f, uint32_t& out) {
@@ -70,6 +71,7 @@ static bool parseWavHeader(File& f, WavHeaderInfo& info) {
     } else if (strcmp(chunkId, "data") == 0) {
       foundData = true;
       info.dataBytes = chunkSize;
+      info.dataStart = chunkStart;
     }
 
     // Seek to next chunk (word-aligned)
@@ -121,9 +123,9 @@ bool AudioPlayerImpl::initialize() {
       return false;
     }
 
-    // Enable amplifier
+    // begin() switches the amplifier on. It stays off until the first clip
     pinMode(PIN_AMP_ENABLE, OUTPUT);
-    digitalWrite(PIN_AMP_ENABLE, AMP_ENABLED_STATE);
+    setAmp(false);
 
     // Set initial volume
     audioKit->setVolume(currentVolume);
@@ -136,6 +138,11 @@ bool AudioPlayerImpl::initialize() {
     snprintf(lastError, sizeof(lastError), "Initialize exception: %s", e.what());
     return false;
   }
+}
+
+void AudioPlayerImpl::setAmp(bool on) {
+  ampOn = on;
+  digitalWrite(PIN_AMP_ENABLE, on ? AMP_ENABLED_STATE : !AMP_ENABLED_STATE);
 }
 
 bool AudioPlayerImpl::playFile(const char* filePath) {
@@ -166,6 +173,8 @@ bool AudioPlayerImpl::playFile(const char* filePath) {
   }
 
   try {
+    setAmp(true);  // First, so it is awake when the sound arrives
+
     // Configure audio output BEFORE decoder chain
     audio_tools::AudioInfo info(wavInfo.sampleRate, wavInfo.channels, wavInfo.bitsPerSample);
     audioKit->setAudioInfo(info);
@@ -202,8 +211,15 @@ bool AudioPlayerImpl::playFile(const char* filePath) {
     decoded->begin();
 
     playing = true;
+    sampleRate = wavInfo.sampleRate;
+    dataStart = wavInfo.dataStart;
+    dataEnd = min((uint32_t)currentFile.size(), wavInfo.dataStart + wavInfo.dataBytes);
+    canPlayFast = wavInfo.channels == 1;  // The card is too slow for two channels
+    fast = false;
+    if (speed > 1.0f) startFast();
+    // At the speed it starts with, so telemetry can compare it with the time somebody listened
     durationMs = (uint32_t)((uint64_t)wavInfo.dataBytes * 1000 /
-                            (wavInfo.sampleRate * wavInfo.channels * (wavInfo.bitsPerSample / 8)));
+                            (wavInfo.sampleRate * wavInfo.channels * (wavInfo.bitsPerSample / 8)) / (fast ? speed : 1.0f));
     streamState.isOpen = true;
     streamState.isPlaying = true;
     streamState.currentFilePath = filePath;
@@ -224,6 +240,7 @@ bool AudioPlayerImpl::playFile(const char* filePath) {
 
 void AudioPlayerImpl::stop() {
   playing = false;  // Set first so concurrent paths know playback is stopping
+  fast = false;
 
   if (decoded) {
     try {
@@ -250,8 +267,11 @@ bool AudioPlayerImpl::isPlaying() const {
 
 bool AudioPlayerImpl::process() {
   if (!playing || !copier) {
-    return true;  // Nothing to do
+    if (ampOn && millis() - lastPlayingMs > AMP_OFF_AFTER_MS) setAmp(false);
+    return true;
   }
+  lastPlayingMs = millis();
+  if (fast) return processFast();
 
   try {
     // Copy one chunk of audio data from file to I2S
@@ -267,6 +287,80 @@ bool AudioPlayerImpl::process() {
     stop();
     return false;
   }
+}
+
+void AudioPlayerImpl::setSpeed(float newSpeed) {
+  speed = newSpeed;
+  stretcher.setSpeed(speed);
+  if (playing && !fast && speed > 1.0f) startFast();
+}
+
+// From here to the end of the clip, also if the speed goes back to 1. A clip that is never sped
+// up does not come here and plays through the decoder as always.
+void AudioPlayerImpl::startFast() {
+  if (!canPlayFast) return;
+  if (currentFile.position() < dataStart) currentFile.seek(dataStart);
+  stretcher.reset();
+  stretcher.setSpeed(speed);
+  ready.clear();
+  sentSamples = 0;
+  fastStartMs = 0;
+  fellBehind = 0;
+  fast = true;
+}
+
+int32_t AudioPlayerImpl::aheadMs() const {
+  return (int32_t)(sentSamples * 1000 / sampleRate) - (int32_t)(millis() - fastStartMs);
+}
+
+bool AudioPlayerImpl::needsTime() const {
+  return fast && (!fastStartMs || aheadMs() < FAST_AHEAD_MS - 10);
+}
+
+// At speed 2 the card is busy 76 % of the time. So this reads until the sound is well ahead, but
+// not more than 3 pieces (27 ms) in a row, or a quick press is missed.
+bool AudioPlayerImpl::processFast() {
+  static int16_t piece[512];
+
+  for (uint8_t reads = 0; reads < 3; reads++) {
+    if (fastStartMs) {
+      int32_t ahead = aheadMs();
+      if (ahead > FAST_AHEAD_MS) return true;
+      if (ahead < 0) {
+        fellBehind++;
+        fastStartMs = 0;
+        sentSamples = 0;
+      }
+    }
+
+    uint32_t position = currentFile.position();
+    size_t wanted = position < dataEnd ? min((uint32_t)sizeof(piece), dataEnd - position) : 0;
+    size_t bytes = wanted ? currentFile.read((uint8_t*)piece, wanted) : 0;
+    bool ended = bytes < 2 || bytes > wanted;  // A failed read is -1
+    if (ended) stretcher.finish(ready);
+    else stretcher.write(piece, bytes / 2, ready);
+
+    // Two pieces before the first sound, one lasts only as long as reading the next
+    if (ended || fastStartMs || ready.size() * 1000 / sampleRate > FAST_AHEAD_MS) {
+      if (!fastStartMs) fastStartMs = millis();
+      const uint8_t* data = (const uint8_t*)ready.data();
+      size_t left = ready.size() * sizeof(int16_t);
+      while (left > 0) {
+        size_t written = audioKit->write(data, left);
+        if (written == 0) break;
+        data += written;
+        left -= written;
+      }
+      sentSamples += ready.size();
+      ready.clear();
+    }
+    if (ended) {
+      Serial.printf("Playback complete, fell behind %u times\n", (unsigned)fellBehind);
+      stop();
+      return false;
+    }
+  }
+  return true;
 }
 
 void AudioPlayerImpl::setVolume(float vol) {

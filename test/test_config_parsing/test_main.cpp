@@ -42,6 +42,42 @@ void test_tuning_broken_document_changes_nothing() {
   TEST_ASSERT_EQUAL(300, tuning.gestureGapMs);
 }
 
+void test_volume_falls_back_to_80() {
+  for (const char* json : {"{}", "{\"volumePercent\":5}", "{\"volumePercent\":101}", "{\"volumePercent\":300}",
+                           "{\"volumePercent\":\"loud\"}", "{\"volumePercent\":null}"}) {
+    RuntimeTuning tuning;
+    tuning.volumePercent = 50;
+    TEST_ASSERT_TRUE(tuning.loadFromJson(json));
+    TEST_ASSERT_EQUAL_MESSAGE(80, tuning.volumePercent, json);
+  }
+  RuntimeTuning broken;
+  TEST_ASSERT_FALSE(broken.loadFromJson("{\"volumePercent\":50"));
+  TEST_ASSERT_EQUAL(80, broken.volumePercent);
+}
+
+void test_speed_falls_back_to_normal() {
+  for (const char* json : {"{}", "{\"speedPercent\":99}", "{\"speedPercent\":201}", "{\"speedPercent\":\"fast\"}"}) {
+    RuntimeTuning tuning;
+    tuning.speedPercent = 150;
+    TEST_ASSERT_TRUE(tuning.loadFromJson(json));
+    TEST_ASSERT_EQUAL_MESSAGE(100, tuning.speedPercent, json);
+  }
+}
+
+void test_saving_volume_and_speed_keeps_the_other_settings() {
+  RuntimeTuning changed;
+  changed.volumePercent = 35;
+  changed.speedPercent = 180;
+  std::string json = changed.withDashboardSettings("{\"gestureGapMs\":250,\"note\":\"mine\",\"volumePercent\":90}");
+  RuntimeTuning tuning;
+  TEST_ASSERT_TRUE(tuning.loadFromJson(json.c_str()));
+  TEST_ASSERT_EQUAL(35, tuning.volumePercent);
+  TEST_ASSERT_EQUAL(180, tuning.speedPercent);
+  TEST_ASSERT_EQUAL(250, tuning.gestureGapMs);
+  TEST_ASSERT_TRUE(json.find("mine") != std::string::npos);
+  TEST_ASSERT_TRUE(changed.withDashboardSettings("{\"gestureGapMs\":").empty());
+}
+
 void test_daily_window_across_midnight() {
   const char* json = "{\"startTime\":\"22:00\",\"endTime\":\"06:00\"}";
   TEST_ASSERT_TRUE(active(json, monday(23, 30)));
@@ -120,6 +156,9 @@ int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_tuning_partial_document_keeps_other_defaults);
   RUN_TEST(test_tuning_broken_document_changes_nothing);
+  RUN_TEST(test_volume_falls_back_to_80);
+  RUN_TEST(test_speed_falls_back_to_normal);
+  RUN_TEST(test_saving_volume_and_speed_keeps_the_other_settings);
   RUN_TEST(test_daily_window_across_midnight);
   RUN_TEST(test_day_window_matches_its_day_only);
   RUN_TEST(test_absolute_window);

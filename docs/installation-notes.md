@@ -28,8 +28,8 @@ ESP32-A1S -> 3.5 mm output -> Bluetooth transmitter -> Bluetooth speaker(s)
 ## Before an event
 
 - [ ] Play every button and every egg from the final SD card.
-- [ ] Read the clock in the serial boot log (`[BOOT] RTC time`). Time windows depend on it.
-- [ ] Open the dashboard and `/health` from a phone.
+- [ ] Open the dashboard from a phone. Under **Settings**, check the clock and set the volume. Time windows depend on the clock.
+- [ ] Open `/health`.
 - [ ] Cut the power a few times and check it comes back on its own.
 - [ ] Leave it running for several hours.
 - [ ] Keep copies of the firmware, `safari-conf.json` and all audio.

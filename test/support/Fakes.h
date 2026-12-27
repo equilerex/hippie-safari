@@ -61,7 +61,6 @@ public:
     state.sdAvailable = cardPresent;
     return cardPresent;
   }
-  bool discoverEasterEggs() override { return true; }
   const TypeContent* getEasterEgg(EasterEggPattern pattern) const override {
     auto found = eggs.find(pattern);
     if (found == eggs.end() || found->second.empty()) return nullptr;

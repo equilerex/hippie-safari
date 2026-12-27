@@ -43,30 +43,42 @@ bool DisplayManagerImpl::initialize(TwoWire *bus)
 {
   this->bus = bus;
 
-  // Use SW_I2C with GPIO 5 (SDA) / GPIO 22 (SCL) for separate OLED bus
-  Serial.println("[DEBUG] DisplayManager: Initializing with SW_I2C on GPIO5/22...");
-  Serial.println("[DEBUG] DisplayManager: Creating U8G2_SH1106 with GPIO5=SDA, GPIO22=SCL");
-
-  display = new U8G2_SH1106_128X64_NONAME_F_SW_I2C(U8G2_R0, 22, 5, U8X8_PIN_NONE);
-
-  Serial.println("[DEBUG] DisplayManager: U8G2 object created");
-  Serial.println("[DEBUG] DisplayManager: Calling display->begin()...");
-
-  display->begin();
-
-  Serial.println("[DEBUG] DisplayManager: display->begin() completed");
+  // Its own bus: GPIO 5 (SDA) and GPIO 22 (SCL). Slow, a full screen takes about 0.4 s
+  if (!display) display = new U8G2_SH1106_128X64_NONAME_F_SW_I2C(U8G2_R0, 22, 5, U8X8_PIN_NONE);
+  display->initDisplay();
   available = true;
-
-  Serial.println("[DEBUG] DisplayManager: Clearing buffer and writing boot text...");
-  display->clearBuffer();
-  display->setFont(u8g2_font_mystery_quest_24_tf);
-  int w = display->getStrWidth("Hippy Safari");
-  display->drawStr((128 - w) / 2, 32, "Hippy Safari");
-  display->sendBuffer();
-
-  Serial.println("[DEBUG] DisplayManager: Display initialized successfully");
-
+  showStarting(0);
+  display->setPowerSave(0);  // On, after the noise in its memory is overwritten
   return true;
+}
+
+void DisplayManagerImpl::showStarting(uint8_t percent)
+{
+  if (!available || !display)
+    return;
+
+  if (!startingShown)
+  {
+    display->clearBuffer();
+    display->setFont(u8g2_font_mystery_quest_24_tf);
+    display->drawStr((128 - display->getStrWidth("Hippy Safari")) / 2, 32, "Hippy Safari");
+  }
+  // Rows 6 and 7 of 8, so later calls can send only these
+  display->drawFrame(14, 50, 100, 10);
+  display->drawBox(14, 50, percent > 100 ? 100 : percent, 10);
+  if (startingShown)
+    display->updateDisplayArea(0, 6, 16, 2);
+  else
+    display->sendBuffer();
+  startingShown = true;
+}
+
+void DisplayManagerImpl::restorePins()
+{
+  if (!available || !display)
+    return;
+  display->initDisplay();
+  display->setPowerSave(0);
 }
 
 bool DisplayManagerImpl::isAvailable() const
@@ -99,8 +111,6 @@ void DisplayManagerImpl::showStandby()
 {
   if (!available || !display)
     return;
-
-  Serial.println("[DEBUG] OLED: showStandby");
 
   display->clearBuffer();
   display->setFont(u8g2_font_mystery_quest_24_tf);

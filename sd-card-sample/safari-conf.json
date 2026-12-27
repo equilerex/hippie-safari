@@ -1,4 +1,6 @@
 {
+  "volumePercent": 90,
+
   "buttonDebounceMs": 50,
   "buttonClickMaxHoldMs": 1000,
 

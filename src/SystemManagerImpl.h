@@ -15,6 +15,7 @@
 #include "ButtonManagerImpl.h"
 #include "PlaybackLoggerImpl.h"
 #include "SdLogSink.h"
+#include "FlashPositionStore.h"
 #include "InteractionCoordinator.h"
 #include "RtcManagerImpl.h"
 #include "DisplayManagerImpl.h"
@@ -41,6 +42,7 @@ private:
   std::unique_ptr<WebServerManagerImpl> webServerMgr;
   std::unique_ptr<InteractionCoordinator> coordinator;
   EasterEggState easterEggState = {};
+  FlashPositionStore positionStore;
 
   SystemState systemState = SystemState::INITIALIZING;
   char lastError[256] = {0};
@@ -63,7 +65,16 @@ public:
   const char* getLastError() const override;
 
 private:
+  bool settingsUnsaved = false;  // Volume and speed
+  uint32_t settingsChangedMs = 0;
+  uint32_t lastUseMs = 0;     // Last button change or sound
+  time_t buildTimestamp = 0;  // The clock is never earlier than this
+
   bool initializeSubsystems();
+  void serveVisitors();
+  void applySettings();
+  void saveSettingsWhenQuiet();
+  void checkCardWhenQuiet();
 };
 
 #endif // SYSTEMMANAGERIMPL_H

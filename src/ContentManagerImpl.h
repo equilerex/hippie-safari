@@ -2,32 +2,33 @@
 #define CONTENTMANAGERIMPL_H
 
 
+#include <functional>
+#include <memory>
 #include <vector>
 #include <SD.h>
 #include "../include/ContentManager.h"
+#include "CardScanner.h"
+#include "ClipList.h"
 
 class ContentManagerImpl : public ContentManager {
 private:
-  std::vector<TypeContent> cachedTypes;
+  // Compares the card with the saved list the box started from
+  struct CardCheck {
+    CardScanner scanner;
+    LineHash hash;
+    uint32_t savedHash = 0;
+    uint32_t lastHash = 0;
+    bool scannedBefore = false;
+  };
+
+  ClipList content;
   ContentState state;
   char lastError[256] = {0};
+  std::unique_ptr<CardCheck> cardCheck;  // Set while there is something to check
+  std::function<void(uint8_t)> onProgress;
 
-  std::map<EasterEggPattern, TypeContent> cachedEasterEggs;
-
-  // Helper: scan single type folder for mode folders
-  bool scanTypeFolder(uint8_t typeIndex, File& typeFolder, TypeContent& outContent);
-
-  // Helper: add the clips and time windows of every mode folder. True if there were clips.
-  bool scanModeFolders(File& parent, const std::string& parentPath, TypeContent& outContent);
-
-  // Helper: collect .wav files from folder
-  bool collectVariants(File& folder, std::vector<std::string>& outVariants);
-
-  // Helper: load config from a mode folder
-  bool loadModeFolderConfig(const std::string& parentPath, const char* modeFolderName, ModeConfig& outConfig);
-
-  // Helper: deprecated - kept for reference only
-  bool loadModeConfig(uint8_t typeIndex, const char* folderPath, TypeContent& outContent);
+  bool loadSavedList();
+  void scanCard();  // Also saves the list
 
 public:
   ContentManagerImpl() = default;
@@ -43,10 +44,16 @@ public:
   bool typeHasContent(uint8_t typeIndex) const override;
   const ContentState& getContentState() const override;
   bool retrySDMount() override;
-  bool discoverEasterEggs() override;
   const TypeContent* getEasterEgg(EasterEggPattern pattern) const override;
   const char* getEasterEggVariantPath(EasterEggPattern pattern, uint8_t variantIndex) const override;
   const char* getLastError() const override;
+
+  // Percent of a full scan. A start from the saved list has none.
+  void setProgressListener(std::function<void(uint8_t)> listener) { onProgress = listener; }
+  // After a start from the saved list: call until needsCardCheck() is false, each call reads a
+  // little. True once the card has other clips. The saved list is gone then, restart the box.
+  bool needsCardCheck() const { return cardCheck != nullptr; }
+  bool cardChanged();
 };
 
 

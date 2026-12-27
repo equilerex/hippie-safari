@@ -8,7 +8,7 @@ Every line has `ts` (epoch s), `up` (ms since boot), `evt`. Lines written while 
 
 | `evt` | Event | Fields |
 |---|---|---|
-| 2 | `PLAYBACK_STARTED` | `btn`, `type`, `var`, `mode`, `len` |
+| 2 | `PLAYBACK_STARTED` | `btn`, `type`, `var`, `mode`, `len` (at the speed it started with), `speed` in percent, only when it is not 100 |
 | 3 | `PLAYBACK_ENDED` | `played`, `end` (`done`, `click`, `egg`, `error`). Ends the last started clip. Only a clip that could not start has its own `btn` and `var` |
 | 4 | `MODE_CHANGED` | `type`, `mode` |
 | 5, 6 | `SD_ERROR`, `SD_RECOVERED` | `msg` on the error |
@@ -20,6 +20,7 @@ Every line has `ts` (epoch s), `up` (ms since boot), `evt`. Lines written while 
 | 14 | `FALLBACK_USED` | `type`, `mode` |
 | 15 | `BOOT` | `reason` |
 | 16 | `HEARTBEAT` | hourly: `uptime`, `q`, `fails`, `dropped` (queue full), `presses` |
+| 19 | `SPEED_CHANGED` | `speed` in percent, once per move of a slider |
 
 For button clips `var` includes the folder, such as `default/01.wav`, and `mode` is the active mode. With an adding mode the two can differ. For eggs `var` is the file name, with its folder only for a timed clip, such as `new-year/01.wav`. Older logs have no folder in `var`.
 
@@ -47,9 +48,17 @@ A session is a time window, not a person.
 
 Levels are judged from the gesture, not measured. They live in `EGG_LEVEL` in the dashboard. "Hard eggs found" counts the last two levels.
 
+## Look at box telemetry elsewhere
+
+**Save telemetry file**, at the bottom of the page on the box, writes every loaded event as one JSON line each, the format of the logs. Open that file at <https://safari.jookoi.com/telemetry/>, or in `logs/index.html` on a computer. It is read in the browser and never uploaded. The sessions CSV is a summary for spreadsheets and cannot be opened again.
+
+<https://safari.jookoi.com/telemetry/> without `?event=` shows the web visits of the last event in `web/events.json`.
+
 ## Page weight
 
-The box streams the dashboard from its SD card in the same loop that handles the buttons, so keep it small: no large images, no extra libraries. Now: `index.html` with its two fonts inside about 90 KB, `camp.webp` 77 KB, Highcharts 300 KB. `camp.webp` is the only photo, section headings show crops of it. A new file also goes in the list in `scripts/web/publish.mjs`.
+The box streams the dashboard from its SD card in small pieces between playing sound and reading buttons, so keep it small: no large images, no extra libraries. Now: `index.html` with its two fonts inside about 90 KB, `camp.webp` 77 KB, Highcharts 300 KB. `camp.webp` is the only photo, section headings show crops of it. A new file also goes in the list in `scripts/web/publish.mjs`.
+
+Phones keep files that `index.html` asks for with `?v=`, the first 8 characters of the file's SHA-256. Changed a file: change its `?v=` too, `npm run test:web` checks it. The page and the logs are never kept.
 
 ## Session tags
 

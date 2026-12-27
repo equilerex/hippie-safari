@@ -78,15 +78,41 @@ bool SystemManagerImpl::initialize() {
     return false;
   }
 
-  // Start WiFi AP + log-viewer webserver first, independent of SD/audio state
+  // First, so people see that the box is starting
+  displayMgr.reset(new DisplayManagerImpl());
+  displayMgr->initialize(nullptr);
+
+  // WiFi AP and web server do not depend on the card or the sound
   webServerMgr.reset(new WebServerManagerImpl());
   webServerMgr->setHealthProvider([this]() {
     char json[160] = "{}";
     if (coordinator) coordinator->healthJson(json, sizeof(json));
     return std::string(json);
   });
+  webServerMgr->setKeepPlaying([this]() {
+    feedLoopWDT();
+    uint32_t start = millis();
+    do serveVisitors();
+    while (audioPlayer->needsTime() && millis() - start < 300);  // Sound first, then the next piece of the page
+  });
   webServerMgr->setPageListener([this]() {
     if (coordinator) coordinator->onWebAccess();
+  });
+  auto settingsChanged = [this]() {
+    applySettings();
+    settingsUnsaved = true;
+    settingsChangedMs = millis();
+  };
+  webServerMgr->addPercentSetting("/volume", MIN_VOLUME_PERCENT, MAX_VOLUME_PERCENT, g_tuning.volumePercent, settingsChanged);
+  webServerMgr->addPercentSetting("/speed", DEFAULT_SPEED_PERCENT, MAX_SPEED_PERCENT, g_tuning.speedPercent, [this, settingsChanged]() {
+    settingsChanged();
+    if (logger) logger->logSpeedChanged(g_tuning.speedPercent);
+  });
+  webServerMgr->setClockHandlers([]() { return time(nullptr); }, [this](time_t wallTime) {
+    if (wallTime < buildTimestamp || !rtcMgr || !rtcMgr->setTime(wallTime)) return false;
+    Serial.print("[CONF] Clock set from the dashboard: ");
+    Serial.println(ctime(&wallTime));
+    return true;
   });
   if (!webServerMgr->initialize()) {
     Serial.print("[WARNING] WebServerManager init failed: ");
@@ -101,15 +127,21 @@ bool SystemManagerImpl::initialize() {
   playbackCtrl.reset(new PlaybackControllerImpl(contentMgr.get(), configLoader.get(), logger.get()));
   audioPlayer.reset(new AudioPlayerImpl());
   rtcMgr.reset(new RtcManagerImpl(logger.get()));
-  displayMgr.reset(new DisplayManagerImpl());
   easterEggDetector.reset(new EasterEggDetectorImpl());
   playbackCtrl->setEasterEggState(&easterEggState);
+  playbackCtrl->setPositionStore(&positionStore);
+  contentMgr->setProgressListener([this](uint8_t percent) {
+    if (systemState == SystemState::INITIALIZING) displayMgr->showStarting(20 + percent * 6 / 10);
+  });
   coordinator.reset(new InteractionCoordinator(
       {contentMgr.get(), playbackCtrl.get(), audioPlayer.get(), displayMgr.get(), rtcMgr.get(), logger.get(),
        easterEggDetector.get(), &easterEggState},
       systemState, [this]() { return initializeSubsystems(); }));
 
+  displayMgr->showStarting(20);
   bool ok = initializeSubsystems();
+  if (ok) displayMgr->showStandby();
+  else displayMgr->showDebug("Problem:", contentMgr->getContentState().contentDiscovered ? "sound" : contentMgr->getContentState().sdAvailable ? "no clips" : "SD card");
   // After the subsystems, so the clock is set when it can be
   logger->logBoot(resetReasonName());
   systemState = ok ? SystemState::READY : SystemState::STANDBY;
@@ -202,8 +234,9 @@ bool SystemManagerImpl::initializeSubsystems() {
     Serial.print(ctime(&compileTime));
     Serial.println(")");
 
-    // If RTC unset OR older than 2025, use compile timestamp
-    if (currentTime < 86400 || currentTime < 1735689600) {  // 2025-01-01
+    // Unset, or running from an older build time after the RTC lost its battery
+    buildTimestamp = compileTime;
+    if (currentTime < compileTime) {
       currentTime = compileTime;
       timeval tv = {currentTime, 0};
       settimeofday(&tv, nullptr);
@@ -218,7 +251,17 @@ bool SystemManagerImpl::initializeSubsystems() {
   }
 
   // Optional /safari-conf.json override for button/easter-egg timings (SD already mounted above)
+  uint8_t unsavedVolume = g_tuning.volumePercent, unsavedSpeed = g_tuning.speedPercent;
   g_tuning.loadFromSD();
+  if (settingsUnsaved) {
+    g_tuning.volumePercent = unsavedVolume;
+    g_tuning.speedPercent = unsavedSpeed;
+  }
+  applySettings();
+  Serial.print("[BOOT] Volume: ");
+  Serial.print(g_tuning.volumePercent);
+  Serial.print(", speed: ");
+  Serial.println(g_tuning.speedPercent);
 
   // Logger initializes after the clock is synced so keymap.json and every
   // subsequent log entry get a real timestamp instead of the epoch default.
@@ -253,7 +296,10 @@ bool SystemManagerImpl::initializeSubsystems() {
   }
   Serial.println("[BOOT] Ready");
 
-  if (!audioPlayer->initialize()) {
+  if (systemState == SystemState::INITIALIZING) displayMgr->showStarting(80);
+  bool audioReady = audioPlayer->initialize();
+  displayMgr->restorePins();
+  if (!audioReady) {
     snprintf(lastError, sizeof(lastError), "AudioPlayer init failed: %s", audioPlayer->getLastError());
     return false;
   }
@@ -276,16 +322,6 @@ bool SystemManagerImpl::initializeSubsystems() {
     Serial.println("[DEBUG] ButtonManager initialized successfully");
   }
 
-  // Initialize OLED last (after Button/I2C work is done)
-  Serial.println("[DEBUG] Initializing OLED display...");
-  if (!displayMgr->initialize(nullptr)) {
-    Serial.print("[DEBUG] OLED init warning: ");
-    Serial.println(displayMgr->getLastError());
-    // Non-fatal
-  } else {
-    Serial.println("[DEBUG] OLED initialized successfully");
-  }
-
   if (!playbackCtrl->initialize()) {
     snprintf(lastError, sizeof(lastError), "PlaybackController init failed: %s", playbackCtrl->getLastError());
     return false;
@@ -302,11 +338,18 @@ void SystemManagerImpl::update() {
   if (webServerMgr) {
     webServerMgr->update();
   }
+  serveVisitors();
+  saveSettingsWhenQuiet();
+  checkCardWhenQuiet();
+}
 
+// Buttons and sound. Also runs while a dashboard file is being sent.
+void SystemManagerImpl::serveVisitors() {
   // PCF8574 INT only sets a flag (no I2C in an ISR), the read happens here. A
   // debounced change raises no second interrupt, so it is re-read too.
   if (buttonMgr && coordinator && (buttonMgr->interruptPending || coordinator->hasPendingButtonChange())) {
     buttonMgr->interruptPending = false;
+    lastUseMs = millis();
     uint8_t ports[NUM_PCF8574_CHIPS];
     if (buttonMgr->readPorts(ports)) {
       coordinator->onPorts(ports);
@@ -316,6 +359,35 @@ void SystemManagerImpl::update() {
   if (coordinator) {
     coordinator->tick();
   }
+  if (audioPlayer->isPlaying()) lastUseMs = millis();
+  else audioPlayer->process();  // Switches the amplifier off
+}
+
+void SystemManagerImpl::applySettings() {
+  if (logger) logger->setClipSpeed(g_tuning.speedPercent);
+  if (!audioPlayer) return;
+  audioPlayer->setVolume(g_tuning.volumePercent / 100.0f);
+  audioPlayer->setSpeed(g_tuning.speedPercent / 100.0f);
+}
+
+// Writing to the card interrupts a playing clip. On a busy box it is written after a minute anyway.
+void SystemManagerImpl::saveSettingsWhenQuiet() {
+  uint32_t waited = millis() - settingsChangedMs;
+  if (!settingsUnsaved || waited < 2000 || (audioPlayer->isPlaying() && waited < 60000)) return;
+  settingsUnsaved = false;
+  Serial.println(g_tuning.saveDashboardSettings() ? "[CONF] Settings saved" : "[CONF] Settings not saved, they last until the next restart");
+}
+
+// The box starts from the clip list it saved last time. This compares it with the card, a little
+// per loop and only while nobody uses the box. Other clips on the card: restart once to read them.
+void SystemManagerImpl::checkCardWhenQuiet() {
+  if (systemState != SystemState::READY || !contentMgr->needsCardCheck() || millis() - lastUseMs < 3000) return;
+  if (!contentMgr->cardChanged()) return;
+  Serial.println("[CARD] The clips changed. Restarting to read them");
+  logger->flushQueue();
+  displayMgr->showDebug("New clips", "found");
+  delay(1500);
+  ESP.restart();
 }
 
 bool SystemManagerImpl::isReady() const {

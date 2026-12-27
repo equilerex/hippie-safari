@@ -25,6 +25,12 @@ private:
   std::vector<uint8_t> nextDefault;    // Per-type default clip that comes after the last one played
   std::vector<uint8_t> defaultStart;   // nextDefault when the clip list last changed: the default clips start there
   bool inStandby = false;
+
+  // Positions are saved with the names of the clips, so they still fit when files changed. The
+  // name of the next clip waits here until its button or egg is used: only then the list is known.
+  PositionStore* positions = nullptr;
+  std::vector<std::string> resumeClip;
+  std::string resumeEggClip[EASTER_EGG_PATTERN_COUNT];
   char lastError[256] = {0};
 
   // The clip picked by the last click (pending until notifyClipStarted)
@@ -37,6 +43,7 @@ private:
   EasterEggPattern pickedEgg = EasterEggPattern::NONE;
   std::string eggClip;
   size_t eggClipCount = 0;
+  std::string eggClipAfter;
 
 public:
   PlaybackControllerImpl(ContentManager* contentMgr, ConfigLoader* configLoader, PlaybackLogger* logger)
@@ -61,8 +68,12 @@ public:
   void exitStandby() override;
   bool isInStandby() const override;
   void setEasterEggState(EasterEggState* eggState) override;
+  void setPositionStore(PositionStore* store) override { positions = store; }
 
 private:
+  void loadPositions();
+  void savePosition(uint8_t typeIndex, const std::vector<std::string>& activeVariants);
+
   // The clips that play in this selection, in order. usedDefaultFallback
   // (optional) is set true when a chosen mode had no variants.
   // Default variants are in "default/", or in no folder at all (easter eggs).

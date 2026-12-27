@@ -33,10 +33,14 @@ constexpr uint8_t PIN_SD_CS = 13;
 constexpr uint8_t PIN_SD_MISO = 2;
 constexpr uint8_t PIN_SD_MOSI = 15;
 constexpr uint8_t PIN_SD_SCK = 14;
+constexpr uint32_t SD_FREQUENCY_HZ = 1000000;  // Faster did not work on this board
 
 // Amplifier enable
 constexpr uint8_t PIN_AMP_ENABLE = 21;
 constexpr bool AMP_ENABLED_STATE = HIGH;
+// Off between clips, or the speaker plays the electrical noise of the board. The wait lets
+// the end of a clip play out and keeps the amplifier on while people press quickly.
+constexpr uint32_t AMP_OFF_AFTER_MS = 1500;
 
 // User buttons — 3 identical PCF8574 GPIO expanders on the external I2C bus,
 // distinguished by A0-A2 address jumpers. Each provides 8 ports (P0-P7),
@@ -99,7 +103,17 @@ static_assert((uint8_t)EasterEggPattern::DESCENDING_SWEEP + 1 == EASTER_EGG_PATT
 // All values below have compiled-in defaults, but can be overridden at boot
 // by /safari-conf.json on the SD card root (see RuntimeTuning::loadFromSD).
 // Lets timing be tuned on-device without a rebuild/reflash.
+constexpr uint8_t DEFAULT_VOLUME_PERCENT = 80;
+constexpr uint8_t MIN_VOLUME_PERCENT = 15;  // Never mute: the box would look broken
+constexpr uint8_t MAX_VOLUME_PERCENT = 100;
+constexpr uint8_t DEFAULT_SPEED_PERCENT = 100;
+constexpr uint8_t MAX_SPEED_PERCENT = 200;  // The card delivers 116 KB/s. 200 needs 88, 250 would need 110
+
 struct RuntimeTuning {
+  // The dashboard changes these two and saves them to the card
+  uint8_t volumePercent = DEFAULT_VOLUME_PERCENT;
+  uint8_t speedPercent = DEFAULT_SPEED_PERCENT;
+
   // --- Button-level timings (ButtonManagerImpl) ---
   uint32_t buttonDebounceMs = 50;         // Min time between raw state changes to count as new
   uint32_t buttonClickMaxHoldMs = 1000;   // Release counts as a "click" only if held <= this
@@ -133,6 +147,12 @@ struct RuntimeTuning {
   // Load overrides from /safari-conf.json on the SD root, if present.
   // Missing file or missing keys silently keep the compiled-in defaults.
   void loadFromSD();
+
+  // The document with this volume and speed, everything else kept. Empty if it does not parse.
+  std::string withDashboardSettings(const char *json) const;
+
+  // Writes volume and speed to /safari-conf.json. Board only.
+  bool saveDashboardSettings() const;
 };
 
 // Global tuning instance — populated with defaults at startup, optionally
@@ -293,7 +313,8 @@ enum class EventType : uint8_t
   BUTTON_RELEASED = 13, // Every press, including egg and lockout presses
   FALLBACK_USED = 14,   // Mode had no matching variants; fell back to "default/" variants
   BOOT = 15,
-  HEARTBEAT = 16        // Hourly. A gap in heartbeats means logging was down.
+  HEARTBEAT = 16,       // Hourly. A gap in heartbeats means logging was down.
+  SPEED_CHANGED = 19    // Somebody moved the talking speed
 };
 
 // How a clip or egg stopped ("end" field)
@@ -350,7 +371,7 @@ inline const char *getEggMomentName(EggMoment moment)
 
 struct EasterEggState
 {
-  uint8_t patternLoopIndex[EASTER_EGG_PATTERN_COUNT] = {0}; // Per-pattern index in the clips that play now, indexed by (uint8_t)EasterEggPattern. Reset by power loss and when the egg's mode changes.
+  uint8_t patternLoopIndex[EASTER_EGG_PATTERN_COUNT] = {0}; // Per-pattern index in the clips that play now, indexed by (uint8_t)EasterEggPattern. Reset when the egg's mode changes.
   uint32_t patternModes[EASTER_EGG_PATTERN_COUNT] = {0};    // ModeSelectionResult::openModes at the last trigger
 };
 

@@ -1,0 +1,2 @@
+# Their versions in index.html are hashes of the exact bytes
+sd-card-sample/logs/*.js -text

@@ -32,6 +32,15 @@ public:
   // Set volume (0.0 to 1.0)
   virtual void setVolume(float vol) = 0;
 
+  // How fast clips play, 1.0 to 2.0, without a higher voice. Works on a playing clip too
+  virtual void setSpeed(float) {}
+
+  // The loop must not rest then, see main.cpp
+  virtual bool isPlayingFast() const { return false; }
+
+  // A fast clip that has to read more before anything else may use the card
+  virtual bool needsTime() const { return false; }
+
   // Get current volume
   virtual float getVolume() const = 0;
 

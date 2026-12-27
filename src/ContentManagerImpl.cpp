@@ -1,17 +1,14 @@
 #include <Arduino.h>
 #include <SPI.h>
 #include <SD.h>
-#include <algorithm>
-#include <cstring>
 #include "ContentManagerImpl.h"
-#include "ModeConfigParser.h"
 #include "../include/Config.h"
 
 bool ContentManagerImpl::initialize() {
   // Initialize SPI for SD card
   SPI.begin(PIN_SD_SCK, PIN_SD_MISO, PIN_SD_MOSI, PIN_SD_CS);
 
-  if (!SD.begin(PIN_SD_CS, SPI, 1000000)) {
+  if (!SD.begin(PIN_SD_CS, SPI, SD_FREQUENCY_HZ)) {
     snprintf(lastError, sizeof(lastError), "SD.begin() failed");
     state.sdAvailable = false;
     state.contentDiscovered = false;
@@ -21,16 +18,7 @@ bool ContentManagerImpl::initialize() {
   state.sdAvailable = true;
   state.lastScanTimeMs = millis();
 
-  // Perform initial content discovery (normal + easter eggs)
-  if (!discoverContent()) {
-    state.contentDiscovered = false;
-    return false;
-  }
-
-  // Discover easter egg patterns (non-fatal; continues if not found)
-  discoverEasterEggs();
-
-  return true;
+  return discoverContent();
 }
 
 bool ContentManagerImpl::discoverContent() {
@@ -39,179 +27,142 @@ bool ContentManagerImpl::discoverContent() {
     return false;
   }
 
-  cachedTypes.clear();
-  state.typesFound = 0;
   state.lastScanTimeMs = millis();
+  cardCheck.reset();
+  bool saved = loadSavedList();
+  if (!saved) scanCard();
+  Serial.print(saved ? "[BOOT] Saved clip list ms: " : "[BOOT] Card scan ms: ");
+  Serial.println(millis() - state.lastScanTimeMs);
 
-  File root = SD.open(PATH_TYPES_ROOT);
-  if (!root) {
-    snprintf(lastError, sizeof(lastError), "Cannot open %s", PATH_TYPES_ROOT);
-    state.contentDiscovered = false;
-    return false;
-  }
+  state.typesFound = content.types.size();
+  state.contentDiscovered = state.typesFound > 0;
+  if (!state.contentDiscovered) snprintf(lastError, sizeof(lastError), "No type folders found or no variants discovered");
+  return state.contentDiscovered;
+}
 
-  if (!root.isDirectory()) {
-    snprintf(lastError, sizeof(lastError), "%s is not a directory", PATH_TYPES_ROOT);
-    root.close();
-    state.contentDiscovered = false;
-    return false;
-  }
+#ifdef HIPPIE_WEB_BUILD
+// The browser reads its list from memory, there is nothing to save
+bool ContentManagerImpl::loadSavedList() { return false; }
 
-  // Collect all type folders
-  std::vector<std::pair<std::string, File>> typeFolders;
-  File typeFolder = root.openNextFile();
+void ContentManagerImpl::scanCard() {
+  content = ClipList();
+  CardScanner scanner;
+  while (scanner.step([this](const std::string& line) { content.add(line); })) {}
+  content.finish();
+}
 
-  while (typeFolder) {
-    if (typeFolder.isDirectory()) {
-      const char* folderName = typeFolder.name();
-      typeFolders.push_back({std::string(folderName), typeFolder});
+bool ContentManagerImpl::cardChanged() { return false; }
+#else
+// First line, then the lines of ClipList, then "END" with their hash. A file that a power cut
+// left unfinished has no matching end and is not used. Another format needs another number.
+static const char* SAVED_LIST_PATH = "/clip-list.txt";
+static const char* SAVED_LIST_START = "hippie-safari-clips 1";
+static const char* SAVED_LIST_END = "END ";
+
+bool ContentManagerImpl::loadSavedList() {
+  if (!SD.exists(SAVED_LIST_PATH)) return false;
+  File file = SD.open(SAVED_LIST_PATH);
+  if (!file) return false;
+
+  content = ClipList();
+  LineHash hash;
+  bool started = false, complete = false, valid = true;
+  std::string line;
+  static uint8_t piece[1024];
+  auto take = [&]() {
+    if (!started) valid = started = line == SAVED_LIST_START;
+    else if (line.rfind(SAVED_LIST_END, 0) == 0) {
+      complete = true;
+      valid = line.substr(strlen(SAVED_LIST_END)) == std::to_string(hash.value());
+    } else {
+      hash.add(line);
+      content.add(line);
     }
-    typeFolder = root.openNextFile();
-  }
-
-  // Sort alphabetically
-  std::sort(typeFolders.begin(), typeFolders.end(),
-    [](const std::pair<std::string, File>& a, const std::pair<std::string, File>& b) {
-      return a.first < b.first;
-    });
-
-  // Scan each type folder (limit to NUM_BUTTON_TYPES)
-  for (size_t i = 0; i < typeFolders.size() && i < NUM_BUTTON_TYPES; i++) {
-    TypeContent content;
-    content.typeIndex = i;
-    content.folderName = typeFolders[i].first;
-
-    if (scanTypeFolder(i, typeFolders[i].second, content)) {
-      cachedTypes.push_back(content);
-      state.typesFound++;
+    line.clear();
+  };
+  size_t length;
+  while (valid && !complete && (length = file.read(piece, sizeof(piece))) > 0) {
+    for (size_t i = 0; i < length && valid && !complete; i++) {
+      if (piece[i] == '\n') take();
+      else line += (char)piece[i];
     }
-
-    typeFolders[i].second.close();
   }
-
-  root.close();
-
-  if (state.typesFound == 0) {
-    snprintf(lastError, sizeof(lastError), "No type folders found or no variants discovered");
-    state.contentDiscovered = false;
+  file.close();
+  content.finish();
+  if (!valid || !complete || content.types.empty()) {
+    Serial.println("[BOOT] Saved clip list not usable");
     return false;
   }
 
-  state.contentDiscovered = true;
+  cardCheck.reset(new CardCheck());
+  cardCheck->savedHash = hash.value();
   return true;
 }
 
-bool ContentManagerImpl::scanTypeFolder(uint8_t typeIndex, File& typeFolder, TypeContent& outContent) {
-  outContent.typeIndex = typeIndex;
-  return scanModeFolders(typeFolder, std::string(PATH_TYPES_ROOT) + "/" + outContent.folderName, outContent);
-}
+void ContentManagerImpl::scanCard() {
+  content = ClipList();
+  LineHash hash;
+  File file = SD.open(SAVED_LIST_PATH, FILE_WRITE);
+  if (file) file.printf("%s\n", SAVED_LIST_START);
 
-bool ContentManagerImpl::scanModeFolders(File& parent, const std::string& parentPath, TypeContent& outContent) {
-  parent.rewindDirectory();
-  File modeFolder = parent.openNextFile();
-  bool foundVariants = false;
-
-  while (modeFolder) {
-    if (modeFolder.isDirectory()) {
-      const char* modeName = modeFolder.name();
-
-      // Collect variants with mode folder prefix
-      std::vector<std::string> modeVariants;
-      if (collectVariants(modeFolder, modeVariants)) {
-        foundVariants = true;
-
-        // Prepend mode folder name to each variant (e.g., "default/variant.wav")
-        for (const auto& variant : modeVariants) {
-          std::string prefixed = std::string(modeName) + "/" + variant;
-          outContent.variants.push_back(prefixed);
-        }
-      }
-
-      // Only process optional mode configs for non-default folders
-      if (strcmp(modeName, "default") != 0 && outContent.modes.size() < MAX_MODES_PER_TYPE) {
-        ModeConfig modeConfig;
-        if (loadModeFolderConfig(parentPath, modeName, modeConfig)) {
-          outContent.modes.push_back(modeConfig);
-        }
-      }
+  CardScanner scanner;
+  uint8_t shown = 0;
+  while (scanner.step([&](const std::string& line) {
+    content.add(line);
+    hash.add(line);
+    if (file) file.printf("%s\n", line.c_str());
+  })) {
+    if (scanner.percent() >= shown + 10) {
+      shown = scanner.percent();
+      if (onProgress) onProgress(shown);
     }
-    modeFolder = parent.openNextFile();
   }
+  content.finish();
 
-  return foundVariants;
+  if (file) {
+    if (!content.types.empty()) file.printf("%s%s\n", SAVED_LIST_END, std::to_string(hash.value()).c_str());
+    file.close();
+  }
 }
 
-bool ContentManagerImpl::collectVariants(File& folder, std::vector<std::string>& outVariants) {
-  outVariants.clear();
+bool ContentManagerImpl::cardChanged() {
+  if (!cardCheck) return false;
+  CardCheck& check = *cardCheck;
+  if (check.scanner.step([&](const std::string& line) { check.hash.add(line); })) return false;
 
-  folder.rewindDirectory();
-  File file = folder.openNextFile();
-
-  while (file) {
-    if (!file.isDirectory()) {
-      const char* fileName = file.name();
-      if (isClipFileName(fileName)) {
-        outVariants.push_back(std::string(fileName));
-      }
-    }
-    file = folder.openNextFile();
-  }
-
-  // Sort variants alphabetically
-  std::sort(outVariants.begin(), outVariants.end());
-
-  return outVariants.size() > 0;
-}
-
-bool ContentManagerImpl::loadModeFolderConfig(const std::string& parentPath, const char* modeFolderName, ModeConfig& outConfig) {
-  char configPath[256];
-  snprintf(configPath, sizeof(configPath), "%s/%s/%s", parentPath.c_str(), modeFolderName, CONFIG_FILENAME);
-
-  File configFile = SD.open(configPath);
-  if (!configFile) {
+  uint32_t found = check.hash.value();
+  if (found == check.savedHash) {
+    Serial.println("[CARD] Clips are the same as in the saved list");
+    cardCheck.reset();
     return false;
   }
-
-  size_t fileSize = configFile.size();
-  if (fileSize == 0 || fileSize > 8192) {
-    configFile.close();
+  // Twice the same answer, so one bad read does not count as a change
+  if (!check.scannedBefore || found != check.lastHash) {
+    check.scannedBefore = true;
+    check.lastHash = found;
+    check.hash = LineHash();
+    check.scanner = CardScanner();
     return false;
   }
-
-  char* jsonBuffer = new char[fileSize + 1];
-  if (!jsonBuffer) {
-    configFile.close();
-    return false;
-  }
-
-  configFile.read((uint8_t*)jsonBuffer, fileSize);
-  jsonBuffer[fileSize] = '\0';
-  configFile.close();
-
-  bool parsed = parseModeConfigJson(jsonBuffer, modeFolderName, outConfig);
-  delete[] jsonBuffer;
-  return parsed;
+  cardCheck.reset();
+  // With the old list still there, the box would restart again and again
+  return SD.remove(SAVED_LIST_PATH);
 }
-
-bool ContentManagerImpl::loadModeConfig(uint8_t typeIndex, const char* folderPath, TypeContent& outContent) {
-  // Deprecated: configs now per-mode-folder, not per-type
-  outContent.defaultMode.modeName = "default";
-  return true;
-}
+#endif
 
 uint8_t ContentManagerImpl::getTypeCount() const {
-  return cachedTypes.size();
+  return content.types.size();
 }
 
 const TypeContent* ContentManagerImpl::getType(uint8_t typeIndex) const {
-  if (typeIndex < cachedTypes.size()) {
-    return &cachedTypes[typeIndex];
+  if (typeIndex < content.types.size()) {
+    return &content.types[typeIndex];
   }
   return nullptr;
 }
 
 const std::vector<TypeContent>& ContentManagerImpl::getAllTypes() const {
-  return cachedTypes;
+  return content.types;
 }
 
 const char* ContentManagerImpl::getVariantPath(uint8_t typeIndex, uint8_t variantIndex) const {
@@ -247,7 +198,7 @@ bool ContentManagerImpl::retrySDMount() {
 
   // Try to remount SD
   SPI.begin(PIN_SD_SCK, PIN_SD_MISO, PIN_SD_MOSI, PIN_SD_CS);
-  if (!SD.begin(PIN_SD_CS, SPI, 1000000)) {
+  if (!SD.begin(PIN_SD_CS, SPI, SD_FREQUENCY_HZ)) {
     snprintf(lastError, sizeof(lastError), "SD remount failed");
     return false;
   }
@@ -263,56 +214,9 @@ bool ContentManagerImpl::retrySDMount() {
   return false;
 }
 
-bool ContentManagerImpl::discoverEasterEggs() {
-  if (!SD.exists(PATH_EASTER_EGG)) {
-    return true;  // No easter egg folder; not an error
-  }
-
-  File eggRoot = SD.open(PATH_EASTER_EGG);
-  if (!eggRoot || !eggRoot.isDirectory()) {
-    return true;  // Not a directory; skip
-  }
-
-  cachedEasterEggs.clear();
-
-  // Iterate through easter egg pattern folders
-  File patternFolder;
-  while (patternFolder = eggRoot.openNextFile()) {
-    if (!patternFolder.isDirectory()) {
-      patternFolder.close();
-      continue;
-    }
-
-    const char* patternName = patternFolder.name();
-
-    // Map folder name to EasterEggPattern enum
-    EasterEggPattern pattern = EasterEggPattern::NONE;
-    for (uint8_t id = 1; id < EASTER_EGG_PATTERN_COUNT; id++) {
-      if (strcmp(patternName, getEasterEggPatternName((EasterEggPattern)id)) == 0) {
-        pattern = (EasterEggPattern)id;
-        break;
-      }
-    }
-
-    if (pattern != EasterEggPattern::NONE) {
-      TypeContent egg;
-      egg.typeIndex = 0xFF;
-      egg.folderName = patternName;
-      collectVariants(patternFolder, egg.variants);
-      scanModeFolders(patternFolder, std::string(PATH_EASTER_EGG) + "/" + egg.folderName, egg);
-      if (!egg.variants.empty()) cachedEasterEggs[pattern] = egg;
-    }
-
-    patternFolder.close();
-  }
-
-  eggRoot.close();
-  return true;
-}
-
 const TypeContent* ContentManagerImpl::getEasterEgg(EasterEggPattern pattern) const {
-  auto it = cachedEasterEggs.find(pattern);
-  return it == cachedEasterEggs.end() ? nullptr : &it->second;
+  auto it = content.eggs.find(pattern);
+  return it == content.eggs.end() ? nullptr : &it->second;
 }
 
 const char* ContentManagerImpl::getEasterEggVariantPath(EasterEggPattern pattern, uint8_t variantIndex) const {

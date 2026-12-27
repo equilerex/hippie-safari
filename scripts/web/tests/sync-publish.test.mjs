@@ -172,7 +172,7 @@ test('the publish bundle works under /hippie-safari/', options, async (t) => {
     const text = fs.readFileSync(path.join(bundle, file), 'utf8');
     for (const [, src, from, dynamic] of text.matchAll(
       /(?:src|href)="([^"#:]+)"|from '(\.[^']+)'|import\('(\.[^']+)'\)/g)) {
-      const reference = src ?? from ?? dynamic;
+      const reference = (src ?? from ?? dynamic).split('?')[0].replace(/\/$/, '/index.html');
       assert.ok(listed.has(path.posix.join(path.posix.dirname(file), reference)), `${file}: ${reference}`);
     }
     // The dashboard's own log addresses are used on the box only

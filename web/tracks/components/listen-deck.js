@@ -1,13 +1,16 @@
 import { audioUrl } from '../api.js'
 import { playNext, state } from '../state.js'
+import { applySpeed } from './speed-slider.js'
 
 export default {
   data: () => ({ state }),
   watch: {
+    'state.speed'() { applySpeed(this.$refs.audio) },
     'state.playing': {
       flush: 'post', // the player is on the page only after the first track was chosen
       handler() {
         this.$refs.audio.src = audioUrl(state.playing)
+        applySpeed(this.$refs.audio)
         this.$refs.audio.play().catch(() => {}) // failed() tells why
       },
     },

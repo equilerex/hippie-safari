@@ -6,6 +6,7 @@ RuntimeTuning g_tuning;
 
 void RuntimeTuning::loadFromSD() {
   File file = SD.open("/safari-conf.json");
+  if (!file) file = SD.open("/safari-conf.new");  // Power was cut in saveDashboardSettings()
   if (!file) {
     return;  // No override file — keep compiled-in defaults
   }

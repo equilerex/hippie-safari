@@ -1,7 +1,37 @@
 #include <Arduino.h>
 #include <algorithm>
+#include <cstdlib>
 #include <cstring>
 #include "PlaybackControllerImpl.h"
+
+// Keys of PositionStore. A button is known by its folder name, so it keeps its place when others are added.
+static std::string typeKey(const std::string& folderName) {
+  uint32_t hash = 2166136261u;
+  for (char c : folderName) hash = (hash ^ (uint8_t)c) * 16777619u;
+  char key[16];
+  snprintf(key, sizeof(key), "t%08lx", (unsigned long)hash);
+  return key;
+}
+
+static std::string eggKey(uint8_t id) {
+  return "e" + std::to_string(id);
+}
+
+static std::vector<std::string> splitLines(const std::string& text) {
+  std::vector<std::string> parts;
+  for (size_t from = 0;;) {
+    size_t end = text.find('\n', from);
+    parts.push_back(text.substr(from, end - from));
+    if (end == std::string::npos) return parts;
+    from = end + 1;
+  }
+}
+
+static uint8_t indexOf(const std::vector<std::string>& clips, const std::string& name, uint8_t otherwise) {
+  auto found = std::find(clips.begin(), clips.end(), name);
+  if (found != clips.end()) return found - clips.begin();
+  return otherwise < clips.size() ? otherwise : 0;
+}
 
 bool PlaybackControllerImpl::initialize() {
   if (!contentMgr || !configLoader || !logger) {
@@ -15,7 +45,7 @@ bool PlaybackControllerImpl::initialize() {
     return false;
   }
 
-  // Initialize variant index storage (all start at 0)
+  // All start at 0, loadPositions() puts them where they were
   variantIndices.resize(typeCount, 0);
   currentModeIndices.resize(typeCount, 0);
   openModes.resize(typeCount, 0);
@@ -28,7 +58,43 @@ bool PlaybackControllerImpl::initialize() {
   currentState.currentModeIndex = 0;
   currentEgg = EasterEggPattern::NONE;
 
+  resumeClip.assign(typeCount, "");
+  if (positions) loadPositions();
   return true;
+}
+
+void PlaybackControllerImpl::loadPositions() {
+  for (uint8_t type = 0; type < variantIndices.size(); type++) {
+    const TypeContent& content = *contentMgr->getType(type);
+    std::vector<std::string> saved = splitLines(positions->load(typeKey(content.folderName)));
+    if (saved.size() != 5) continue;
+    openModes[type] = strtoul(saved[0].c_str(), nullptr, 10);
+    variantIndices[type] = atoi(saved[1].c_str());
+    resumeClip[type] = saved[2];
+    std::vector<std::string> defaults = clipsOf(content, "default");
+    nextDefault[type] = indexOf(defaults, saved[3], 0);
+    defaultStart[type] = indexOf(defaults, saved[4], 0);
+  }
+
+  if (!eggState) return;
+  for (uint8_t id = 1; id < EASTER_EGG_PATTERN_COUNT; id++) {
+    std::vector<std::string> saved = splitLines(positions->load(eggKey(id)));
+    if (saved.size() != 3) continue;
+    eggState->patternModes[id] = strtoul(saved[0].c_str(), nullptr, 10);
+    eggState->patternLoopIndex[id] = atoi(saved[1].c_str());
+    resumeEggClip[id] = saved[2];
+  }
+}
+
+// Called when the next clip is already chosen and no sound plays yet: writing flash can stall the audio
+void PlaybackControllerImpl::savePosition(uint8_t typeIndex, const std::vector<std::string>& activeVariants) {
+  const TypeContent& content = *contentMgr->getType(typeIndex);
+  std::vector<std::string> defaults = clipsOf(content, "default");
+  auto defaultName = [&](uint8_t index) { return index < defaults.size() ? defaults[index] : std::string(); };
+  positions->save(typeKey(content.folderName),
+                  std::to_string(openModes[typeIndex]) + "\n" + std::to_string(variantIndices[typeIndex]) + "\n" +
+                      activeVariants[variantIndices[typeIndex]] + "\n" + defaultName(nextDefault[typeIndex]) + "\n" +
+                      defaultName(defaultStart[typeIndex]));
 }
 
 PlaybackRequest PlaybackControllerImpl::handleButtonEvent(uint8_t typeIndex, time_t eventTime) {
@@ -55,6 +121,7 @@ PlaybackRequest PlaybackControllerImpl::handleButtonEvent(uint8_t typeIndex, tim
   if (openModes[typeIndex] != modeResult.openModes) {
     openModes[typeIndex] = modeResult.openModes;
     defaultStart[typeIndex] = nextDefault[typeIndex];
+    resumeClip[typeIndex].clear();
     resetVariantIndex(typeIndex);
   }
   if (modeResult.modeFound && currentModeIndices[typeIndex] != modeResult.modeIndex) {
@@ -71,6 +138,10 @@ PlaybackRequest PlaybackControllerImpl::handleButtonEvent(uint8_t typeIndex, tim
   // Every press plays this type's stored index, then advances it (wraps). The
   // index is kept across type switches, eggs and track ends, same as the egg
   // patternLoopIndex. Only a mode that opens or closes resets it (above).
+  if (!resumeClip[typeIndex].empty()) {
+    variantIndices[typeIndex] = indexOf(activeVariants, resumeClip[typeIndex], variantIndices[typeIndex]);
+    resumeClip[typeIndex].clear();
+  }
   if (variantIndices[typeIndex] >= activeVariants.size()) {
     variantIndices[typeIndex] = 0;
   }
@@ -85,6 +156,7 @@ PlaybackRequest PlaybackControllerImpl::handleButtonEvent(uint8_t typeIndex, tim
     std::vector<std::string> defaults = clipsOf(*typeContent, "default");
     auto played = std::find(defaults.begin(), defaults.end(), clipFile);
     if (played != defaults.end()) nextDefault[typeIndex] = (played - defaults.begin() + 1) % defaults.size();
+    if (positions) savePosition(typeIndex, activeVariants);
   }
 
   clipMode = modeName;
@@ -145,13 +217,20 @@ const char* PlaybackControllerImpl::pickEasterEgg(EasterEggPattern pattern, time
   if (eggState->patternModes[id] != mode.openModes) {
     eggState->patternModes[id] = mode.openModes;
     eggState->patternLoopIndex[id] = 0;
+    resumeEggClip[id].clear();
   }
 
   std::vector<std::string> clips = getActiveVariants(*egg, mode);
   if (clips.empty()) return nullptr;
 
+  if (!resumeEggClip[id].empty()) {
+    eggState->patternLoopIndex[id] = indexOf(clips, resumeEggClip[id], eggState->patternLoopIndex[id]);
+    resumeEggClip[id].clear();
+  }
+
   pickedEgg = pattern;
   eggClipCount = clips.size();
+  eggClipAfter = clips[(eggState->patternLoopIndex[id] % eggClipCount + 1) % eggClipCount];
   eggClip = clips[eggState->patternLoopIndex[id] % eggClipCount];
   return contentMgr->getEasterEggVariantPath(pattern, toUnfilteredIndex(*egg, eggClip));
 }
@@ -167,6 +246,10 @@ void PlaybackControllerImpl::notifyEasterEggStarted(EasterEggPattern pattern, Eg
   eggStartMs = millis();
   logger->logEasterEggTriggered(pattern, eggClip.c_str(), at);
   next = (next % eggClipCount + 1) % eggClipCount;
+  if (positions) {
+    uint8_t id = (uint8_t)pattern;
+    positions->save(eggKey(id), std::to_string(eggState->patternModes[id]) + "\n" + std::to_string(next) + "\n" + eggClipAfter);
+  }
 }
 
 const PlaybackState& PlaybackControllerImpl::getCurrentState() const {

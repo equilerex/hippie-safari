@@ -7,6 +7,11 @@ bool RuntimeTuning::loadFromJson(const char* json) {
     return false;
   }
 
+  int volume = doc["volumePercent"] | (int)DEFAULT_VOLUME_PERCENT;
+  volumePercent = volume >= MIN_VOLUME_PERCENT && volume <= MAX_VOLUME_PERCENT ? volume : DEFAULT_VOLUME_PERCENT;
+  int speed = doc["speedPercent"] | (int)DEFAULT_SPEED_PERCENT;
+  speedPercent = speed >= DEFAULT_SPEED_PERCENT && speed <= MAX_SPEED_PERCENT ? speed : DEFAULT_SPEED_PERCENT;
+
   buttonDebounceMs        = doc["buttonDebounceMs"]        | buttonDebounceMs;
   buttonClickMaxHoldMs    = doc["buttonClickMaxHoldMs"]    | buttonClickMaxHoldMs;
 
@@ -29,4 +34,14 @@ bool RuntimeTuning::loadFromJson(const char* json) {
   chaosBurstThreshold     = doc["chaosBurstThreshold"]     | chaosBurstThreshold;
   multiClickThreshold     = doc["multiClickThreshold"]     | multiClickThreshold;
   return true;
+}
+
+std::string RuntimeTuning::withDashboardSettings(const char* json) const {
+  DynamicJsonDocument doc(4096);
+  if (deserializeJson(doc, json)) return "";
+  doc["volumePercent"] = volumePercent;
+  doc["speedPercent"] = speedPercent;
+  std::string text;
+  if (!doc.overflowed()) serializeJsonPretty(doc, text);
+  return text;
 }

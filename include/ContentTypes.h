@@ -51,17 +51,6 @@ struct ModeSelectionResult {
 };
 
 // ============================================================================
-// VARIANT INDEX PERSISTENCE
-// ============================================================================
-
-// Per-type variant index state (volatile RAM, not persisted across power loss)
-struct VariantIndex {
-  uint8_t typeIndex;
-  uint8_t currentIndex;
-  uint8_t totalVariants;
-};
-
-// ============================================================================
 // BUTTON EVENT
 // ============================================================================
 

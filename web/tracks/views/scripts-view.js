@@ -1,5 +1,7 @@
 // Listen to one voice and vote.
 import DocumentList from '../components/document-list.js'
+import { nextTick } from 'vue'
+import { groupByCardFolder } from '../scripts.js'
 import { myVote, state } from '../state.js'
 
 const voteOn = ({ tracks }) => tracks.map(myVote)
@@ -22,9 +24,15 @@ export default {
       const { fits } = FILTERS.find(({ id }) => id === this.filter)
       return this.scripts.filter((script) => fits(script) && script.title.toLowerCase().includes(wanted))
     },
-    groups() { return [...Map.groupBy(this.shown, ({ group }) => group)] },
+    groups() { return groupByCardFolder(this.shown) },
   },
   watch: { 'state.open'() { this.search = ''; this.filter = 'all'; this.expanded = ''; this.$refs.list?.scrollTo(0, 0) } },
+  async mounted() {
+    if (!state.wanted) return
+    this.expanded = state.wanted
+    await nextTick()
+    document.getElementById(`clip-${state.wanted}`)?.scrollIntoView({ block: 'center' })
+  },
   template: /* html */ `
   <div class="view view--with-rail">
     <document-list title="Voices" find="Find a voice" />
@@ -38,10 +46,10 @@ export default {
           <input v-model="search" class="scripts__search" type="search" placeholder="Find a title" aria-label="Find a title">
         </header>
         <div ref="list" class="scripts__list">
-          <section v-for="[group, members] in groups" :key="group">
-            <h3 v-if="group" class="group">{{ group }}<span class="count">{{ members.length }}</span></h3>
+          <section v-for="{ key, kind, name, groups: named, members } in groups" :key="key" class="folder" :class="{ 'folder--egg': kind === 'easter-egg', 'folder--none': !kind }">
+            <h3 class="group">{{ name }}<span class="group__named">{{ named.filter((group) => group !== name).join(', ') }}</span><span class="count">{{ members.length }}</span></h3>
             <ul>
-              <li v-for="script in members" :key="script.name" class="script" :class="{ 'is-open': expanded === script.name }">
+              <li v-for="script in members" :id="'clip-' + script.name" :key="script.name" class="script" :class="{ 'is-open': expanded === script.name }">
                 <div class="script__row">
                   <button type="button" class="script__title" :aria-expanded="expanded === script.name" @click="expanded = expanded === script.name ? '' : script.name">{{ script.title }}</button>
                   <span class="script__actions">
