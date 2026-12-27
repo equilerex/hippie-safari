@@ -1,0 +1,410 @@
+{
+ "version": 1,
+ "settings": {
+  "bitrate": 32
+ },
+ "clips": [
+  {
+   "path": "/audio/easter-egg/ALL_BUTTONS_HELD/All Buttons Held.wav",
+   "url": "generated/audio/1e4708da7cafb813-32.mp3",
+   "durationMs": 24674,
+   "sourceHash": "1e4708da7cafb813c87a74a81848af7a5d608a4b54b939fd2d90f232da48c639",
+   "sourceSize": 1088256,
+   "sourceMtimeMs": 1783242740000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/ASCENDING_SWEEP/Ascending Sweep.wav",
+   "url": "generated/audio/29df8a52f687d80d-32.mp3",
+   "durationMs": 18666,
+   "sourceHash": "29df8a52f687d80d1609409acc65b4d410c3ef3de1001b5aa73b339ebcb71110",
+   "sourceSize": 823296,
+   "sourceMtimeMs": 1783242908000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/CHAOS_BURST/Chaos Burst.wav",
+   "url": "generated/audio/378e250be98527f1-32.mp3",
+   "durationMs": 22584,
+   "sourceHash": "378e250be98527f16e4cd087142e1be85ba14a20c6126a079a23c48ab617d9a0",
+   "sourceSize": 996096,
+   "sourceMtimeMs": 1783242892000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/FAST_CLICK_PAIR/1 fast .wav",
+   "url": "generated/audio/1d6985a21f422525-32.mp3",
+   "durationMs": 3175,
+   "sourceHash": "1d6985a21f422525ab47376e09525e881586b2be9a0d5a4ef5a98b18525d9d7e",
+   "sourceSize": 140120,
+   "sourceMtimeMs": 1783280032000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/FAST_CLICK_PAIR/fasr3.wav",
+   "url": "generated/audio/0f916b218667b5c1-32.mp3",
+   "durationMs": 4298,
+   "sourceHash": "0f916b218667b5c1c83f9a7273cc5f06eb94b0f5859e60bd295219d88e7931e3",
+   "sourceSize": 189656,
+   "sourceMtimeMs": 1783280104000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/HAMMER_SINGLE/Hammer Single.wav",
+   "url": "generated/audio/57babdb5bd8f6751-32.mp3",
+   "durationMs": 21304,
+   "sourceHash": "57babdb5bd8f6751c017ebfafd4b3a8b47ee0c6c3ca196c31c516fdadefb3fca",
+   "sourceSize": 939648,
+   "sourceMtimeMs": 1783242818000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/LONG_HOLD_SUSTAINED/Long Hold Sustained.wav",
+   "url": "generated/audio/e0e44b9f6d36ae45-32.mp3",
+   "durationMs": 26581,
+   "sourceHash": "e0e44b9f6d36ae4539890aa8640f86fde5e7fb80ac8b50a773bf229be6114adf",
+   "sourceSize": 1172352,
+   "sourceMtimeMs": 1783242942000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/MULTI_CLICK/2 Multi-Click - Copy.wav",
+   "url": "generated/audio/19b7867f3aa00924-32.mp3",
+   "durationMs": 28918,
+   "sourceHash": "19b7867f3aa00924a11fbf96e5452f40cad4373625ca32e73ae145a939ebcc8c",
+   "sourceSize": 925440,
+   "sourceMtimeMs": 1783242194000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/MULTI_CLICK/3 Multi-Click - Copy (1).wav",
+   "url": "generated/audio/19b7867f3aa00924-32.mp3",
+   "durationMs": 28918,
+   "sourceHash": "19b7867f3aa00924a11fbf96e5452f40cad4373625ca32e73ae145a939ebcc8c",
+   "sourceSize": 925440,
+   "sourceMtimeMs": 1783242194000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/MULTI_CLICK/4 Multi-Click.wav",
+   "url": "generated/audio/19b7867f3aa00924-32.mp3",
+   "durationMs": 28918,
+   "sourceHash": "19b7867f3aa00924a11fbf96e5452f40cad4373625ca32e73ae145a939ebcc8c",
+   "sourceSize": 925440,
+   "sourceMtimeMs": 1783242194000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/MULTI_HOLD/Duet.wav",
+   "url": "generated/audio/d72ebc22e4ab8cfe-32.mp3",
+   "durationMs": 20689,
+   "sourceHash": "d72ebc22e4ab8cfe5fe109e720664764deea376ccb8f7a9faab294706307c1eb",
+   "sourceSize": 662126,
+   "sourceMtimeMs": 1783242182000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/1Secret Button.wav",
+   "url": "generated/audio/fb41c6a750509d3b-32.mp3",
+   "durationMs": 20990,
+   "sourceHash": "fb41c6a750509d3b3571b232ce44ed3e6d5857e5ac4ea67de44354bd337490b1",
+   "sourceSize": 925824,
+   "sourceMtimeMs": 1783242880000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/2kink aftermatjh.wav",
+   "url": "generated/audio/717dac4151825e4a-32.mp3",
+   "durationMs": 61884,
+   "sourceHash": "717dac4151825e4a51e969bbbbaf7d3363c55c824c9e7a12aabf9df87d022f11",
+   "sourceSize": 2729166,
+   "sourceMtimeMs": 1783232910000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/Friday night.wav",
+   "url": "generated/audio/950aec955e678f19-32.mp3",
+   "durationMs": 75952,
+   "sourceHash": "950aec955e678f194db8ba079331aed0676c5355045916f4e7c70b3ef51e05a7",
+   "sourceSize": 3349632,
+   "sourceMtimeMs": 1783233062000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/Keta kartographer.wav",
+   "url": "generated/audio/9f584154fb189857-32.mp3",
+   "durationMs": 48353,
+   "sourceHash": "9f584154fb189857bc71863cee616d7e37ee89994ee7aa4bed8a6aa4c2368b72",
+   "sourceSize": 2132430,
+   "sourceMtimeMs": 1783232940000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/bureaucracy.wav",
+   "url": "generated/audio/d1696183827afcb0-32.mp3",
+   "durationMs": 44748,
+   "sourceHash": "d1696183827afcb0c12b7976392925f38fc304c381cf688b2655d2cdafa181a7",
+   "sourceSize": 1973454,
+   "sourceMtimeMs": 1783232918000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/emotional support.wav",
+   "url": "generated/audio/47a6ee1f9a10dcdc-32.mp3",
+   "durationMs": 41639,
+   "sourceHash": "47a6ee1f9a10dcdcf6808f1b3ac3489e472d55fdc250713df47921bc23ae9477",
+   "sourceSize": 1836366,
+   "sourceMtimeMs": 1783232928000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/hippie intro.wav",
+   "url": "generated/audio/763c99590508ce2d-32.mp3",
+   "durationMs": 85430,
+   "sourceHash": "763c99590508ce2dd839b0f3b9179b6bbfb0d464209b5d54ebb4bc023ae3602a",
+   "sourceSize": 3767508,
+   "sourceMtimeMs": 1783224028000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/midnight nomad.wav",
+   "url": "generated/audio/7e8444478fd5a9a7-32.mp3",
+   "durationMs": 45871,
+   "sourceHash": "7e8444478fd5a9a7244585b4a62af24e4818b4b828232f67a6e0817fbfb2584d",
+   "sourceSize": 2022990,
+   "sourceMtimeMs": 1783232908000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/photograph.wav",
+   "url": "generated/audio/7ada08f1c5872457-32.mp3",
+   "durationMs": 40202,
+   "sourceHash": "7ada08f1c5872457d227d9fad0e9614218d2b4c17603c4b2c179d64d747b7da1",
+   "sourceSize": 1773006,
+   "sourceMtimeMs": 1783232916000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/radical self reliance.wav",
+   "url": "generated/audio/b1da1215f499c980-32.mp3",
+   "durationMs": 32444,
+   "sourceHash": "b1da1215f499c980a6ce05b41edec9a33dcc87181ad1c48980571aea11f87dcb",
+   "sourceSize": 1430862,
+   "sourceMtimeMs": 1783232942000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/regional burner.wav",
+   "url": "generated/audio/9c78f50ecd45b614-32.mp3",
+   "durationMs": 42371,
+   "sourceHash": "9c78f50ecd45b614530066a2c09c8b96e60f9e22cd4d88bec3446531874b3bcb",
+   "sourceSize": 1868622,
+   "sourceMtimeMs": 1783232944000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/ritual necromancer.wav",
+   "url": "generated/audio/ad2597e377f7612f-32.mp3",
+   "durationMs": 60839,
+   "sourceHash": "ad2597e377f7612fd051a1303ff01a8712a0e61841dd3a8466f2c2af273212e0",
+   "sourceSize": 2683086,
+   "sourceMtimeMs": 1783232928000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/rookie.wav",
+   "url": "generated/audio/01bd110f71f23f45-32.mp3",
+   "durationMs": 53786,
+   "sourceHash": "01bd110f71f23f4524f85b7cc4c9740588c294da4f3922dc5501e6afe9066678",
+   "sourceSize": 2372046,
+   "sourceMtimeMs": 1783232908000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SECRET_BUTTON/sauna goblin.wav",
+   "url": "generated/audio/38ec34ed2d358165-32.mp3",
+   "durationMs": 44356,
+   "sourceHash": "38ec34ed2d358165f12a417ff91eed8d18f1bd3e0b000837985d01a91f244135",
+   "sourceSize": 1956174,
+   "sourceMtimeMs": 1783232920000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/SOS_MORSE/SOS Morse.wav",
+   "url": "generated/audio/111930dc696edd1d-32.mp3",
+   "durationMs": 24595,
+   "sourceHash": "111930dc696edd1dcfab3b46cd9eb9370ba729ebf301f3865739a0c905a914a3",
+   "sourceSize": 1084800,
+   "sourceMtimeMs": 1783242854000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/easter-egg/TEAM_EFFORT/Team Effort.wav",
+   "url": "generated/audio/8b8bdefd19db75ec-32.mp3",
+   "durationMs": 25144,
+   "sourceHash": "8b8bdefd19db75ec9a41309ae5dcd3724fb888d363e240d9a3765f6d262f9825",
+   "sourceSize": 1108992,
+   "sourceMtimeMs": 1783242836000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/01_intro/default/intro_short.wav",
+   "url": "generated/audio/0cfaa597f0b6ce8d-32.mp3",
+   "durationMs": 29255,
+   "sourceHash": "0cfaa597f0b6ce8d863b064546f5a58052183dfc3c254ca1f5d3c512ba21e683",
+   "sourceSize": 1290188,
+   "sourceMtimeMs": 1784788248000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/02_plainClothes/default/01_off_duty_hippy.wav",
+   "url": "generated/audio/109c084f3cf4b136-32.mp3",
+   "durationMs": 52646,
+   "sourceHash": "109c084f3cf4b136c0d65c384cc9b77c70e2bab3a1ae78da11cc7c263bead1f4",
+   "sourceSize": 2321740,
+   "sourceMtimeMs": 1784316348000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/02_plainClothes/default/fitness_hippy.wav",
+   "url": "generated/audio/363e3500d58d6bc2-32.mp3",
+   "durationMs": 67458,
+   "sourceHash": "363e3500d58d6bc2397bb0c47ecd2339f3d522cda6283ad079e16f1d7ad1a5ed",
+   "sourceSize": 2974954,
+   "sourceMtimeMs": 1784780268000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/03_peacocks/default/01_sparkle_pony.wav",
+   "url": "generated/audio/3b4c546df6bbda66-32.mp3",
+   "durationMs": 73552,
+   "sourceHash": "3b4c546df6bbda66cd5982f96e287ece5138e4186372de8f86bbf1973933beec",
+   "sourceSize": 3243704,
+   "sourceMtimeMs": 1784319156000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/03_peacocks/default/02_glitter_mule.wav",
+   "url": "generated/audio/48f37257990f06f7-32.mp3",
+   "durationMs": 62902,
+   "sourceHash": "48f37257990f06f7f59972cfc7f2c2d4702bdace30fb6e1df896c5ff210d9358",
+   "sourceSize": 2774028,
+   "sourceMtimeMs": 1784321620000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/04_groups/default/confusion_of_hippies.wav",
+   "url": "generated/audio/b25a1d3229b77d89-32.mp3",
+   "durationMs": 52912,
+   "sourceHash": "b25a1d3229b77d89a5636b68033a6a11b3b652e29ac3e75550032af656ea2eaa",
+   "sourceSize": 2333456,
+   "sourceMtimeMs": 1784772824000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/05_naturalists/default/crystal_oracle.wav",
+   "url": "generated/audio/280f26d348cb84f5-32.mp3",
+   "durationMs": 71802,
+   "sourceHash": "280f26d348cb84f54e4a1be4ca529dde225ea7b4eebd8a98edf0199ff1f40791",
+   "sourceSize": 3166522,
+   "sourceMtimeMs": 1784782086000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/05_naturalists/default/earthy_hippy.wav",
+   "url": "generated/audio/62fc624134be6d8b-32.mp3",
+   "durationMs": 45420,
+   "sourceHash": "62fc624134be6d8b43b7c1d2e45a1d0f0cc5819c3bf139da17209d81e170b2fd",
+   "sourceSize": 2003066,
+   "sourceMtimeMs": 1784317758000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/default/kitty_cat.wav",
+   "url": "generated/audio/b35575400bba8b71-32.mp3",
+   "durationMs": 29527,
+   "sourceHash": "b35575400bba8b714b22a9d379875b06a38516f50cc7fe58b4b275c63d2b62ab",
+   "sourceSize": 1302178,
+   "sourceMtimeMs": 1784314336000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/default/party_animals.wav",
+   "url": "generated/audio/1e57bc04cd08ba29-32.mp3",
+   "durationMs": 37576,
+   "sourceHash": "1e57bc04cd08ba29ba72e87a017ac4529ad9c243d0ffb8b5e90700f9029954a1",
+   "sourceSize": 1657148,
+   "sourceMtimeMs": 1784327014000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/06_animals/default/youngling.wav",
+   "url": "generated/audio/0140811358591c03-32.mp3",
+   "durationMs": 62811,
+   "sourceHash": "0140811358591c034205b0661b6250474f182e7ebf6902226038d1771b091b76",
+   "sourceSize": 2769992,
+   "sourceMtimeMs": 1784324434000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/07_silly_absurd/default/naturist_nude.wav",
+   "url": "generated/audio/5457de9f2a7846f9-32.mp3",
+   "durationMs": 53327,
+   "sourceHash": "5457de9f2a7846f983ed628e50f3254e1de724d8e73188f741f85aba42b87aa4",
+   "sourceSize": 2351752,
+   "sourceMtimeMs": 1784783634000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/07_silly_absurd/default/wet_one.wav",
+   "url": "generated/audio/520edb070254ce8d-32.mp3",
+   "durationMs": 25086,
+   "sourceHash": "520edb070254ce8d5d44078b318ed39d026f6c8aaddd68ec71ae215dc205f11e",
+   "sourceSize": 1106356,
+   "sourceMtimeMs": 1784772002000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/08_nocturnal/default/zombie.wav",
+   "url": "generated/audio/a81ba18914d5e2c0-32.mp3",
+   "durationMs": 55559,
+   "sourceHash": "a81ba18914d5e2c0485e945090d1547ffb1d59c328e04cae2cd29d03c3c5b91d",
+   "sourceSize": 2450200,
+   "sourceMtimeMs": 1784784848000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/09_naughty/default/kinkster.wav",
+   "url": "generated/audio/ce2097b80f213d48-32.mp3",
+   "durationMs": 65800,
+   "sourceHash": "ce2097b80f213d482a638779594789386439d8daefa1702caec478bf679c0fa9",
+   "sourceSize": 2901846,
+   "sourceMtimeMs": 1784786980000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/09_naughty/default/naughty_hippy.wav",
+   "url": "generated/audio/7842b4d42536db5f-32.mp3",
+   "durationMs": 19633,
+   "sourceHash": "7842b4d42536db5f40d44af6e9c96f5ebe20915e489cd70e9c31eefbd114144c",
+   "sourceSize": 865872,
+   "sourceMtimeMs": 1784788394000,
+   "encoding": "mp3-32"
+  },
+  {
+   "path": "/audio/types/10_costume_party/default/costume_placeholder.wav",
+   "url": "generated/audio/1399911079248034-32.mp3",
+   "durationMs": 7993,
+   "sourceHash": "13999110792480348df3a3c9def77d0a218114d0547f98b43919dc793740b016",
+   "sourceSize": 352556,
+   "sourceMtimeMs": 1784788644000,
+   "encoding": "mp3-32"
+  }
+ ],
+ "files": [
+  {
+   "path": "/safari-conf.json",
+   "text": "{\n  \"buttonDebounceMs\": 50,\n  \"buttonClickMaxHoldMs\": 1000,\n\n  \"eventHistoryWindowMs\": 3000,\n  \"patternCooldownMs\": 1500,\n  \"maxTapHoldMs\": 200,\n  \"loopResetMs\": 300000,\n\n  \"sweepWindowMs\": 2000,\n  \"sweepMinStepGapMs\": 30,\n  \"sosWindowMs\": 5000,\n  \"sosTapThreshold\": 7,\n  \"hammerWindowMs\": 3000,\n  \"hammerTapThreshold\": 7,\n  \"teamEffortWindowMs\": 150,\n  \"fastClickPairWindowMs\": 150,\n  \"longHoldMs\": 3000,\n  \"multiHoldMs\": 3000,\n  \"multiHoldJoinWindowMs\": 1000,\n  \"allButtonsHeldMs\": 5000,\n  \"allButtonsJoinWindowMs\": 1000,\n  \"chaosBurstWindowMs\": 3000,\n  \"chaosBurstThreshold\": 10,\n  \"multiClickWindowMs\": 2000,\n  \"multiClickThreshold\": 4\n}\n"
+  }
+ ]
+}
