@@ -51,23 +51,39 @@ const megabytes = sends.reduce((sum, file) => sum + here.get(file), 0) / 1e6;
 console.log(`${here.size} files here, ${box.size} on the box: ${moves.length} to move, ${extra.size} to remove, ${sends.length} to send (${megabytes.toFixed(1)} MB)`);
 if (!go || !(moves.length + extra.size + sends.length)) process.exit();
 
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const isThere = async (file) => (await card.list(folderOf(file))).some(({ name }) => name === nameOf(file));
+
+// One lost answer in some hundred changes is normal over Wi-Fi. Look whether it happened, then ask again.
+async function change(ask, happened) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await ask();
+    } catch (error) {
+      if (error.status !== 0 || attempt === 5) throw error;
+      await wait(2000);
+      if (await happened()) return;
+    }
+  }
+}
+
 async function needFolder(folder) {
   if (folders.has(folder)) return;
   await needFolder(folderOf(folder));
-  await card.makeFolder(folder);
+  await change(() => card.makeFolder(folder), () => isThere(folder));
   folders.add(folder);
 }
 for (const [from, to] of moves) {
   await needFolder(folderOf(to));
-  await card.move(from, to);
+  await change(() => card.move(from, to), () => isThere(to));
 }
-for (const file of extra) await card.toTrash(file);
+for (const file of extra) await change(() => card.toTrash(file), async () => !(await isThere(file)));
 console.log('Moved and removed. Sending');
 const start = Date.now();
 let sent = 0;
 for (const file of sends) {
   await needFolder(folderOf(file));
-  await card.write(file, new Blob([fs.readFileSync(path.join(root, file))]), { replace: true });
+  await change(() => card.write(file, new Blob([fs.readFileSync(path.join(root, file))]), { replace: true }), () => false);
   sent += here.get(file);
   console.log(`${(sent / 1e6).toFixed(1)} MB, ${Math.round(sent / (Date.now() - start))} KB/s  ${file}`);
 }
@@ -79,6 +95,6 @@ if (wrong.length) {
   process.exit(1);
 }
 await card.restart();
-await new Promise((resolve) => setTimeout(resolve, 5000));
+await wait(5000);
 await reachBox();
 console.log(`The same now, and restarted: ${JSON.stringify(await get('/health'))}`);
