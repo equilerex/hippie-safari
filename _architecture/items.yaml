@@ -396,3 +396,15 @@ items:
     ts_started: 2026-12-27T13:27:52Z
     ts_done: null
     ts_touched: 2026-12-27T13:32:49Z
+  f9ic:
+    title: Say on the screen when somebody works on the box
+    status: now
+    priority: 25000
+    body: |-
+      Owner wants to know that freezes are intentional. Built: `Maintenance` (logic, from the times of the last requests, runs out by itself after 90 s, 4 s for copying), `MaintenanceShow` (slogans from the heading Maintenance in `/splashes.txt`, timer), still picture with the start time before a flash (`showFlash`). `/health` has `filesOpen`, `box:flash` refuses while it is true.
+      Limit: a flash without `box:flash` (plain `pio run -t upload`) shows nothing, the chip is stopped at once.
+      Next: flash, then the owner looks at it.
+    ts_created: 2026-12-27T13:38:13Z
+    ts_started: 2026-12-27T13:38:13Z
+    ts_done: null
+    ts_touched: 2026-12-27T13:38:13Z

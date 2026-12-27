@@ -1,4 +1,5 @@
 #include "SplashList.h"
+#include <strings.h>
 #include <utility>
 #include "Splashes.h"
 
@@ -28,20 +29,30 @@ static std::string inLatin1(const std::string& utf8) {
   return from == std::string::npos ? "" : out.substr(from, to - from + 1);
 }
 
-SplashList::SplashList(const std::string& file) {
-  read(file);
+SplashList::SplashList(const std::string& file, Part part) {
+  read(file, part);
   if (!starts.empty()) return;
-  for (const char* line : SPLASHES) add(line);
+  if (part == Part::MAINTENANCE) {
+    for (const char* line : MAINTENANCE_SPLASHES) add(line);
+  } else {
+    for (const char* line : SPLASHES) add(line);
+  }
 }
 
-void SplashList::read(const std::string& file) {
-  letters.reserve(file.size() < MAX_FILE_BYTES ? file.size() + 1 : MAX_FILE_BYTES);
+static bool isMaintenance(const std::string& heading) {
+  size_t from = heading.find_first_not_of("# ");
+  return from != std::string::npos && strcasecmp(heading.c_str() + from, "maintenance") == 0;
+}
+
+void SplashList::read(const std::string& file, Part part) {
+  bool wanted = part == Part::WAITING;
   for (size_t from = 0; from < file.size();) {
     size_t to = file.find('\n', from);
     if (to == std::string::npos) to = file.size();
     std::string line = inLatin1(file.substr(from, to - from));
     from = to + 1;
-    if (line.empty() || line[0] == '#') continue;
+    if (line[0] == '#') wanted = isMaintenance(line) == (part == Part::MAINTENANCE);
+    if (line.empty() || line[0] == '#' || !wanted) continue;
     if (letters.size() + line.size() > MAX_FILE_BYTES) return;
     add(line.substr(0, MAX_LETTERS));
   }

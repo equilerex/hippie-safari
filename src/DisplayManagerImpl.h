@@ -7,6 +7,7 @@
 #include <freertos/task.h>
 #include "../include/DisplayManager.h"
 #include "../include/Config.h"
+#include "MaintenanceShow.h"
 #include "StandbyShow.h"
 
 // OLED: 128x64 SH1106 on two pins of its own, GPIO 5 (SDA) and GPIO 22 (SCL). Both I2C units of
@@ -22,6 +23,7 @@ private:
   // Every screen is up to two lines. Whatever does not fit scrolls, no screen has code for it.
   struct Screen {
     Line lines[2];
+    char smallLine[20] = "";      // At the bottom, stands still
     int8_t startPercent = -1;     // Below the lines a progress bar, 0 to 100
     bool standby = false;         // No lines, StandbyShow draws
     uint32_t doodleMs = 0;        // ShrugDoodle first, then the lines
@@ -32,7 +34,11 @@ private:
   bool available = false;
 
   Screen wanted;                                      // Shared with the task, behind noteLock
-  SplashList* arrivedSplashes = nullptr;              // The same, until the task takes it
+  struct Splashes {
+    SplashList waiting, maintenance;
+  };
+  Splashes* arrivedSplashes = nullptr;                // The same, until the task takes it
+  Maintenance wantedMaintenance;                      // The same
   uint32_t wantedNumber = 0;                          // Counts the notes, so the task sees a new one
   portMUX_TYPE noteLock = portMUX_INITIALIZER_UNLOCKED;
   SemaphoreHandle_t pins = nullptr;                   // Held while something is sent to the display
@@ -47,6 +53,8 @@ private:
   // Only the task uses these
   StandbyShow standbyShow{esp_random};
   bool doodleShows = false;
+  Maintenance maintenance;
+  MaintenanceShow maintenanceShow{esp_random};
   uint32_t frameUs = 0;        // The slowest since the start
   void drawForever();
   // Draws the screen as it is after shownMs. Returns how long it stays like that, 0 for good.
@@ -70,7 +78,11 @@ public:
   void showReady(uint8_t speedPercent, uint8_t volumePercent);
   void showSettings(uint8_t speedPercent, uint8_t volumePercent) override;
   // The lines of the standby screen
-  void setSplashes(SplashList&& list);
+  void setSplashes(SplashList&& waiting, SplashList&& maintenance);
+  // In place of the standby screen while it lasts. Everything else is shown as always.
+  void setMaintenance(const Maintenance& now);
+  // The box is about to be flashed. Nothing on it runs then, so this picture stands still.
+  void showFlash(const char* time);
   uint32_t slowestFrameUs() const { return frameUs; }
   uint32_t missedAnswerCount() const;
   // The audio driver takes over the pins of the display while it starts. Call these around it.

@@ -49,6 +49,7 @@ public:
   bool pauseRequested() const { return pause; }
   // False when the page was never used
   bool usedWithin(uint32_t ms) const { return used && millis() - lastRequestMs < ms; }
+  bool copiedWithin(uint32_t ms) const { return copied && millis() - lastPieceMs < ms; }
 
 private:
   using Handler = void (FileRoutes::*)();
@@ -58,7 +59,9 @@ private:
   std::string session;  // Empty: nobody is logged in
   uint32_t lastRequestMs = 0;
   uint32_t lastWrongPasswordMs = 0;
-  bool used = false, wrongPassword = false;
+  uint32_t lastPieceMs = 0;  // Of a file that is sent or fetched
+  bool used = false, copied = false, wrongPassword = false;
+  void pieceMoves();
   bool changed = false, restart = false, pause = false;
 
   File upload;

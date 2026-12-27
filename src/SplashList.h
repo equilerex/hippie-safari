@@ -14,8 +14,10 @@ public:
   static constexpr size_t MAX_FILE_BYTES = 24000;
   static constexpr size_t MAX_LETTERS = 99;
 
-  // Without any line in it: the built-in ones (Splashes.h)
-  explicit SplashList(const std::string& file = "");
+  // The lines under the heading Maintenance are a list of their own
+  enum class Part { WAITING, MAINTENANCE };
+  // Without any line for this part: the built-in ones (Splashes.h)
+  explicit SplashList(const std::string& file = "", Part part = Part::WAITING);
 
   size_t count() const { return starts.size(); }
   // Valid until the list is replaced. Letters are Latin-1, as the font has them.
@@ -26,7 +28,7 @@ private:
   std::vector<uint16_t> starts;  // In the order they are dealt
   size_t dealt = 0;
 
-  void read(const std::string& file);
+  void read(const std::string& file, Part part);
   void add(const std::string& line);
 };
 

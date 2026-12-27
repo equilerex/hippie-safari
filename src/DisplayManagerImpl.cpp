@@ -195,13 +195,28 @@ uint32_t DisplayManagerImpl::missedAnswerCount() const { return missedAnswers; }
 
 // ---- The task
 
-void DisplayManagerImpl::setSplashes(SplashList&& list) {
+void DisplayManagerImpl::setSplashes(SplashList&& waiting, SplashList&& maintenance) {
   if (!available) return;
-  SplashList* arriving = new SplashList(std::move(list));
+  Splashes* arriving = new Splashes{std::move(waiting), std::move(maintenance)};
   portENTER_CRITICAL(&noteLock);
   std::swap(arriving, arrivedSplashes);
   portEXIT_CRITICAL(&noteLock);
   delete arriving;  // One the task never took
+}
+
+void DisplayManagerImpl::setMaintenance(const Maintenance& now) {
+  if (!available) return;
+  portENTER_CRITICAL(&noteLock);
+  wantedMaintenance = now;
+  portEXIT_CRITICAL(&noteLock);
+  xTaskNotifyGive(drawingTask);
+}
+
+void DisplayManagerImpl::showFlash(const char* time) {
+  Screen screen;
+  snprintf(screen.smallLine, sizeof(screen.smallLine), "since %s, 2 min", time);
+  setLine(screen, 0, "Updating", 32, true);
+  show(screen);
 }
 
 void DisplayManagerImpl::drawForever() {
@@ -214,10 +229,16 @@ void DisplayManagerImpl::drawForever() {
     bool isNew = wantedNumber != number;
     if (isNew) screen = wanted;
     number = wantedNumber;
-    SplashList* splashes = arrivedSplashes;
+    Splashes* splashes = arrivedSplashes;
     arrivedSplashes = nullptr;
+    bool maintenanceChanged = wantedMaintenance.kind != maintenance.kind;
+    maintenance = wantedMaintenance;
     portEXIT_CRITICAL(&noteLock);
-    if (splashes) standbyShow.setSplashes(std::move(*splashes));
+    if (maintenanceChanged && screen.standby) isNew = true;
+    if (splashes) {
+      standbyShow.setSplashes(std::move(splashes->waiting));
+      maintenanceShow.setSplashes(std::move(splashes->maintenance));
+    }
     delete splashes;
     if (!isNew && screen.standbyAfterMs && millis() - shownSinceMs >= screen.standbyAfterMs) {
       screen = standbyScreen();
@@ -270,10 +291,14 @@ uint32_t DisplayManagerImpl::draw(const Screen& screen, uint32_t shownMs, bool i
     display->drawFrame(14, 50, 100, 10);
     display->drawBox(14, 50, screen.startPercent, 10);
   }
+  if (screen.smallLine[0]) MaintenanceShow::drawSmall(display->getU8g2(), screen.smallLine);
   uint32_t waitMs = 0;
   if (screen.standby) {
-    if (isNew) standbyShow.start(millis());
-    StandbyShow::Frame frame = standbyShow.draw(display->getU8g2(), millis());
+    bool atWork = maintenance.kind != Maintenance::Kind::NONE;
+    if (isNew && atWork) maintenanceShow.start(millis());
+    if (isNew && !atWork) standbyShow.start(millis());
+    StandbyShow::Frame frame = atWork ? maintenanceShow.draw(display->getU8g2(), maintenance, millis())
+                                      : standbyShow.draw(display->getU8g2(), millis());
     moves[0] = frame.topMoves;
     moves[1] = frame.bottomMoves;
     waitMs = frame.waitMs ? frame.waitMs : FRAME_MS;

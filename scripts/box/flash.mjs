@@ -15,6 +15,10 @@ if (!(health.idleS >= IDLE_S) && !process.argv.includes('now')) {
   console.error(`Somebody used the box ${health.idleS ?? 'maybe a few'} s ago. Wait, or: npm run box:flash now`);
   process.exit(1);
 }
+if (health.filesOpen && !process.argv.includes('now')) {
+  console.error('Somebody has the files page open or closed it a moment ago. Wait, or: npm run box:flash now');
+  process.exit(1);
+}
 const card = await openCard();
 await card.pause().catch((error) => {
   if (error.status !== 404) throw error;

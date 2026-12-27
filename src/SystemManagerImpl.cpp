@@ -93,6 +93,7 @@ bool SystemManagerImpl::initialize() {
     health.pop_back();
     return health + (health.size() > 1 ? "," : "") + "\"freeHeap\":" + std::to_string(ESP.getFreeHeap()) +
            ",\"idleS\":" + std::to_string((millis() - lastUseMs) / 1000) +
+           ",\"filesOpen\":" + (maintenance.kind == Maintenance::Kind::NONE ? "false" : "true") +
            ",\"audioGapMs\":" + std::to_string(audioPlayer ? audioPlayer->longestGapMs() : 0) +
            ",\"screenFrameMs\":" + std::to_string(displayMgr->slowestFrameUs() / 1000) +
            ",\"screenMisses\":" + std::to_string(displayMgr->missedAnswerCount()) + "}";
@@ -390,8 +391,17 @@ void SystemManagerImpl::update() {
   if (webServerMgr && webServerMgr->files().pauseRequested()) pauseForFlash();
 }
 
+void SystemManagerImpl::showMaintenance() {
+  if (!webServerMgr) return;
+  FileRoutes& files = webServerMgr->files();
+  if (maintenance.update(files.usedWithin(Maintenance::PAGE_LEFT_MS), files.copiedWithin(Maintenance::COPIED_MS), millis())) {
+    displayMgr->setMaintenance(maintenance);
+  }
+}
+
 // Buttons and sound. Also runs while a dashboard file is being sent.
 void SystemManagerImpl::serveVisitors() {
+  showMaintenance();
   // PCF8574 INT only sets a flag (no I2C in an ISR), the read happens here. A
   // debounced change raises no second interrupt, so it is re-read too.
   if (buttonMgr && coordinator && (buttonMgr->interruptPending || coordinator->hasPendingButtonChange())) {
@@ -421,9 +431,9 @@ void SystemManagerImpl::loadSplashes() {
     text.resize(size);
     text.resize(file.read((uint8_t*)&text[0], size));
   }
-  SplashList list(text);
-  Serial.printf("[SCREEN] %u texts%s\n", (unsigned)list.count(), size ? "" : " (built in)");
-  displayMgr->setSplashes(std::move(list));
+  SplashList waiting(text), atWork(text, SplashList::Part::MAINTENANCE);
+  Serial.printf("[SCREEN] %u texts and %u for maintenance%s\n", (unsigned)waiting.count(), (unsigned)atWork.count(), size ? "" : ", built in");
+  displayMgr->setSplashes(std::move(waiting), std::move(atWork));
 }
 
 void SystemManagerImpl::settingsChanged() {
@@ -479,7 +489,10 @@ void SystemManagerImpl::pauseForFlash() {
   audioPlayer->stop();
   if (settingsUnsaved) g_tuning.saveDashboardSettings();
   logger->flushQueue();
-  displayMgr->showDebug("Updating", "2 minutes");
+  time_t now = time(nullptr);
+  char clock[8];
+  strftime(clock, sizeof(clock), "%H:%M", localtime(&now));
+  displayMgr->showFlash(clock);
   SD.end();
   Serial.println("[SYSTEM] Paused for a flash");
   for (uint32_t startMs = millis(); millis() - startMs < GIVE_UP_MS;) {

@@ -200,6 +200,7 @@ void FileRoutes::sendPiece() {
   std::string path = pathArgument("path");
   size_t from = strtoul(server.arg("from").c_str(), nullptr, 10);
   // The newest events are still in memory
+  if (from > 0) pieceMoves();  // Not for the small files the page itself reads
   if (from == 0 && CardPath::isInside(path, PATH_LOGS_ROOT)) box.flushLog();
 
   File file = path.empty() || !SD.exists(path.c_str()) ? File() : SD.open(path.c_str());
@@ -226,6 +227,11 @@ void FileRoutes::sendPiece() {
 }
 
 // Called for every part of the body, before the library knows about ?arguments
+void FileRoutes::pieceMoves() {
+  copied = true;
+  lastPieceMs = millis();
+}
+
 void FileRoutes::receivePiece() {
   HTTPRaw& raw = server.raw();
   if (raw.status == RAW_START || raw.status == RAW_WRITE) server.waitForBody(server.clientContentLength() - raw.totalSize);
@@ -267,6 +273,7 @@ void FileRoutes::receivePiece() {
       uploadStatus = 507;
       uploadError = "The card is full. Empty the trash";
     }
+    pieceMoves();
     box.keepPlaying();
     return;
   }
