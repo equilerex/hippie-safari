@@ -116,6 +116,7 @@ export function connectCard({ base = '', onOffline = () => {}, pauseMs = 2000 } 
     toTrash: (path) => post('delete', { path }),
     purge: (path) => post('purge', { path }),
     restart: () => post('apply'),
+    pause: () => post('pause'),
   };
 }
 

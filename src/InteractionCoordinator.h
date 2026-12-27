@@ -49,6 +49,9 @@ public:
   // them would close or unmount that file. Clips and buttons go on.
   void setCardBusy(bool busy) { cardBusy = busy; }
 
+  // Asked once an hour, for the log
+  void setVitals(std::function<BoxVitals()> read) { readVitals = std::move(read); }
+
   // Someone opened the web pages
   void onWebAccess();
 
@@ -64,6 +67,8 @@ private:
   LogFlushPolicy flushPolicy;
   bool eggsReady = false;
   bool cardBusy = false;
+  std::function<BoxVitals()> readVitals;
+  uint8_t lastPresses[2] = {0xFF, 0xFF};
   uint32_t lastRetryMs = 0;
   uint32_t lastHeartbeatMs = 0;
   uint32_t pressesSinceHeartbeat = 0;

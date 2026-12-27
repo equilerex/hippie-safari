@@ -1332,6 +1332,11 @@ function renderHealth(model) {
     ['Write failures', model.isNew ? totalOverBoots('fails') : '-'],
     ['Events dropped, queue full', model.isNew ? totalOverBoots('dropped') : '-'],
     ['Highest queue size at a heartbeat', heartbeats.length ? Math.max(...heartbeats.map(h => h.q)) : '-'],
+    ...(heartbeats.some(h => h.heap) ? [
+      ['Lowest free memory', Math.round(Math.min(...heartbeats.filter(h => h.heap).map(h => h.heap)) / 1024) + ' KB'],
+      ['Longest gap in the sound', Math.max(...heartbeats.map(h => h.gap || 0)) + ' ms'],
+      ['Largest clock drift in an hour', Math.max(...heartbeats.map(h => Math.abs(h.drift || 0))) + ' s']
+    ] : []),
     ['SD errors', countOf(EVT.SD_ERROR)],
     ['Config errors', countOf(EVT.CONFIG_ERROR)],
     ['Mode fallbacks', countOf(EVT.FALLBACK)]

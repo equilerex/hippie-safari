@@ -147,10 +147,12 @@ items:
       The OLED is on bit-banged I2C, so a redraw blocks the CPU and it is drawn once per clip. Options to try: hardware I2C on the external bus, or drawing from a FreeRTOS task on the second core. Only worth it if animations or progress are wanted.
 
       2026-12-27: built and flashed. A task on core 0 draws, long lines scroll in a loop, settings after boot, splashes while waiting. 33 to 50 ms a frame, no lost bytes on the bus. Open: audioGapMs in /health while clips with long names play, and the owner's look and listen.
+
+      2026-12-27 13:35: loop with the next copy half a screen behind, StandbyShow (splashes, animal parade, visitor, wave), ShrugDoodle for first + last button. Lost screen bytes came in packets of 26: 1 us between packets where the bus wants 1.3. Now 3 us, and the display is set up again after a loss. Sound with scrolling: longest gap 17 ms of about 70 buffered. On the box since 13:27: loop, StandbyShow, ShrugDoodle. Not flashed yet: the 3 us, the repair.
     ts_created: 2026-12-23T14:13:24Z
     ts_started: 2026-12-27T12:12:20Z
     ts_done: null
-    ts_touched: 2026-12-27T12:12:20Z
+    ts_touched: 2026-12-27T12:31:37Z
   qwg0:
     title: Implement New Year clips that play before the defaults
     status: done
@@ -359,7 +361,9 @@ items:
       2026-12-27 12:44: flashed to the box. Starts in 5.1 s, 10 buttons, saved clip list valid, clock right. The page itself not tried on the box yet. Next: deliverable 7, upload logs/index.html through the page.
 
       2026-12-27 13:12: tried on the box over Wi-Fi: login, wrong password, list, upload, download (identical), move, folder, trash, purge, restart. Fixed a 5 s wait per uploaded piece (356 s for 3.8 MB before, now about 60 KB/s). New dashboard with compressed copies is on the card. Logs from before are in D:/repos/Serenity/backup/hippie-safari-card-logs. Open: a power cut during an upload, a phone, a schedule change.
+
+      2026-12-27 13:35: a plain flash at 13:25 stopped the box while the owner pressed buttons: frozen screen for the flash, card refused for 8 s, 11 s of log lost, and 'Problem: SD card' stayed after recovery. Fixes, not flashed yet: npm run box:flash (refuses while in use, POST /files/pause lets go of the card), 4 tries to mount at start, standby screen after recovery. Also in: heap, block, gap and drift in the hourly HEARTBEAT, clock follows the RTC chip hourly, tests and an #error keep file editing out of the web build. Next: npm run box:flash when the box is free, leave it alone overnight, then compare heap and drift.
     ts_created: 2026-12-27T07:18:18Z
     ts_started: 2026-12-27T10:59:13Z
     ts_done: null
-    ts_touched: 2026-12-27T12:12:21Z
+    ts_touched: 2026-12-27T12:31:37Z

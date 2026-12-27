@@ -3,25 +3,27 @@
 
 #include <cstdint>
 
-// Where a line of text starts on the screen. A line that fits stays still. A longer one waits, then
-// runs to the left. When its end has left the screen, it comes in again from the right.
+// Where text is on the screen while it moves to the left. Pure numbers, so it is tested without one.
 namespace Marquee {
 
 constexpr int SCREEN_WIDTH = 128;
-constexpr uint32_t WAIT_MS = 1200;  // Time to read the beginning
+constexpr int GAP = SCREEN_WIDTH / 2;  // The next copy follows this far behind, so the line is never empty
+constexpr uint32_t WAIT_MS = 1200;     // Time to read the beginning
 constexpr uint32_t PIXELS_PER_SECOND = 45;
 
-inline bool scrolls(int textWidth) { return textWidth > SCREEN_WIDTH; }
+inline int movedBy(uint32_t ms) { return (int)((uint64_t)ms * PIXELS_PER_SECOND / 1000); }
 
-inline int startX(int textWidth, uint32_t shownMs) {
+// A line that fits stays still. A longer one goes round without end: draw it at loopX() and again
+// at loopX() + textWidth + GAP.
+inline bool scrolls(int textWidth) { return textWidth > SCREEN_WIDTH; }
+inline int loopX(int textWidth, uint32_t shownMs) {
   if (!scrolls(textWidth) || shownMs < WAIT_MS) return 0;
-  uint32_t moved = (uint64_t)(shownMs - WAIT_MS) * PIXELS_PER_SECOND / 1000 % (textWidth + SCREEN_WIDTH);
-  return moved < (uint32_t)textWidth ? -(int)moved : textWidth + SCREEN_WIDTH - (int)moved;
+  return -(int)((uint64_t)(shownMs - WAIT_MS) * PIXELS_PER_SECOND / 1000 % (textWidth + GAP));
 }
 
-// For a line that comes in from the right and passes once, also when it is short
-inline int passX(uint32_t passingMs) { return SCREEN_WIDTH - (int)((uint64_t)passingMs * PIXELS_PER_SECOND / 1000); }
-inline bool hasPassed(int textWidth, uint32_t passingMs) { return passX(passingMs) <= -textWidth; }
+// Something that comes in from the right and passes once
+inline int passX(uint32_t passingMs) { return SCREEN_WIDTH - movedBy(passingMs); }
+inline bool hasPassed(int width, uint32_t passingMs) { return passX(passingMs) <= -width; }
 
 }  // namespace Marquee
 

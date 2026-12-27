@@ -37,7 +37,7 @@ public:
   void logStandbyEntered() override;
   void logStandbyExited() override;
   void logBoot(const char* resetReason) override;
-  void logHeartbeat(uint32_t uptimeS, uint32_t presses) override;
+  void logHeartbeat(uint32_t uptimeS, uint32_t presses, const BoxVitals& vitals = {}) override;
 
   bool flushQueue() override;
   void retryAfterFailure(uint32_t nowMs) override;
@@ -64,7 +64,7 @@ private:
   class Line {
   public:
     Line(time_t ts, uint32_t upMs, EventType type);
-    void number(const char* key, unsigned long value);
+    void number(const char* key, long long value);
     void text(const char* key, const char* value, size_t maxChars);
     void flag(const char* key);
     const char* finish();

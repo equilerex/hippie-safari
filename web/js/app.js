@@ -137,20 +137,19 @@ async function start() {
   let isPlaying = false;
   let lastClip = null;
   let replaying = false;
-  // Like the screen of the box (src/Marquee.h): text that is too long waits, leaves to the left and
-  // comes in again from the right
+  // Like the screen of the box (src/Marquee.h): text that is too long goes round, the next copy half
+  // a screen behind. In em, because the letters grow with the photo.
   const showLine = (line, text) => {
     line.getAnimations().forEach((animation) => animation.cancel());
     line.classList.remove('scrolls');
-    line.textContent = text;
-    const screenWidth = line.parentElement.clientWidth;
+    line.textContent = line.dataset.text = text;
     if (line.scrollWidth <= line.clientWidth || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const em = parseFloat(getComputedStyle(line).fontSize);
+    const screen = line.parentElement.clientWidth / em;
+    const round = line.scrollWidth / em + screen / 2;
+    line.style.setProperty('--gap', `${screen / 2}em`);
     line.classList.add('scrolls');
-    const screens = line.offsetWidth / screenWidth;
-    const msPerScreen = 128 / 45 * 1000;
-    const start = `translateX(${100 / screens}%)`;
-    line.animate([{ transform: 'none' }, { transform: 'translateX(-100%)' }], { delay: 1200, duration: screens * msPerScreen });
-    line.animate([{ transform: start }, { transform: 'translateX(-100%)' }], { delay: 1200 + screens * msPerScreen, duration: (screens + 1) * msPerScreen, iterations: Infinity });
+    line.animate([{ transform: 'none' }, { transform: `translateX(${-round}em)` }], { delay: 1200, duration: round / screen * 128 / 45 * 1000, iterations: Infinity });
   };
   const showDisplay = (line1, line2) => {
     showLine(byId('oledLine1'), line1);

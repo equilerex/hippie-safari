@@ -273,6 +273,7 @@ bool AudioPlayerImpl::process() {
   }
   // Time since the last call while a clip plays. The sound buffer runs dry when it is too long.
   if (gapStartMs) gapMs = max<uint32_t>(gapMs, millis() - gapStartMs);
+  gapSinceCheckMs = max(gapSinceCheckMs, gapMs);
   struct RememberEnd {
     uint32_t& at;
     ~RememberEnd() { at = millis(); }

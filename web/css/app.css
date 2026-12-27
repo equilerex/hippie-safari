@@ -101,6 +101,7 @@ body {
 #oled span { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 #oled span:empty { display: none; }
 #oled span.scrolls { max-width: none; align-self: flex-start; overflow: visible; }
+#oled span.scrolls::after { content: attr(data-text); margin-left: var(--gap); }
 
 footer { padding: 6px 12px max(6px, env(safe-area-inset-bottom)); text-align: center; }
 /* Fixed heights: the photo must not move under a finger when text appears */

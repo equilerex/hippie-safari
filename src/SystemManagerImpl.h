@@ -76,6 +76,7 @@ private:
   void saveSettingsWhenQuiet();
   void checkCardWhenQuiet();
   void restartForChangedFiles();
+  void pauseForFlash();
   void restart();
 };
 

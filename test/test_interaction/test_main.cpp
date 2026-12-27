@@ -89,6 +89,23 @@ void test_settle_egg_interrupts_the_last_clip() {
   s.expectNoLinger();
 }
 
+void test_first_and_last_button_together_shrug() {
+  const uint8_t pairs[][2] = {{0, 2}, {2, 0}, {0, 1}};
+  for (auto& pair : pairs) {
+    Scenario s;
+    TEST_ASSERT_EQUAL(3, s.buttons);
+    s.press(pair[0]);
+    s.press(pair[1]);
+    s.wait(80);
+    s.release(pair[0]);
+    s.release(pair[1]);
+    s.wait(g_tuning.gestureGapMs + 50);
+    s.expectEgg(EasterEggPattern::FAST_CLICK_PAIR);
+    bool shrugs = s.display.screen.rfind("shrug ", 0) == 0;
+    TEST_ASSERT_EQUAL(pair[0] + pair[1] == 2, shrugs);
+  }
+}
+
 void test_hold_egg_fires_while_held() {
   Scenario s;
   s.press(0);
@@ -198,6 +215,7 @@ void test_standby_recovers_when_the_card_returns() {
   s.wait(SD_RETRY_INTERVAL_MS + 100);
   TEST_ASSERT_EQUAL(1, s.recoveries);
   TEST_ASSERT_TRUE(s.state == SystemState::READY);
+  TEST_ASSERT_EQUAL_STRING("standby", s.display.screen.c_str());
   TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":6"}));
   s.click(0);
   s.expectPlaying("A1");
@@ -397,6 +415,7 @@ int main(int, char**) {
   RUN_TEST(test_completing_release_plays_the_egg_not_the_clip);
   RUN_TEST(test_egg_without_a_clip_leaves_the_click_alone);
   RUN_TEST(test_settle_egg_interrupts_the_last_clip);
+  RUN_TEST(test_first_and_last_button_together_shrug);
   RUN_TEST(test_hold_egg_fires_while_held);
   RUN_TEST(test_hammer_plays_on_the_tenth_release_and_later_taps_are_ignored);
   RUN_TEST(test_chaos_plays_on_the_twelfth_release);

@@ -15,6 +15,7 @@
 // Set by the page on every call. Clock jumps never touch it.
 extern uint32_t g_webMillis;
 inline uint32_t millis() { return g_webMillis; }
+inline void delay(uint32_t) {}
 
 struct SilentSerial {
   template <typename... Args> void print(Args...) {}

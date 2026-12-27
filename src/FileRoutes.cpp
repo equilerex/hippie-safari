@@ -72,6 +72,7 @@ void FileRoutes::begin() {
   onCard("/files/delete", HTTP_POST, &FileRoutes::moveToTrash);
   onCard("/files/purge", HTTP_POST, &FileRoutes::purge);
   onCard("/files/apply", HTTP_POST, &FileRoutes::requestRestart);
+  onCard("/files/pause", HTTP_POST, &FileRoutes::requestPause);
   server.on("/files/piece", HTTP_PUT, [this]() { answerPiece(); }, [this]() { receivePiece(); });
 }
 
@@ -370,6 +371,11 @@ void FileRoutes::purge() {
 
 void FileRoutes::requestRestart() {
   restart = true;
+  done();
+}
+
+void FileRoutes::requestPause() {
+  pause = true;
   done();
 }
 

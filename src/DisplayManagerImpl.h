@@ -7,6 +7,7 @@
 #include <freertos/task.h>
 #include "../include/DisplayManager.h"
 #include "../include/Config.h"
+#include "StandbyShow.h"
 
 // OLED: 128x64 SH1106 on two pins of its own, GPIO 5 (SDA) and GPIO 22 (SCL). Both I2C units of
 // the chip are taken, so the bits are sent by software. A task on the core that does not play sound
@@ -22,7 +23,8 @@ private:
   struct Screen {
     Line lines[2];
     int8_t startPercent = -1;     // Below the lines a progress bar, 0 to 100
-    bool splashes = false;        // Now and then a funny line passes at the bottom
+    bool standby = false;         // No lines, StandbyShow draws
+    uint32_t doodleMs = 0;        // ShrugDoodle first, then the lines
     uint32_t standbyAfterMs = 0;  // Then the standby screen takes over
   };
 
@@ -37,16 +39,16 @@ private:
 
   void show(const Screen& screen);
   static Screen standbyScreen();
+  static Screen playingScreen(const char* filename, bool isEasterEgg);
   static void setLine(Screen& screen, uint8_t index, const char* text, uint8_t y, bool centered);
 
   // Only the task uses these
-  const char* splash = nullptr;
-  uint32_t splashSinceMs = 0;  // Start of this splash, or of the quiet time before the next
+  StandbyShow standbyShow{esp_random};
+  bool doodleShows = false;
   uint32_t frameUs = 0;        // The slowest since the start
   void drawForever();
   // Draws the screen as it is after shownMs. Returns how long it stays like that, 0 for good.
-  uint32_t draw(const Screen& screen, uint32_t shownMs, bool isNew);
-  bool drawSplash(bool isNew, uint32_t& waitMs);
+  uint32_t draw(const Screen& screen, uint32_t shownMs, bool isNew, bool sendAll = false);
 
 public:
   DisplayManagerImpl() = default;
@@ -55,6 +57,7 @@ public:
   bool initialize(TwoWire* bus) override;
   bool isAvailable() const override { return available; }
   void showNowPlaying(const char* filename, size_t bytesRead = 0, size_t totalBytes = 0, bool isEasterEgg = false) override;
+  void showShrug(const char* filename) override;
   void showStandby() override;
   void showDebug(const char* line1, const char* line2 = nullptr) override;
   void clear() override;

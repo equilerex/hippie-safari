@@ -5,6 +5,7 @@
 #include <string>
 #include <sys/time.h>
 #include <esp_system.h>
+#include <SD.h>
 #include "SystemManagerImpl.h"
 #include "ButtonManagerImpl.h"
 #include "../include/Config.h"
@@ -90,6 +91,7 @@ bool SystemManagerImpl::initialize() {
     std::string health = json;
     health.pop_back();
     return health + (health.size() > 1 ? "," : "") + "\"freeHeap\":" + std::to_string(ESP.getFreeHeap()) +
+           ",\"idleS\":" + std::to_string((millis() - lastUseMs) / 1000) +
            ",\"audioGapMs\":" + std::to_string(audioPlayer ? audioPlayer->longestGapMs() : 0) +
            ",\"screenFrameMs\":" + std::to_string(displayMgr->slowestFrameUs() / 1000) +
            ",\"screenMisses\":" + std::to_string(displayMgr->missedAnswerCount()) + "}";
@@ -159,6 +161,16 @@ bool SystemManagerImpl::initialize() {
       {contentMgr.get(), playbackCtrl.get(), audioPlayer.get(), displayMgr.get(), rtcMgr.get(), logger.get(),
        easterEggDetector.get(), &easterEggState},
       systemState, [this]() { return initializeSubsystems(); }));
+
+  coordinator->setVitals([this]() {
+    BoxVitals vitals;
+    vitals.known = true;
+    vitals.freeHeap = ESP.getFreeHeap();
+    vitals.largestBlock = ESP.getMaxAllocHeap();
+    vitals.audioGapMs = audioPlayer->takeLongestGapMs();
+    vitals.clockDriftS = rtcMgr->resync();
+    return vitals;
+  });
 
   displayMgr->showStarting(20);
   bool ok = initializeSubsystems();
@@ -365,6 +377,7 @@ void SystemManagerImpl::update() {
   saveSettingsWhenQuiet();
   checkCardWhenQuiet();
   restartForChangedFiles();
+  if (webServerMgr && webServerMgr->files().pauseRequested()) pauseForFlash();
 }
 
 // Buttons and sound. Also runs while a dashboard file is being sent.
@@ -424,6 +437,22 @@ void SystemManagerImpl::restartForChangedFiles() {
   audioPlayer->stop();
   if (settingsUnsaved) g_tuning.saveDashboardSettings();
   restart();
+}
+
+// Everything is saved and the card is let go, so the flash cannot cut anything off
+void SystemManagerImpl::pauseForFlash() {
+  constexpr uint32_t GIVE_UP_MS = 5 * 60 * 1000;
+  audioPlayer->stop();
+  if (settingsUnsaved) g_tuning.saveDashboardSettings();
+  logger->flushQueue();
+  displayMgr->showDebug("Updating", "2 minutes");
+  SD.end();
+  Serial.println("[SYSTEM] Paused for a flash");
+  for (uint32_t startMs = millis(); millis() - startMs < GIVE_UP_MS;) {
+    feedLoopWDT();
+    delay(100);
+  }
+  ESP.restart();
 }
 
 void SystemManagerImpl::restart() {

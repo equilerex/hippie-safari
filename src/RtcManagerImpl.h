@@ -23,6 +23,8 @@ public:
   bool isAvailable() const override;
   time_t now() const override;
   bool setTime(time_t epoch) override;
+  // The running clock is less exact than the chip. Sets it right and returns how many seconds it was ahead
+  int32_t resync();
   const char* getLastError() const override;
 };
 

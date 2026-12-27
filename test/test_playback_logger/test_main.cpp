@@ -59,6 +59,13 @@ void test_every_event_is_valid_json_with_its_fields() {
   h.logger.logStandbyExited();
   h.logger.logBoot("brownout");
   h.logger.logHeartbeat(3600, 42);
+  BoxVitals vitals;
+  vitals.known = true;
+  vitals.freeHeap = 109000;
+  vitals.largestBlock = 65000;
+  vitals.audioGapMs = 14;
+  vitals.clockDriftS = -2;
+  h.logger.logHeartbeat(7200, 0, vitals);
 
   const char* expected[] = {
       "\"evt\":13,\"btn\":2,\"hold\":140}",
@@ -77,9 +84,10 @@ void test_every_event_is_valid_json_with_its_fields() {
       "\"evt\":9}",
       "\"evt\":15,\"reason\":\"brownout\"}",
       "\"evt\":16,\"uptime\":3600,\"q\":15,\"fails\":0,\"dropped\":0,\"presses\":42}",
+      "\"evt\":16,\"uptime\":7200,\"q\":16,\"fails\":0,\"dropped\":0,\"presses\":0,\"heap\":109000,\"block\":65000,\"gap\":14,\"drift\":-2}",
   };
   std::vector<std::string> lines = h.lines();
-  TEST_ASSERT_EQUAL(16, lines.size());
+  TEST_ASSERT_EQUAL(17, lines.size());
   for (size_t i = 0; i < lines.size(); i++) {
     DynamicJsonDocument doc(1024);
     TEST_ASSERT_FALSE_MESSAGE((bool)deserializeJson(doc, lines[i].c_str()), lines[i].c_str());

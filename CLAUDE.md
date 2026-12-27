@@ -80,3 +80,4 @@ Do not update memory for:
 - Prefer using MCP tools (`query_graph`, `get_node`, etc.) when available rather than raw CLI commands or broad text grep searches.
 - Ensure terminal commands are proposed clearly before running.
 - Follow PlatformIO ESP32 upload/monitor instructions strictly when building or deploying firmware.
+- Flash the box only with `npm run box:flash`, once per batch of finished and tested changes, and never while somebody uses it. Checking the box: `docs/box-files-api.md`.

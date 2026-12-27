@@ -16,6 +16,9 @@ public:
   // Display now-playing filename (basename only) with optional progress
   virtual void showNowPlaying(const char* filename, size_t bytesRead = 0, size_t totalBytes = 0, bool isEasterEgg = false) = 0;
 
+  // An easter egg of the first and the last button. A screen that cannot draw shows its name.
+  virtual void showShrug(const char* filename) { showNowPlaying(filename, 0, 0, true); }
+
   // Display standby state
   virtual void showStandby() = 0;
 

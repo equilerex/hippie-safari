@@ -137,6 +137,7 @@ public:
   void showNowPlaying(const char* name, size_t, size_t, bool egg) override {
     screen = std::string(egg ? "egg " : "playing ") + name;
   }
+  void showShrug(const char* name) override { screen = std::string("shrug ") + name; }
   void showStandby() override { screen = "standby"; }
   void showDebug(const char* line1, const char* line2) override {
     screen = std::string(line1) + " " + (line2 ? line2 : "");

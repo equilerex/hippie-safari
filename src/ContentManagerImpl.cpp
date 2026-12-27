@@ -8,7 +8,16 @@ bool ContentManagerImpl::initialize() {
   // Initialize SPI for SD card
   SPI.begin(PIN_SD_SCK, PIN_SD_MISO, PIN_SD_MOSI, PIN_SD_CS);
 
-  if (!SD.begin(PIN_SD_CS, SPI, SD_FREQUENCY_HZ)) {
+  // After a restart in the middle of a read the card still waits to send the rest and refuses at first
+  bool mounted = false;
+  for (uint8_t attempt = 0; attempt < 4 && !mounted; attempt++) {
+    if (attempt) {
+      SD.end();
+      delay(250);
+    }
+    mounted = SD.begin(PIN_SD_CS, SPI, SD_FREQUENCY_HZ);
+  }
+  if (!mounted) {
     snprintf(lastError, sizeof(lastError), "SD.begin() failed");
     state.sdAvailable = false;
     state.contentDiscovered = false;

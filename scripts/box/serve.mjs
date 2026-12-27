@@ -120,6 +120,7 @@ export function startBox({ root, port = 0, lose = () => '' }) {
       if (fs.statSync(local(file)).isDirectory()) fs.rmdirSync(local(file));
       else fs.unlinkSync(local(file));
     },
+    'POST pause': () => {},
     'POST apply': () => {
       changed = false;
       session = '';

@@ -63,6 +63,7 @@ private:
 class SDClass {
 public:
   bool begin(uint8_t, SPIClass&, uint32_t) { return true; }
+  void end() {}
   bool exists(const char* path) { return find(path) != nullptr; }
   File open(const char* path) { return File(find(path)); }
 

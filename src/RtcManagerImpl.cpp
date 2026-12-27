@@ -56,6 +56,15 @@ bool RtcManagerImpl::setTime(time_t epoch) {
   return true;
 }
 
+int32_t RtcManagerImpl::resync() {
+  if (!available) return 0;
+  uint32_t chipTime = rtc.now().unixtime();
+  int32_t ahead = (int32_t)(time(nullptr) - chipTime);
+  if (chipTime < 1700000000 || abs(ahead) < 2) return chipTime < 1700000000 ? 0 : ahead;  // Failed read, or within its whole seconds
+  setSystemClock(chipTime);
+  return ahead;
+}
+
 const char* RtcManagerImpl::getLastError() const {
   return lastError;
 }

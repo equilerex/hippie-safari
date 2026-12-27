@@ -8,6 +8,15 @@
 
 // Telemetry: raw facts only. Sessions, skips and popularity are derived by the
 // dashboard (sd-card-sample/logs/index.html), see docs/telemetry.md.
+// What only the box can measure, for the hourly check. The browser build has none.
+struct BoxVitals {
+  bool known = false;
+  uint32_t freeHeap = 0;     // Falls from hour to hour: a memory leak
+  uint32_t largestBlock = 0; // Falls while freeHeap does not: memory in small pieces
+  uint32_t audioGapMs = 0;   // Longest time a playing clip was not fed since the last check
+  int32_t clockDriftS = 0;   // How far the running clock was ahead of the clock chip
+};
+
 class PlaybackLogger {
 public:
   virtual ~PlaybackLogger() = default;
@@ -35,7 +44,7 @@ public:
   virtual void logStandbyEntered() = 0;
   virtual void logStandbyExited() = 0;
   virtual void logBoot(const char* resetReason) = 0;
-  virtual void logHeartbeat(uint32_t uptimeS, uint32_t presses) = 0;
+  virtual void logHeartbeat(uint32_t uptimeS, uint32_t presses, const BoxVitals& vitals = {}) = 0;
 
   // Flush queued events to SD (call when playback inactive)
   virtual bool flushQueue() = 0;

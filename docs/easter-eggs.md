@@ -42,6 +42,7 @@ N = number of buttons with content. Ids are the log values.
 - A sweep that also fits `teamEffortWindowMs` (150) is `TEAM_EFFORT`. The 30 ms sweep gap is too small to aim for, so that overlap stays team.
 - A completing release plays the egg instead of the click.
 - A settle egg interrupts the last clip, logged as `end=egg`.
+- `FAST_CLICK_PAIR` with the first and the last button also draws a shrugging Jesus on the screen (`ShrugDoodle`). The sound is the same as for any pair.
 - An egg folder with no audio does nothing. The click plays and there is no lockout.
 - SOS needs a rhythm with no pause of `gestureGapMs` or longer between the groups.
 

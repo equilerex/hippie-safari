@@ -1,6 +1,10 @@
 #ifndef FILE_ROUTES_H
 #define FILE_ROUTES_H
 
+#ifdef __EMSCRIPTEN__
+#error "Changing files is for the box only. The web version must not contain it"
+#endif
+
 #include <ctime>
 #include <functional>
 #include <string>
@@ -39,6 +43,8 @@ public:
   // The box has to restart before it plays what is on the card
   bool hasUnusedChanges() const { return changed; }
   bool restartRequested() const { return restart; }
+  // The box is about to be flashed
+  bool pauseRequested() const { return pause; }
   // False when the page was never used
   bool usedWithin(uint32_t ms) const { return used && millis() - lastRequestMs < ms; }
 
@@ -51,7 +57,7 @@ private:
   uint32_t lastRequestMs = 0;
   uint32_t lastWrongPasswordMs = 0;
   bool used = false, wrongPassword = false;
-  bool changed = false, restart = false;
+  bool changed = false, restart = false, pause = false;
 
   File upload;
   int uploadStatus = 0;  // The answer to the piece that is being received
@@ -79,6 +85,7 @@ private:
   void moveToTrash();
   void purge();
   void requestRestart();
+  void requestPause();
 
   bool prepareChange(const std::string& path);
   bool trash(const std::string& path);

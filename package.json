@@ -23,6 +23,8 @@
     "wasm": "node scripts/web/build-wasm.mjs",
     "web": "node scripts/web/serve.mjs",
     "box": "node scripts/box/serve.mjs",
+    "box:check": "node scripts/box/check.mjs",
+    "box:flash": "node scripts/box/flash.mjs",
     "web:sync": "node scripts/web/sync.mjs",
     "web:votes": "node scripts/web/votes-report.mjs",
     "web:publish": "node scripts/web/publish.mjs",

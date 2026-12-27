@@ -52,6 +52,8 @@ void InteractionCoordinator::handleEdge(const ButtonEdge& edge) {
   if (locked) return;
 
   if (edge.pressed) {
+    lastPresses[0] = lastPresses[1];
+    lastPresses[1] = edge.button;
     if (eggsReady) {
       EasterEggPattern pattern = modules.eggs->recordPress(edge.button, edge.timeMs);
       if (pattern != EasterEggPattern::NONE) playEgg(pattern, EggMoment::PRESS, edge.timeMs);
@@ -102,7 +104,10 @@ bool InteractionCoordinator::playEgg(EasterEggPattern pattern, EggMoment at, uin
 
   flushPolicy.onPlaybackStarted(millis());
   noticeShowing = false;
-  modules.display->showNowPlaying(baseName(path), 0, 0, true);
+  uint8_t last = modules.content->getTypeCount() - 1;
+  bool firstAndLast = (lastPresses[0] == 0 && lastPresses[1] == last) || (lastPresses[0] == last && lastPresses[1] == 0);
+  if (pattern == EasterEggPattern::FAST_CLICK_PAIR && firstAndLast) modules.display->showShrug(baseName(path));
+  else modules.display->showNowPlaying(baseName(path), 0, 0, true);
   modules.playback->notifyEasterEggStarted(pattern, at);
   return true;
 }
@@ -206,7 +211,7 @@ void InteractionCoordinator::maintainLog(bool isPlaying) {
 
   if (now - lastHeartbeatMs >= HEARTBEAT_INTERVAL_MS) {
     lastHeartbeatMs = now;
-    modules.logger->logHeartbeat(now / 1000, pressesSinceHeartbeat);
+    modules.logger->logHeartbeat(now / 1000, pressesSinceHeartbeat, readVitals ? readVitals() : BoxVitals());
     pressesSinceHeartbeat = 0;
   }
 
@@ -235,6 +240,7 @@ void InteractionCoordinator::recoverFromStandby() {
     modules.playback->exitStandby();
     modules.logger->logSDRecovered();
     Serial.println("System recovered from standby");
+    modules.display->showStandby();  // In place of the problem
   }
 }
 

@@ -26,9 +26,9 @@ void PlaybackLoggerImpl::Line::raw(const char* piece) {
   length += pieceLength;
 }
 
-void PlaybackLoggerImpl::Line::number(const char* key, unsigned long value) {
+void PlaybackLoggerImpl::Line::number(const char* key, long long value) {
   char field[48];
-  snprintf(field, sizeof(field), ",\"%s\":%lu", key, value);
+  snprintf(field, sizeof(field), ",\"%s\":%lld", key, value);
   raw(field);
 }
 
@@ -236,13 +236,19 @@ void PlaybackLoggerImpl::logBoot(const char* resetReason) {
   enqueue(line);
 }
 
-void PlaybackLoggerImpl::logHeartbeat(uint32_t uptimeS, uint32_t presses) {
+void PlaybackLoggerImpl::logHeartbeat(uint32_t uptimeS, uint32_t presses, const BoxVitals& vitals) {
   Line line = startLine(EventType::HEARTBEAT);
   line.number("uptime", uptimeS);
   line.number("q", eventQueue.size());
   line.number("fails", failedWriteCount);
   line.number("dropped", droppedCount);
   line.number("presses", presses);
+  if (vitals.known) {
+    line.number("heap", vitals.freeHeap);
+    line.number("block", vitals.largestBlock);
+    line.number("gap", vitals.audioGapMs);
+    line.number("drift", vitals.clockDriftS);
+  }
   enqueue(line);
 }
 

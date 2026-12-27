@@ -19,7 +19,7 @@ Every line has `ts` (epoch s), `up` (ms since boot), `evt`. Lines written while 
 | 13 | `BUTTON_RELEASED` | `btn` (255 = secret button), `hold`, `lock` when pressed during an egg lockout |
 | 14 | `FALLBACK_USED` | `type`, `mode` |
 | 15 | `BOOT` | `reason` |
-| 16 | `HEARTBEAT` | hourly: `uptime`, `q`, `fails`, `dropped` (queue full), `presses` |
+| 16 | `HEARTBEAT` | hourly: `uptime`, `q`, `fails`, `dropped` (queue full), `presses`. From the box also `heap` (free memory), `block` (largest free piece), `gap` (longest ms a clip was not fed in that hour) and `drift` (seconds the running clock was ahead of the clock chip, set right then) |
 | 19 | `SPEED_CHANGED` | `speed` in percent, once per move of a slider |
 
 For button clips `var` includes the folder, such as `default/01.wav`, and `mode` is the active mode. With an adding mode the two can differ. For eggs `var` is the file name, with its folder only for a timed clip, such as `new-year/01.wav`. Older logs have no folder in `var`.

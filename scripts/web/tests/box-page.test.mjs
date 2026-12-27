@@ -10,7 +10,7 @@ import { gunzipSync } from 'node:zlib';
 import { bundlePage } from '../../box/bundle-page.mjs';
 import { PASSWORD, makeCard, startBox } from '../../box/serve.mjs';
 import { PRESETS, isOpenAt, presetSchedule, readSchedule, scheduleProblem, writeSchedule } from '../../../box-page/schedule.js';
-import { connectCard, nameProblem, oldPlace, whyIgnored } from '../../../box-page/card.js';
+import { PIECE_BYTES, connectCard, nameProblem, oldPlace, whyIgnored } from '../../../box-page/card.js';
 import { fitsTheBox, readWavHeader, writeWav } from '../../../box-page/sound.js';
 import { countText, groupVisits, matches, readLog, writeLog } from '../../../box-page/telemetry.js';
 import { bootFirmware } from '../../../web/js/firmware.js';
@@ -120,6 +120,21 @@ test('names and places', () => {
   assert.equal(whyIgnored('/audio/easter-egg/SOS_MORSE'), '');
   assert.ok(whyIgnored('/audio/types/01_intro'));
   assert.ok(whyIgnored('/logs'));
+});
+
+test('uploads come in whole blocks of the web server on the box', () => {
+  // It reads 1436 bytes at a time and waits for a block that does not get full. Once 5 s per piece.
+  assert.equal(PIECE_BYTES % 1436, 0);
+  assert.ok(PIECE_BYTES <= 65536);
+});
+
+test('the web version has nothing that changes files', () => {
+  const root = new URL('../../../', import.meta.url);
+  const files = ['web/firmware', 'web/js', 'web/build'].flatMap((folder) => fs.readdirSync(new URL(`${folder}/`, root)).map((name) => `${folder}/${name}`));
+  for (const file of [...files, 'web/index.html', 'scripts/web/publish.mjs', 'scripts/web/build-wasm.mjs']) {
+    if (fs.statSync(new URL(file, root)).isDirectory()) continue;
+    assert.doesNotMatch(fs.readFileSync(new URL(file, root), 'latin1'), /FileRoutes|FILES_PASSWORD|files\/(piece|commit|login|delete)|upload\.part|box-page/, file);
+  }
 });
 
 test('the page in one file loads nothing and compiles', () => {
