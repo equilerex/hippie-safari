@@ -1,4 +1,5 @@
 import { createApp } from 'vue'
+import NextDelay from './components/next-delay.js'
 import NotesLogin from './components/notes-login.js'
 import PanelBox from './components/panel-box.js'
 import PlayButton from './components/play-button.js'
@@ -18,7 +19,7 @@ const views = [
 const viewInAddress = () => views.find(({ id }) => id === location.hash.slice(1))?.id ?? views[0].id
 
 const app = createApp({
-  components: { NotesLogin, PlayerDeck, SpeedSlider },
+  components: { NextDelay, NotesLogin, PlayerDeck, SpeedSlider },
   data: () => ({ state, view: viewInAddress() }),
   computed: { voted() { return state.recordings.filter(myVote).length } },
   created() {
@@ -30,6 +31,7 @@ const app = createApp({
   <header class="hud">
     <h1 class="hud__name">Hippie Safari tracks</h1>
     <speed-slider />
+    <next-delay />
     <nav class="hud__nav" aria-label="Views">
       <a v-for="{ id, name } in views" :key="id" class="key key--small" :href="'#' + id" :aria-current="view === id ? 'page' : undefined">
         <status-light :state="view === id ? 'making-steady' : 'none'" />{{ name }}

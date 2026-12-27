@@ -4,7 +4,9 @@ import { canVote, readClips, readNotes, readStored, readTexts, readVotes, sendNo
 import { validSpeed } from './config.js'
 import { describeDocuments, groupByCardFolder } from './scripts.js'
 
-const STORED = { open: 'listen.open', mine: 'hippie.votes', speed: 'hippie.speed', password: 'listen.notes-password', unsent: 'listen.unsent-notes' } // votes and speed belong to the page with the box too
+const STORED = { open: 'listen.open', mine: 'hippie.votes', speed: 'hippie.speed', nextDelay: 'listen.next-delay', password: 'listen.notes-password', unsent: 'listen.unsent-notes' } // votes and speed belong to the page with the box too
+// Seconds between the end of a track and the start of the next one. off: it stops after every track
+export const NEXT_DELAYS = [{ seconds: 'off', name: 'Off' }, { seconds: 0, name: 'At once' }, ...[1, 2, 3, 5, 10].map((seconds) => ({ seconds, name: `After ${seconds} s` }))]
 const NONE = { likes: { people: 0, taps: 0 }, dislikes: { people: 0, taps: 0 } }
 
 export const state = reactive({
@@ -16,6 +18,8 @@ export const state = reactive({
   open: readStored(STORED.open, ''),
   wanted: '', // hash of the clip that the address asks for with ?clip=types/<folder>/<mode>/<name>
   speed: validSpeed(readStored(STORED.speed, 1)),
+  nextDelay: readStored(STORED.nextDelay, 2),
+  noteClicks: 0, // goes up with every press on a Note button in the list, the player pauses then
   playing: null, // { title, voice, file, made, hash, keys }
   mine: readStored(STORED.mine, {}), // path of a clip on the box -> 'like' or 'dislike', the latest one
   canNote: false, // the password was right
@@ -27,6 +31,7 @@ export const state = reactive({
   recordings: computed(() => state.loaded.flatMap(({ scripts }) => scripts.map(({ title, tracks }) => ({ ...tracks[0], title })))),
 })
 watch(() => state.speed, (speed) => writeStored(STORED.speed, speed))
+watch(() => state.nextDelay, (seconds) => writeStored(STORED.nextDelay, seconds))
 watch(() => state.open, (open) => writeStored(STORED.open, open))
 
 export const countsOf = (hash) => state.votes[hash] ?? NONE
@@ -95,10 +100,13 @@ export function lockNotes() {
 
 export const play = (title, voice, track) => { state.playing = { ...track, title, voice } }
 // The next one in the order of the list.
-export function playNext() {
+export function nextScript() {
   const scripts = state.documents.find(({ document }) => document === state.open)?.scripts ?? []
   const list = groupByCardFolder(scripts).flatMap(({ members }) => members)
-  const next = list[list.findIndex(({ name }) => name === state.playing?.hash) + 1]
+  return list[list.findIndex(({ name }) => name === state.playing?.hash) + 1]
+}
+export function playNext() {
+  const next = nextScript()
   if (next) play(next.title, next.voice, next.tracks[0])
 }
 

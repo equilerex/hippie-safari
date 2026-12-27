@@ -7,6 +7,8 @@
 .votes__key--like[aria-pressed=true] { color: var(--led-green); border-color: var(--led-green); }
 .votes__key--dislike[aria-pressed=true] { color: var(--text-bad); border-color: var(--text-bad); }
 .take, .deck__end { display: inline-flex; align-items: center; gap: .4rem; }
+.next-delay { display: inline-flex; align-items: center; gap: .5rem; font-size: var(--text-sm); }
+.next-delay select { width: auto; }
 .notes-login { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .notes-login input { width: 11rem; }
 .notes-login__problem { color: var(--text-bad); font-size: var(--text-sm); }

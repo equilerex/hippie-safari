@@ -28,7 +28,7 @@ export default {
     },
     groups() { return groupByCardFolder(this.shown) },
   },
-  methods: { noteOf },
+  methods: { noteOf, openNote(name) { this.expanded = name; state.noteClicks++ } },
   watch: { 'state.open'() { this.search = ''; this.filter = 'all'; this.expanded = ''; this.$refs.list?.scrollTo(0, 0) } },
   async mounted() {
     if (!state.wanted) return
@@ -59,7 +59,7 @@ export default {
                     <span v-for="track in script.tracks" :key="track.hash" class="take">
                       <play-button :track="track" :title="script.title" :voice="track.voice" /><vote-buttons :track="track" :title="script.title" />
                     </span>
-                    <button v-if="state.canNote" type="button" class="link" :aria-label="(noteOf(script.tracks[0]).text ? 'Change the note about ' : 'Add a note about ') + script.title" @click="expanded = script.name">Note</button>
+                    <button v-if="state.canNote" type="button" class="link" :aria-label="(noteOf(script.tracks[0]).text ? 'Change the note about ' : 'Add a note about ') + script.title" @click="openNote(script.name)">Note</button>
                   </span>
                 </div>
                 <p v-if="!(state.canNote && expanded === script.name) && noteOf(script.tracks[0]).text" class="script__own-note">{{ noteOf(script.tracks[0]).text }}</p>

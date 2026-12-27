@@ -11,6 +11,7 @@ Changes to the box, the web version and the dashboard. Dates are the days they w
 
 ### Changed
 
+- Tracks page: the next track starts by itself, 2 seconds after the last one ended. "Next track" at the top changes the wait or turns it off. A Note button pauses the track.
 - Tracks page: a speed chosen in the menu of the player stays for the next tracks. The slider goes down to 0.25x.
 - Tracks page: everybody can read the notes. Writing them still needs the password.
 - The old pig, dog, sheep and snail are gone from the waiting screen.
