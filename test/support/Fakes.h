@@ -138,6 +138,9 @@ public:
   void showEasterEgg(const char* title, const char* name, bool shrug) override {
     screen = std::string(shrug ? "shrug " : "egg ") + title + ": " + name;
   }
+  void showSettings(uint8_t speed, uint8_t volume) override {
+    screen = "volume " + std::to_string(volume) + " speed " + std::to_string(speed);
+  }
   void showStandby() override { screen = "standby"; }
   void showDebug(const char* line1, const char* line2) override {
     screen = std::string(line1) + " " + (line2 ? line2 : "");

@@ -16,11 +16,11 @@ Every line has `ts` (epoch s), `up` (ms since boot), `evt`. Lines written while 
 | 8, 9 | `STANDBY_ENTERED`, `STANDBY_EXITED` | |
 | 11 | `EASTER_EGG_TRIGGERED` | `egg`, `var`, `at` (`press`, `release`, `settle`, `hold`) |
 | 12 | `EASTER_EGG_ENDED` | `egg`, `played`, `end` |
-| 13 | `BUTTON_RELEASED` | `btn` (255 = secret button), `hold`, `lock` when pressed during an egg lockout |
+| 13 | `BUTTON_RELEASED` | `btn` (255 = secret button), `hold`, `lock` when pressed during an egg lockout, `set` when this hold of the secret button opened volume and speed. Presses made while they are open get no line |
 | 14 | `FALLBACK_USED` | `type`, `mode` |
-| 15 | `BOOT` | `reason` |
+| 15 | `BOOT` | `reason`, `volume` and `speed` it starts with, in percent |
 | 16 | `HEARTBEAT` | hourly: `uptime`, `q`, `fails`, `dropped` (queue full), `presses`. From the box also `heap` (free memory), `block` (largest free piece), `gap` (longest ms a clip was not fed in that hour) and `drift` (seconds the running clock was ahead of the clock chip, set right then) |
-| 19 | `SPEED_CHANGED` | `speed` in percent, once per move of a slider |
+| 19, 20 | `SPEED_CHANGED`, `VOLUME_CHANGED` | `speed` or `volume` in percent, `from`, `steps` (presses that changed it), `by` (`button`, `page`). Once per move of a slider, or once per hold of the secret button, when it ends. Older logs have only `speed` |
 
 For button clips `var` includes the folder, such as `default/01.wav`, and `mode` is the active mode. With an adding mode the two can differ. For eggs `var` is the file name, with its folder only for a timed clip, such as `new-year/01.wav`. Older logs have no folder in `var`.
 

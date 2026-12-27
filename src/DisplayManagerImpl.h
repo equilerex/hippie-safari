@@ -39,6 +39,7 @@ private:
 
   void show(const Screen& screen);
   static Screen standbyScreen();
+  static Screen settingsScreen(uint8_t speedPercent, uint8_t volumePercent);
   static Screen playingScreen(const char* title, const char* filename);
   static void setLine(Screen& screen, uint8_t index, const char* text, uint8_t y, bool centered);
 
@@ -66,6 +67,7 @@ public:
   void showStarting(uint8_t percent);
   // Started: the settings for a few seconds, then standby
   void showReady(uint8_t speedPercent, uint8_t volumePercent);
+  void showSettings(uint8_t speedPercent, uint8_t volumePercent) override;
   uint32_t slowestFrameUs() const { return frameUs; }
   uint32_t missedAnswerCount() const;
   // The audio driver takes over the pins of the display while it starts. Call these around it.

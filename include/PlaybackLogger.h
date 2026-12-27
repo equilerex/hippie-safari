@@ -17,6 +17,16 @@ struct BoxVitals {
   int32_t clockDriftS = 0;   // How far the running clock was ahead of the clock chip
 };
 
+enum class ChangedBy : uint8_t { BUTTON, PAGE };
+
+// Volume or speed, in percent
+struct SettingChange {
+  uint8_t from;
+  uint8_t to;
+  uint32_t steps;  // Presses that changed something, or moves of a slider
+  ChangedBy by;
+};
+
 class PlaybackLogger {
 public:
   virtual ~PlaybackLogger() = default;
@@ -24,7 +34,8 @@ public:
   // Ensure /logs exists, write the keymap, run the write self-test
   virtual bool initialize() = 0;
 
-  virtual void logButtonReleased(uint8_t button, uint32_t holdMs, bool duringLockout) = 0;
+  // openedSettings: the secret button was held to change volume or speed
+  virtual void logButtonReleased(uint8_t button, uint32_t holdMs, bool duringLockout, bool openedSettings = false) = 0;
   virtual void logPlaybackStarted(uint8_t button, const char* typeName, const char* variantName,
                                   const char* modeName, uint32_t lengthMs) = 0;
   // Ends the last started clip, so its name is not repeated
@@ -34,7 +45,8 @@ public:
   virtual void logEasterEggEnded(EasterEggPattern pattern, uint32_t playedMs, EndReason end) = 0;
   // In percent. Clips that start from now on carry it when it is not 100
   virtual void setClipSpeed(uint8_t percent) = 0;
-  virtual void logSpeedChanged(uint8_t percent) = 0;
+  virtual void logSpeedChanged(const SettingChange& change) = 0;
+  virtual void logVolumeChanged(const SettingChange& change) = 0;
   virtual void logModeChanged(const char* typeName, const char* modeName) = 0;
   // Mode had no matching variants; fell back to "default/" variants
   virtual void logFallbackUsed(const char* typeName, const char* attemptedModeName) = 0;
@@ -43,7 +55,7 @@ public:
   virtual void logConfigError(const char* typeName, const char* message) = 0;
   virtual void logStandbyEntered() = 0;
   virtual void logStandbyExited() = 0;
-  virtual void logBoot(const char* resetReason) = 0;
+  virtual void logBoot(const char* resetReason, const BoxSettings& settings) = 0;
   virtual void logHeartbeat(uint32_t uptimeS, uint32_t presses, const BoxVitals& vitals = {}) = 0;
 
   // Flush queued events to SD (call when playback inactive)

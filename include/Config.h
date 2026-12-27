@@ -109,6 +109,15 @@ constexpr uint8_t MAX_VOLUME_PERCENT = 100;
 constexpr uint8_t DEFAULT_SPEED_PERCENT = 100;
 constexpr uint8_t MAX_SPEED_PERCENT = 200;  // The card delivers 116 KB/s. 200 needs 88, 250 would need 110
 
+// One step of a button while the settings are open. Speed as on the slider of the dashboard
+constexpr uint8_t VOLUME_STEP_PERCENT = 5;
+constexpr uint8_t SPEED_STEP_PERCENT = 10;
+
+struct BoxSettings {
+  uint8_t volumePercent = DEFAULT_VOLUME_PERCENT;
+  uint8_t speedPercent = DEFAULT_SPEED_PERCENT;
+};
+
 struct RuntimeTuning {
   // The dashboard changes these two and saves them to the card
   uint8_t volumePercent = DEFAULT_VOLUME_PERCENT;
@@ -348,7 +357,8 @@ enum class EventType : uint8_t
   FALLBACK_USED = 14,   // Mode had no matching variants; fell back to "default/" variants
   BOOT = 15,
   HEARTBEAT = 16,       // Hourly. A gap in heartbeats means logging was down.
-  SPEED_CHANGED = 19    // Somebody moved the talking speed
+  SPEED_CHANGED = 19,   // Somebody moved the talking speed
+  VOLUME_CHANGED = 20
 };
 
 // How a clip or egg stopped ("end" field)

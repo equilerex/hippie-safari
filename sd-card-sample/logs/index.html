@@ -272,9 +272,17 @@
     <p id="speedSummary"></p>
     <div id="speeds"></div>
   </section>
+  <section class="plate full" id="loudness" hidden>
+    <h3>Volume</h3>
+    <p class="note">How loud the box was, and every time somebody changed volume or speed: here on the page, or at the box with the secret button held down.</p>
+    <p id="volumeSummary"></p>
+    <div id="volumes"></div>
+    <div class="scroll" id="settingChanges"></div>
+  </section>
   <section class="plate full" id="visits">
     <h3>Sessions</h3>
     <p class="note">Sequence score: share of clip changes that stay on a button, or move to the next button after hearing all its clips.</p>
+    <p id="holdSummary"></p>
     <div class="scroll" id="sessions"></div>
   </section>
   <section class="plate full" id="length">
@@ -352,11 +360,12 @@
 
 <script>
 const EVT = { STARTED: 2, ENDED: 3, SD_ERROR: 5, SD_RECOVERED: 6, CONFIG_ERROR: 7,
-  EGG: 11, PRESS: 13, FALLBACK: 14, BOOT: 15, HEARTBEAT: 16, SPEED: 19 };
+  EGG: 11, PRESS: 13, FALLBACK: 14, BOOT: 15, HEARTBEAT: 16, SPEED: 19, VOLUME: 20 };
 const EGG_NAMES = { 1: 'SECRET_BUTTON', 2: 'ASCENDING_SWEEP', 3: 'SOS_MORSE', 4: 'HAMMER_SINGLE', 5: 'TEAM_EFFORT',
   6: 'FAST_CLICK_PAIR', 7: 'LONG_HOLD_SUSTAINED', 8: 'MULTI_HOLD', 9: 'ALL_BUTTONS_HELD', 10: 'CHAOS_BURST',
   11: 'MULTI_CLICK', 12: 'DESCENDING_SWEEP' };
 const SECRET_BUTTON = 255;
+const LONG_HOLD_MS = 3000;  // longHoldMs of the box: from here on a hold can be an egg
 const HEARTBEAT_LIMIT_S = 65 * 60;
 const CLOCK_SET_TS = 1577836800;  // 2020-01-01, anything earlier means the clock was unset
 const NEEDS_NEW = 'Needs logs from the current firmware.';
@@ -582,9 +591,13 @@ function buildModel() {
   const buttonName = e => typesOf.get(e).get(e.btn) || 'button ' + (e.btn + 1);
   const isOldClip = e => e.btn === undefined && e.type && !String(e.type).startsWith('EGG_');
 
-  const model = { isNew, buttonOrder, presses: [], starts: [], ends: [], timeline: [] };
+  const model = { isNew, buttonOrder, presses: [], starts: [], ends: [], holds: [], timeline: [] };
   for (const e of events) {
     let item = null;
+    // Also presses during an egg: the hand was on the button. Not the hold that opened the settings
+    if (e.evt === EVT.PRESS && e.hold > 0 && !e.set) {
+      model.holds.push({ ts: e.ts, sid: e.sid, ms: e.hold, button: e.btn === SECRET_BUTTON ? 'Secret button' : shortType(buttonName(e)) });
+    }
     if (e.evt === EVT.PRESS && e.btn !== undefined && e.btn !== SECRET_BUTTON && !e.lock) {
       item = { kind: 'press', ts: e.ts, button: buttonName(e) };
       model.presses.push(item);
@@ -637,6 +650,24 @@ function buildSessions(timeline, strategy) {
   return sessions;
 }
 
+// The longest time one button was held, per session. Both lists are in the order of the log
+function addLongestHolds(sessions, holds, gapSec) {
+  const boxes = new Map();  // sid -> its sessions and how far the holds are
+  for (const session of sessions) {
+    const sid = session.items[0].sid;
+    if (!boxes.has(sid)) boxes.set(sid, { sessions: [], at: 0 });
+    boxes.get(sid).sessions.push(session);
+  }
+  for (const hold of holds) {
+    const box = boxes.get(hold.sid);
+    if (!box) continue;
+    while (box.sessions[box.at + 1]?.start <= hold.ts) box.at++;
+    const session = box.sessions[box.at];
+    if (hold.ts < session.start || hold.ts - session.lastPress > gapSec) continue;
+    if (!session.longestHold || hold.ms > session.longestHold.ms) session.longestHold = hold;
+  }
+}
+
 function describeSession(session, model, clipsPerButtonMode) {
   const of = kind => session.items.filter(i => i.kind === kind);
   const starts = of('start');
@@ -663,6 +694,7 @@ function describeSession(session, model, clipsPerButtonMode) {
     distinct: Array.from(heard.values()).reduce((sum, clips) => sum + clips.size, 0),
     buttons: new Set(of('press').map(i => i.button)).size,
     eggs: of('egg').length,
+    longestHold: session.longestHold,
     score: starts.length > 1 ? inSequence / (starts.length - 1) : null,
     tags: []
   };
@@ -962,6 +994,62 @@ function renderMoveOn(model) {
   });
 }
 
+// Older logs do not say where a change was made
+const timesText = changes => {
+  const atBox = changes.filter(c => c.by === 'button').length;
+  return `${changes.length} ${changes.length === 1 ? 'time' : 'times'}${atBox ? `, ${atBox} at the box` : ''}`;
+};
+
+// Volume and speed of the box itself. Visitors of the web version (sid) have their own
+function renderSettings() {
+  const own = onlyClocked(events.filter(e => e.sid === undefined));
+  const changes = own.filter(e => (e.evt === EVT.VOLUME || e.evt === EVT.SPEED) && e.from !== undefined);
+  $('loudness').hidden = !own.some(e => e.volume !== undefined);
+  if ($('loudness').hidden) return;
+
+  // The level is known from a start or a change on, and only as long as the box logs
+  const levels = [], hours = new Map();
+  let level = null, last = null;
+  for (const e of own) {
+    if (last && level !== null) {
+      if (e.evt === EVT.BOOT || e.ts - last.ts > HEARTBEAT_LIMIT_S) {
+        levels.push([last.ts * 1000, level], [last.ts * 1000 + 1, null]);
+        if (e.evt !== EVT.BOOT) levels.push([e.ts * 1000, level]);
+      } else hours.set(level, (hours.get(level) || 0) + Math.max(0, e.ts - last.ts));
+    }
+    if (e.evt === EVT.BOOT) level = e.volume ?? null;
+    if (e.evt === EVT.VOLUME) {
+      if (level === null && e.from !== undefined) levels.push([e.ts * 1000, e.from]);
+      level = e.volume;
+    }
+    if (level !== null && (e.evt === EVT.BOOT || e.evt === EVT.VOLUME)) levels.push([e.ts * 1000, level]);
+    last = e;
+  }
+  if (level !== null) levels.push([last.ts * 1000, level]);
+
+  const moves = changes.filter(e => e.evt === EVT.VOLUME);
+  const usual = Array.from(hours).sort((a, b) => b[1] - a[1])[0];
+  $('volumeSummary').textContent = `Changed ${timesText(moves)}.` + (level !== null ? ` Left on ${level} %.` : '') +
+    (usual ? ` Most of the time: ${usual[0]} %.` : '');
+  const marks = by => moves.filter(m => (m.by === 'button') === by).map(m => ({ x: m.ts * 1000, y: m.volume, from: m.from }));
+  const mark = (name, by, color) => ({ name, type: 'scatter', color: cssVar(color), marker: { symbol: 'circle', radius: 6 }, data: marks(by),
+    tooltip: { headerFormat: '', pointFormat: `{point.x:%e %b %H:%M}: {point.from} % to <b>{point.y} %</b>, ${name.toLowerCase()}` } });
+  chart('volumes', {
+    chart: { type: 'line', zooming: { type: 'x' }, height: 300 },
+    xAxis: { type: 'datetime' },
+    yAxis: { title: { text: 'Volume' }, min: 0, max: 100, tickInterval: 25, labels: { format: '{value} %' } },
+    series: [
+      { name: 'Volume', step: 'left', color: cssVar('--series-1'), lineWidth: 3, marker: { enabled: false }, tooltip: { valueSuffix: ' %' }, data: levels },
+      mark('At the box', true, '--series-2'), mark('On the page', false, '--series-4')
+    ].filter(s => s.data.length)
+  });
+  if (!changes.length) return void ($('settingChanges').innerHTML = '');
+  const value = (e, percent) => e.evt === EVT.SPEED ? percent / 100 + 'x' : percent + ' %';
+  table('settingChanges', ['When', 'What', 'From', 'To', 'Presses', 'Where'], changes.slice(-200).reverse().map(e =>
+    [when(e.ts), e.evt === EVT.SPEED ? 'Speed' : 'Volume', value(e, Number(e.from)), value(e, Number(e.evt === EVT.SPEED ? e.speed : e.volume)),
+      e.by === 'button' ? Number(e.steps) : '-', e.by === 'button' ? 'At the box' : 'On the page']));
+}
+
 function renderSpeeds(model) {
   const starts = onlyClocked(model.starts);
   const changes = onlyClocked(events.filter(e => e.evt === EVT.SPEED));
@@ -978,7 +1066,7 @@ function renderSpeeds(model) {
   const sorted = map => Array.from(map).sort((a, b) => a[0] - b[0]);
 
   const faster = starts.filter(s => s.speed > 1);
-  $('speedSummary').textContent = `Changed ${changes.length} times. ${percent(faster.length, starts.length)} of the clips played faster than normal` +
+  $('speedSummary').textContent = `Changed ${timesText(changes)}. ${percent(faster.length, starts.length)} of the clips played faster than normal` +
     (faster.length ? `, at ${mean(faster.map(s => s.speed))}x on average.` : '.');
   chart('speeds', {
     chart: { type: 'line', zooming: { type: 'x' }, height: 320 },
@@ -1171,10 +1259,23 @@ function renderNext(model, sessions) {
   });
 }
 
+const holdText = ms => (ms / 1000).toFixed(1) + ' s';
+
+function renderHolds(rows) {
+  const holds = rows.filter(r => r.longestHold).map(r => r.longestHold).sort((a, b) => a.ms - b.ms);
+  if (!holds.length) return void ($('holdSummary').textContent = '');
+  const record = holds[holds.length - 1];
+  const patient = holds.filter(h => h.ms >= LONG_HOLD_MS).length;
+  $('holdSummary').textContent = `Longest hold of one button: ${holdText(record.ms)}, ${record.button}, ${when(record.ts)}. ` +
+    `In a typical session the longest is ${holdText(holds[Math.floor(holds.length / 2)].ms)}. ` +
+    `${patient} of ${holds.length} sessions had one of ${LONG_HOLD_MS / 1000} s or more.`;
+}
+
 function renderSessions(rows) {
-  table('sessions', ['Start', 'Duration', 'Presses', 'Heard to the end', 'Distinct clips', 'Buttons', 'Eggs', 'Sequence', 'Tags'],
+  renderHolds(rows);
+  table('sessions', ['Start', 'Duration', 'Presses', 'Heard to the end', 'Distinct clips', 'Buttons', 'Eggs', 'Longest hold', 'Sequence', 'Tags'],
     rows.slice().reverse().map(r => [when(r.start), r.duration + ' s', r.presses, r.completed, r.distinct, r.buttons, r.eggs,
-      r.score === null ? '-' : r.score.toFixed(2), r.tags.map(t => `<span class="tag ${t.split(' ')[0].toLowerCase()}">${t}</span>`).join('')]));
+      r.longestHold ? `${holdText(r.longestHold.ms)}, ${escapeHtml(r.longestHold.button)}` : '-', r.score === null ? '-' : r.score.toFixed(2), r.tags.map(t => `<span class="tag ${t.split(' ')[0].toLowerCase()}">${t}</span>`).join('')]));
 }
 
 // Logs can span years, with the use in short bursts. A week without presses ends an event
@@ -1367,6 +1468,7 @@ function render() {
     clipsPerButtonMode.get(key).add(s.clip);
   });
   const sessions = buildSessions(model.timeline, { gapSec: sessionGapSec });
+  addLongestHolds(sessions, model.holds, sessionGapSec);
   sessionRows = sessions.map(s => describeSession(s, model, clipsPerButtonMode));
 
   const finds = eggFinds(model);
@@ -1389,6 +1491,7 @@ function render() {
   drawIn('attention', () => renderAttention(model));
   drawIn('moveOn', () => renderMoveOn(model));
   drawIn('speeds', () => renderSpeeds(model));
+  drawIn('volumes', renderSettings);
   drawIn('next', () => renderNext(model, sessions));
   renderSessions(sessionRows);
   drawIn('lengths', () => renderLengths(sessionRows));
@@ -1418,8 +1521,8 @@ function saveTelemetry() {
 }
 
 function exportCsv() {
-  const header = 'start,durationS,presses,completed,distinctClips,buttons,eggs,sequenceScore,tags';
-  const lines = sessionRows.map(r => [when(r.start), r.duration, r.presses, r.completed, r.distinct, r.buttons, r.eggs,
+  const header = 'start,durationS,presses,completed,distinctClips,buttons,eggs,longestHoldMs,sequenceScore,tags';
+  const lines = sessionRows.map(r => [when(r.start), r.duration, r.presses, r.completed, r.distinct, r.buttons, r.eggs, r.longestHold?.ms ?? '',
     r.score === null ? '' : r.score.toFixed(2), `"${r.tags.join(', ')}"`].join(','));
   download('sessions.csv', 'text/csv', [header, ...lines].join('\n'));
 }

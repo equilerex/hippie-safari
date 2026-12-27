@@ -30,6 +30,7 @@ let nextHeartbeatMs = clockMs + 3600000;
 let fails = 0;
 let mode = 'default';
 const nextClip = TYPES.map(() => 0);
+let volume = 70;
 let playing = null;  // { btn, clip, startMs, len } or { egg, startMs, len }
 
 function emit(evt, fields = {}, atMs = clockMs) {
@@ -62,7 +63,7 @@ function boot(reason) {
   pressesSinceHeartbeat = 0;
   fails = 0;
   playing = null;
-  emit(15, { reason });
+  emit(15, { reason, volume, speed: 100 });
 }
 
 function release(btn, hold, lock) {
@@ -107,6 +108,15 @@ function visit(style) {
   }
 }
 
+// The secret button held, volume down with the first button: one line at the end
+function turnDown(steps) {
+  egg(1, 'press');
+  wait(3000 + steps * 400);
+  emit(20, { volume: volume - 5 * steps, from: volume, steps, by: 'button' });
+  volume -= 5 * steps;
+  emit(13, { btn: 255, hold: 3000 + steps * 400, set: true });
+}
+
 function crowd(hours) {
   const until = clockMs + hours * 3600000;
   while (clockMs < until) {
@@ -117,6 +127,7 @@ function crowd(hours) {
 
 boot('poweron');
 crowd(3);
+turnDown(3);
 mode = 'festival';
 emit(4, { type: '03_groups', mode });
 emit(14, { type: '01_birds', mode });

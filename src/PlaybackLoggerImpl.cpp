@@ -132,11 +132,12 @@ void PlaybackLoggerImpl::logBare(EventType type) {
   enqueue(line);
 }
 
-void PlaybackLoggerImpl::logButtonReleased(uint8_t button, uint32_t holdMs, bool duringLockout) {
+void PlaybackLoggerImpl::logButtonReleased(uint8_t button, uint32_t holdMs, bool duringLockout, bool openedSettings) {
   Line line = startLine(EventType::BUTTON_RELEASED);
   line.number("btn", button);
   line.number("hold", holdMs);
   if (duringLockout) line.flag("lock");
+  if (openedSettings) line.flag("set");
   enqueue(line);
 }
 
@@ -184,10 +185,21 @@ void PlaybackLoggerImpl::logEasterEggEnded(EasterEggPattern pattern, uint32_t pl
   enqueue(line);
 }
 
-void PlaybackLoggerImpl::logSpeedChanged(uint8_t percent) {
-  clipSpeed = percent;
-  Line line = startLine(EventType::SPEED_CHANGED);
-  line.number("speed", percent);
+void PlaybackLoggerImpl::logSpeedChanged(const SettingChange& change) {
+  clipSpeed = change.to;
+  logSettingChanged(EventType::SPEED_CHANGED, "speed", change);
+}
+
+void PlaybackLoggerImpl::logVolumeChanged(const SettingChange& change) {
+  logSettingChanged(EventType::VOLUME_CHANGED, "volume", change);
+}
+
+void PlaybackLoggerImpl::logSettingChanged(EventType event, const char* name, const SettingChange& change) {
+  Line line = startLine(event);
+  line.number(name, change.to);
+  line.number("from", change.from);
+  line.number("steps", change.steps);
+  line.text("by", change.by == ChangedBy::BUTTON ? "button" : "page", 8);
   enqueue(line);
 }
 
@@ -230,9 +242,11 @@ void PlaybackLoggerImpl::logStandbyExited() {
   logBare(EventType::STANDBY_EXITED);
 }
 
-void PlaybackLoggerImpl::logBoot(const char* resetReason) {
+void PlaybackLoggerImpl::logBoot(const char* resetReason, const BoxSettings& settings) {
   Line line = startLine(EventType::BOOT);
   line.text("reason", resetReason, 16);
+  line.number("volume", settings.volumePercent);
+  line.number("speed", settings.speedPercent);
   enqueue(line);
 }
 
@@ -391,7 +405,8 @@ void PlaybackLoggerImpl::writeKeymap() {
       "    \"14\": \"FALLBACK_USED\",\n"
       "    \"15\": \"BOOT\",\n"
       "    \"16\": \"HEARTBEAT\",\n"
-      "    \"19\": \"SPEED_CHANGED\"\n"
+      "    \"19\": \"SPEED_CHANGED\",\n"
+      "    \"20\": \"VOLUME_CHANGED\"\n"
       "  },\n"
       "  \"easterEggPatterns\": {\n";
   for (uint8_t i = 1; i < EASTER_EGG_PATTERN_COUNT; i++) {
@@ -404,7 +419,8 @@ void PlaybackLoggerImpl::writeKeymap() {
       "  },\n"
       "  \"schema\": \"ts=unix_epoch_s, up=ms_since_boot, evt=eventType, btn=button, type=folder, clip=index, "
       "var=folder/file (eggs: file), len=clip_ms at its speed, speed=percent (missing: 100), played=ms, end=done|click|egg|error, egg=patternId, "
-      "at=press|release|settle|hold, hold=ms, lock=press_during_egg_lockout\"\n"
+      "at=press|release|settle|hold, hold=ms, lock=press_during_egg_lockout, set=held_to_change_settings, volume=percent, "
+      "from=percent_before, steps=presses_or_slider_moves, by=button|page\"\n"
       "}\n";
 
   char path[64];

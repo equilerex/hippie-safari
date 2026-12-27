@@ -48,6 +48,7 @@ Interfaces are in `include/`, implementations in `src/`.
 | `ModeConfigParser` | `config.json` to time windows |
 | `ContentManagerImpl` | SD mount, clip list (saved one or a scan), clip paths. `CardScanner` walks the card, `ClipList` turns its lines into buttons and eggs |
 | `PlaybackLoggerImpl` | Event queue, JSON lines, daily files, degraded state |
+| `SettingsHold` | When holding the secret button opens volume and speed. `InteractionCoordinator` does the steps, through `setSettingsAccess()`, which only the box sets |
 | `LogFlushPolicy` | When the queue may be written |
 | `SdLogSink` | SD writes for the logger, behind `ILogSink` |
 | `RtcManagerImpl` | DS3231 |

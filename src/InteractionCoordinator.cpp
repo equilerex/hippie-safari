@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include <cstring>
 #include <cstdio>
+#include <string>
 #include "InteractionCoordinator.h"
 
 static const char* baseName(const char* path) {
@@ -43,9 +44,20 @@ void InteractionCoordinator::handleEdge(const ButtonEdge& edge) {
   bool locked = edge.locked || edges.isLocked(edge.timeMs);
   bool secret = edge.button == PIN_EASTER_EGG;
 
+  if (handledBySettings(edge)) {
+    flushPolicy.onInteraction(edge.timeMs);
+    return;
+  }
+  bool openedSettings = false;
+  if (secret && edge.pressed && !locked) settingsHold.pressed(edge.timeMs);
+  if (secret && !edge.pressed) {
+    if (settingsHold.isOpen()) closeSettings();
+    openedSettings = settingsHold.released();
+  }
+
   if (!edge.pressed) {
     // Flag presses made during a lockout, not the ones that started the egg
-    modules.logger->logButtonReleased(edge.button, edge.holdMs, edge.pressedLocked);
+    modules.logger->logButtonReleased(edge.button, edge.holdMs, edge.pressedLocked, openedSettings);
     flushPolicy.onInteraction(edge.timeMs);
     if (!edge.pressedLocked && !secret) pressesSinceHeartbeat++;
   }
@@ -62,6 +74,12 @@ void InteractionCoordinator::handleEdge(const ButtonEdge& edge) {
   }
   if (secret) return;
 
+  uint32_t bit = 1UL << edge.button;
+  if (heldIntoSettings & bit) {
+    heldIntoSettings &= ~bit;
+    return;
+  }
+
   // The release that completes an egg plays the egg instead of the clip
   if (eggsReady) {
     EasterEggPattern pattern = modules.eggs->recordRelease(edge.button, edge.timeMs);
@@ -72,6 +90,72 @@ void InteractionCoordinator::handleEdge(const ButtonEdge& edge) {
   if (edge.holdMs <= g_tuning.buttonClickMaxHoldMs) {
     playClick(edge.button);
   }
+}
+
+bool InteractionCoordinator::handledBySettings(const ButtonEdge& edge) {
+  if (edge.button == PIN_EASTER_EGG) return false;
+  uint32_t bit = 1UL << edge.button;
+  if (edge.pressed) {
+    heldIntoSettings &= ~bit;
+    if (!settingsHold.isOpen()) return false;
+    pressedInSettings |= bit;
+    settingsHold.used(edge.timeMs);
+    changeSetting(edge.button);
+    return true;
+  }
+  // Also when the secret button was let go first
+  bool part = pressedInSettings & bit;
+  pressedInSettings &= ~bit;
+  return part;
+}
+
+void InteractionCoordinator::openSettings() {
+  modules.eggs->clearGesture();  // Half a gesture must not go on after the settings
+  heldIntoSettings = 0xFFFFFFFF;  // Only a release looks at it, and a new press clears it
+  settingsAtOpen = readSettings();
+  volumeSteps = speedSteps = 0;
+  modules.display->showSettings(settingsAtOpen.speedPercent, settingsAtOpen.volumePercent);
+}
+
+// The hold is the debounce of the log: one line per setting, not one per press
+void InteractionCoordinator::closeSettings() {
+  BoxSettings now = readSettings();
+  if (volumeSteps) modules.logger->logVolumeChanged({settingsAtOpen.volumePercent, now.volumePercent, volumeSteps, ChangedBy::BUTTON});
+  if (speedSteps) modules.logger->logSpeedChanged({settingsAtOpen.speedPercent, now.speedPercent, speedSteps, ChangedBy::BUTTON});
+  if (screen) screen(*modules.display);
+  else modules.display->showStandby();
+}
+
+static uint8_t stepped(uint8_t value, int step, uint8_t lowest, uint8_t highest) {
+  int next = value + step;
+  return next < lowest ? lowest : next > highest ? highest : next;
+}
+
+// By position, so the controls stay where they are when the folders change
+void InteractionCoordinator::changeSetting(uint8_t button) {
+  BoxSettings before = readSettings();
+  BoxSettings after = before;
+  switch (button) {
+    case 0: after.volumePercent = stepped(before.volumePercent, -VOLUME_STEP_PERCENT, MIN_VOLUME_PERCENT, MAX_VOLUME_PERCENT); break;
+    case 1: after.volumePercent = stepped(before.volumePercent, VOLUME_STEP_PERCENT, MIN_VOLUME_PERCENT, MAX_VOLUME_PERCENT); break;
+    case 2: after.speedPercent = stepped(before.speedPercent, -SPEED_STEP_PERCENT, DEFAULT_SPEED_PERCENT, MAX_SPEED_PERCENT); break;
+    case 3: after.speedPercent = stepped(before.speedPercent, SPEED_STEP_PERCENT, DEFAULT_SPEED_PERCENT, MAX_SPEED_PERCENT); break;
+    default: return;
+  }
+  if (after.volumePercent != before.volumePercent) volumeSteps++;
+  else if (after.speedPercent != before.speedPercent) speedSteps++;
+  else return;
+  applySettings(after);
+  modules.display->showSettings(after.speedPercent, after.volumePercent);
+}
+
+void InteractionCoordinator::show(std::function<void(DisplayManager&)> draw) {
+  screen = std::move(draw);
+  if (!settingsHold.isOpen()) screen(*modules.display);
+}
+
+void InteractionCoordinator::showStandby() {
+  show([](DisplayManager& display) { display.showStandby(); });
 }
 
 bool InteractionCoordinator::playEgg(EasterEggPattern pattern, EggMoment at, uint32_t atMs) {
@@ -98,7 +182,7 @@ bool InteractionCoordinator::playEgg(EasterEggPattern pattern, EggMoment at, uin
   modules.playback->endCurrent(started ? EndReason::EGG : EndReason::ERROR);
   if (!started) {
     if (lock) edges.cancelLockout();
-    modules.display->showStandby();
+    showStandby();
     return false;
   }
 
@@ -106,7 +190,9 @@ bool InteractionCoordinator::playEgg(EasterEggPattern pattern, EggMoment at, uin
   noticeShowing = false;
   uint8_t last = modules.content->getTypeCount() - 1;
   bool firstAndLast = (lastPresses[0] == 0 && lastPresses[1] == last) || (lastPresses[0] == last && lastPresses[1] == 0);
-  modules.display->showEasterEgg(getEasterEggTitle(pattern), baseName(path), pattern == EasterEggPattern::FAST_CLICK_PAIR && firstAndLast);
+  bool shrug = pattern == EasterEggPattern::FAST_CLICK_PAIR && firstAndLast;
+  std::string file = baseName(path);
+  show([pattern, file, shrug](DisplayManager& display) { display.showEasterEgg(getEasterEggTitle(pattern), file.c_str(), shrug); });
   modules.playback->notifyEasterEggStarted(pattern, at);
   return true;
 }
@@ -116,12 +202,12 @@ void InteractionCoordinator::playClick(uint8_t button) {
 
   if (systemState == SystemState::STANDBY) {
     if (!modules.content->retrySDMount()) {
-      modules.display->showDebug("SD Card Error", "Recovery...");
+      show([](DisplayManager& display) { display.showDebug("SD Card Error", "Recovery..."); });
       return;
     }
     systemState = SystemState::READY;
     modules.playback->exitStandby();
-    modules.display->showStandby();
+    showStandby();
   }
 
   // Current time selects the mode (0 without an RTC: the default mode)
@@ -129,7 +215,7 @@ void InteractionCoordinator::playClick(uint8_t button) {
 
   if (request.action == PlaybackAction::STOP_CLIP) {
     modules.audio->stop();
-    modules.display->showStandby();
+    showStandby();
     return;
   }
 
@@ -137,11 +223,12 @@ void InteractionCoordinator::playClick(uint8_t button) {
   if (path && modules.audio->playFile(path)) {
     flushPolicy.onPlaybackStarted(millis());
     noticeShowing = false;
-    modules.display->showNowPlaying(baseName(path));
+    std::string file = baseName(path);
+    show([file](DisplayManager& display) { display.showNowPlaying(file.c_str()); });
     modules.playback->notifyClipStarted(modules.audio->getDurationMs());
   } else {
     modules.playback->notifyClipFailed();
-    modules.display->showStandby();
+    showStandby();
   }
 }
 
@@ -152,6 +239,11 @@ void InteractionCoordinator::tick() {
     EasterEggPattern pattern = modules.eggs->poll(millis());
     if (pattern != EasterEggPattern::NONE) playEgg(pattern, momentOfPoll(pattern), millis());
   }
+
+  // The card must be fine: the settings are saved on it, and its problem is on the screen
+  SettingsHold::Change hold = readSettings && systemState == SystemState::READY ? settingsHold.poll(millis()) : SettingsHold::Change::NONE;
+  if (hold == SettingsHold::Change::OPENED) openSettings();
+  if (hold == SettingsHold::Change::CLOSED) closeSettings();
 
   // Playing state as of the end of the previous tick (see LogFlushPolicy::onTick)
   bool wasPlaying = flushPolicy.wasPlayingLastTick();
@@ -172,7 +264,7 @@ void InteractionCoordinator::tick() {
 
   if (noticeShowing && millis() - noticeStartMs >= HEALTH_NOTICE_MS) {
     noticeShowing = false;
-    if (!isPlaying) modules.display->showStandby();
+    if (!isPlaying) showStandby();
   }
 
   if (cardBusy) return;
@@ -188,7 +280,7 @@ void InteractionCoordinator::onAudioIdle() {
   if (modules.logger->isDegraded(millis())) {
     showHealthNotice();
   } else {
-    modules.display->showStandby();
+    showStandby();
   }
 }
 
@@ -196,7 +288,7 @@ void InteractionCoordinator::onAudioIdle() {
 void InteractionCoordinator::showHealthNotice() {
   noticeShowing = true;
   noticeStartMs = millis();
-  modules.display->showDebug("Telemetry", "disabled");
+  show([](DisplayManager& display) { display.showDebug("Telemetry", "disabled"); });
 }
 
 void InteractionCoordinator::onWebAccess() {
@@ -239,7 +331,7 @@ void InteractionCoordinator::recoverFromStandby() {
     modules.playback->exitStandby();
     modules.logger->logSDRecovered();
     Serial.println("System recovered from standby");
-    modules.display->showStandby();  // In place of the problem
+    showStandby();  // In place of the problem
   }
 }
 

@@ -14,6 +14,7 @@
 #include "../include/EasterEggDetector.h"
 #include "../include/LogFlushPolicy.h"
 #include "ButtonEdgeProcessor.h"
+#include "SettingsHold.h"
 
 struct CoordinatorModules {
   ContentManager* content;
@@ -52,6 +53,12 @@ public:
   // Asked once an hour, for the log
   void setVitals(std::function<BoxVitals()> read) { readVitals = std::move(read); }
 
+  // Volume and speed by holding the secret button. Without this call the button only plays its clip.
+  void setSettingsAccess(std::function<BoxSettings()> read, std::function<void(const BoxSettings&)> apply) {
+    readSettings = std::move(read);
+    applySettings = std::move(apply);
+  }
+
   // Someone opened the web pages
   void onWebAccess();
 
@@ -73,10 +80,29 @@ private:
   uint32_t lastHeartbeatMs = 0;
   uint32_t pressesSinceHeartbeat = 0;
   bool wasDegraded = false;
+
+  SettingsHold settingsHold;
+  std::function<BoxSettings()> readSettings;
+  std::function<void(const BoxSettings&)> applySettings;
+  BoxSettings settingsAtOpen;
+  uint32_t volumeSteps = 0;
+  uint32_t speedSteps = 0;
+  uint32_t pressedInSettings = 0;   // One bit per button: its release is part of the step
+  uint32_t heldIntoSettings = 0;    // Was down when the settings opened: its release plays nothing
+  std::function<void(DisplayManager&)> screen;  // The last one, back when the settings close
+
   bool noticeShowing = false;
   uint32_t noticeStartMs = 0;
 
   void handleEdge(const ButtonEdge& edge);
+  // True when the edge belongs to the settings and nothing else may react to it
+  bool handledBySettings(const ButtonEdge& edge);
+  void openSettings();
+  void closeSettings();
+  void changeSetting(uint8_t button);
+  // Every screen goes through here: the settings stay in front while they are open
+  void show(std::function<void(DisplayManager&)> draw);
+  void showStandby();
   // False if the egg has no clip or the file does not open. The caller then
   // treats the release as a click. atMs is the timestamp of this port read.
   bool playEgg(EasterEggPattern pattern, EggMoment at, uint32_t atMs);

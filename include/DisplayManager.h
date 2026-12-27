@@ -20,6 +20,9 @@ public:
   // draw starts with a doodle.
   virtual void showEasterEgg(const char* eggTitle, const char* filename, bool shrug) = 0;
 
+  // The settings while the secret button is held. Stays until another screen is shown.
+  virtual void showSettings(uint8_t speedPercent, uint8_t volumePercent) {}
+
   // Display standby state
   virtual void showStandby() = 0;
 

@@ -80,6 +80,22 @@ Egg folders take timed folders with the same rules. Their normal clips are direc
 
 Twelve gestures play hidden clips: holds, sweeps, taps, chords and mashing. An egg cuts off the current clip and all buttons are ignored for 3 seconds, except after the secret button. Rules and timings: [easter-eggs.md](easter-eggs.md).
 
+## Volume and speed at the box
+
+Hold the secret button for 3 seconds. The screen shows volume and speed, and while it stays held the first four buttons change them:
+
+| Button | Does | Step | Range |
+|---|---|---|---|
+| 1 | Volume down | 5 % | 15 to 100 % |
+| 2 | Volume up | 5 % | |
+| 3 | Slower | 0.1x | 1x to 2x |
+| 4 | Faster | 0.1x | |
+
+- By position, whatever folders the buttons have. Heard at once, saved to the card like a change on the dashboard.
+- Presses in there play no clip, start no egg and are not logged as presses. The clip of the secret button plays on.
+- It ends when the secret button is let go, or after 30 seconds without a step. Then the button has to be let go first, so a jammed one does not block the others.
+- Not in the web version, and not while the card is missing.
+
 ## When something breaks
 
 The installation runs unattended, so it keeps playing whatever it can.

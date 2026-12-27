@@ -255,6 +255,189 @@ void test_heartbeat_is_hourly_and_counts_presses() {
 }
 
 // ---------------------------------------------------------------------------
+// Settings: volume and speed while the secret button is held
+// ---------------------------------------------------------------------------
+
+struct SettingsScenario : Scenario {
+  explicit SettingsScenario(uint8_t buttonCount = 5) : Scenario(buttonCount) {
+    allowSettings();
+    audio.clipMs = 20000;
+  }
+  void open() {
+    press(PIN_EASTER_EGG);
+    wait(3100);
+  }
+  void expectScreen(const char* text) { TEST_ASSERT_EQUAL_STRING(text, display.screen.c_str()); }
+  // Everything inside the settings leaves no trace of a press or a clip
+  void expectNoPresses() {
+    TEST_ASSERT_EQUAL(0, logged({"\"evt\":2"}));
+    TEST_ASSERT_EQUAL(1, eggsTotal());  // The clip of the secret button
+    for (int b = 0; b < buttons; b++) TEST_ASSERT_EQUAL(0, logged({"\"evt\":13", "\"btn\":" + std::to_string(b)}));
+  }
+};
+
+void test_settings_open_after_three_seconds() {
+  SettingsScenario s;
+  s.press(PIN_EASTER_EGG);
+  s.wait(2900);
+  s.expectEgg(EasterEggPattern::SECRET_BUTTON);
+  TEST_ASSERT_TRUE(s.display.screen.find("egg ") == 0);
+  s.wait(200);
+  s.expectScreen("volume 70 speed 120");
+  s.release(PIN_EASTER_EGG);
+  TEST_ASSERT_TRUE(s.display.screen.find("egg ") == 0);  // The clip still plays
+  TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":13", "\"btn\":255", "\"set\":true"}));
+  TEST_ASSERT_EQUAL(0, s.logged({"\"evt\":19"}) + s.logged({"\"evt\":20"}));
+  s.expectNoLinger();
+}
+
+void test_settings_each_button_changes_one_value() {
+  SettingsScenario s;
+  s.open();
+  s.click(0);
+  s.expectScreen("volume 65 speed 120");
+  s.click(1);
+  s.click(1);
+  s.expectScreen("volume 75 speed 120");
+  s.click(2);
+  s.expectScreen("volume 75 speed 110");
+  s.click(3);
+  s.click(3);
+  s.expectScreen("volume 75 speed 130");
+  s.click(4);
+  s.expectScreen("volume 75 speed 130");
+  TEST_ASSERT_EQUAL(0, s.logged({"\"evt\":20"}));  // Written when the button is let go
+  s.release(PIN_EASTER_EGG);
+  TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":20", "\"volume\":75", "\"from\":70", "\"steps\":3", "\"by\":\"button\""}));
+  TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":19", "\"speed\":130", "\"from\":120", "\"steps\":3"}));
+  s.expectNoPresses();
+  s.expectNoLinger();
+}
+
+void test_settings_stop_at_the_limits() {
+  SettingsScenario s;
+  s.open();
+  for (int i = 0; i < 20; i++) s.click(0);
+  for (int i = 0; i < 20; i++) s.click(2);
+  s.expectScreen("volume 15 speed 100");
+  for (int i = 0; i < 20; i++) s.click(1);
+  for (int i = 0; i < 20; i++) s.click(3);
+  s.expectScreen("volume 100 speed 200");
+  s.release(PIN_EASTER_EGG);
+  TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":20", "\"steps\":28"}));  // 11 down, 17 up
+  TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":19", "\"steps\":12"}));  // 2 down, 10 up
+  s.expectNoPresses();
+}
+
+void test_settings_down_and_up_again_is_logged() {
+  SettingsScenario s;
+  s.open();
+  s.click(0);
+  s.click(1);
+  s.release(PIN_EASTER_EGG);
+  TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":20", "\"volume\":70", "\"from\":70", "\"steps\":2"}));
+}
+
+void test_settings_secret_button_let_go_first() {
+  SettingsScenario s;
+  s.open();
+  s.press(0);
+  s.wait(100);
+  s.release(PIN_EASTER_EGG);
+  s.wait(100);
+  s.release(0);
+  s.wait(1000);
+  s.expectNoPresses();
+  s.expectEgg(EasterEggPattern::SECRET_BUTTON);
+  s.click(0);
+  TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":2", "\"btn\":0"}));
+  s.expectNoLinger();
+}
+
+void test_settings_secret_clip_plays_to_its_end() {
+  SettingsScenario s;
+  s.open();
+  for (uint32_t waited = 0; waited < s.audio.clipMs; waited += 1000) {
+    s.wait(1000);
+    s.click(waited % 2000 ? 0 : 1);
+  }
+  s.expectSilent();
+  TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":12", "\"end\":\"done\""}));
+  TEST_ASSERT_TRUE(s.display.screen.find("volume ") == 0);
+  s.release(PIN_EASTER_EGG);
+  s.expectScreen("standby");
+  s.expectNoLinger();
+}
+
+void test_settings_button_held_from_before_does_nothing() {
+  SettingsScenario s;
+  s.wait(1000);
+  s.press(PIN_EASTER_EGG);
+  s.wait(2500);
+  s.press(0);
+  s.wait(4000);  // Long enough for LONG_HOLD_SUSTAINED
+  s.release(0);
+  s.wait(500);
+  s.expectScreen("volume 70 speed 120");
+  s.expectEgg(EasterEggPattern::SECRET_BUTTON);
+  TEST_ASSERT_EQUAL(0, s.logged({"\"evt\":2"}));
+  s.release(PIN_EASTER_EGG);
+  s.expectNoLinger();
+}
+
+void test_settings_jammed_secret_button_gives_the_buttons_back() {
+  SettingsScenario s;
+  s.open();
+  s.click(0);
+  s.wait(30100);
+  s.expectScreen("standby");
+  TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":20", "\"volume\":65"}));
+  s.click(0);
+  TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":2", "\"btn\":0"}));
+  s.wait(60000);
+  TEST_ASSERT_EQUAL(65, s.settings.volumePercent);
+  s.release(PIN_EASTER_EGG);
+  TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":13", "\"btn\":255", "\"set\":true"}));
+  s.wait(500);
+  s.open();
+  s.expectScreen("volume 65 speed 120");
+  s.release(PIN_EASTER_EGG);
+  s.expectNoLinger();
+}
+
+void test_settings_need_a_press_outside_a_lockout() {
+  SettingsScenario s;
+  for (uint8_t b = 0; b < s.buttons; b++) s.click(b);  // ASCENDING_SWEEP
+  s.press(PIN_EASTER_EGG);
+  s.wait(5000);
+  TEST_ASSERT_TRUE(s.display.screen.find("volume") == std::string::npos);
+  s.release(PIN_EASTER_EGG);
+  s.expectNoLinger();
+}
+
+void test_settings_not_there_without_access() {
+  Scenario s(5);  // As on the web
+  s.press(PIN_EASTER_EGG);
+  s.wait(5000);
+  TEST_ASSERT_TRUE(s.display.screen.find("volume") == std::string::npos);
+  s.click(0);
+  TEST_ASSERT_EQUAL(1, s.logged({"\"evt\":2", "\"btn\":0"}));
+  s.release(PIN_EASTER_EGG);
+  TEST_ASSERT_EQUAL(0, s.logged({"\"evt\":13", "\"set\":true"}));
+}
+
+void test_settings_with_fewer_than_four_buttons() {
+  SettingsScenario s(2);
+  s.open();
+  s.click(0);
+  s.click(1);
+  s.click(1);
+  s.expectScreen("volume 75 speed 120");
+  s.release(PIN_EASTER_EGG);
+  s.expectNoLinger();
+}
+
+// ---------------------------------------------------------------------------
 // Soak: seeded random input, gestures included, over 12 simulated hours
 // ---------------------------------------------------------------------------
 
@@ -262,7 +445,7 @@ static uint32_t randomBelow(uint32_t limit) { return (uint32_t)rand() % limit; }
 
 static void randomInput(Scenario& s) {
   uint8_t button = randomBelow(s.buttons);
-  switch (randomBelow(11)) {
+  switch (randomBelow(12)) {
     case 0: s.click(button, 60 + randomBelow(400), randomBelow(900)); break;
     case 1: for (int i = 0; i < 10; i++) s.click(button); break;                       // hammer
     case 2: for (uint8_t b = 0; b < s.buttons; b++) s.click(b); break;                 // sweep
@@ -276,6 +459,15 @@ static void randomInput(Scenario& s) {
       break;
     case 7: s.click(PIN_EASTER_EGG); break;
     case 8: s.press(button); s.press(button); s.wait(randomBelow(40)); s.release(button); break;  // bounce
+    case 9:  // settings, sometimes let go too early or in the wrong order
+      s.press(PIN_EASTER_EGG);
+      s.wait(randomBelow(6000));
+      for (int i = 0; i < 6; i++) s.click(randomBelow(s.buttons));
+      s.press(button);
+      s.release(PIN_EASTER_EGG);
+      s.wait(randomBelow(400));
+      s.release(button);
+      break;
     default: s.wait(randomBelow(60000)); break;
   }
   s.wait(randomBelow(2000));
@@ -283,6 +475,7 @@ static void randomInput(Scenario& s) {
 
 void test_soak_12_hours() {
   Scenario s;
+  s.allowSettings();
   srand(20261214);
   const uint32_t start = millis();
   uint32_t nextCheck = start + 60000;
@@ -427,6 +620,17 @@ int main(int, char**) {
   RUN_TEST(test_standby_recovers_when_the_card_returns);
   RUN_TEST(test_degraded_logging_shows_a_brief_notice_only_when_idle);
   RUN_TEST(test_heartbeat_is_hourly_and_counts_presses);
+  RUN_TEST(test_settings_open_after_three_seconds);
+  RUN_TEST(test_settings_each_button_changes_one_value);
+  RUN_TEST(test_settings_stop_at_the_limits);
+  RUN_TEST(test_settings_down_and_up_again_is_logged);
+  RUN_TEST(test_settings_secret_button_let_go_first);
+  RUN_TEST(test_settings_secret_clip_plays_to_its_end);
+  RUN_TEST(test_settings_button_held_from_before_does_nothing);
+  RUN_TEST(test_settings_jammed_secret_button_gives_the_buttons_back);
+  RUN_TEST(test_settings_need_a_press_outside_a_lockout);
+  RUN_TEST(test_settings_not_there_without_access);
+  RUN_TEST(test_settings_with_fewer_than_four_buttons);
   RUN_TEST(test_soak_12_hours);
   RUN_TEST(test_broken_egg_file_is_not_a_skip);
   RUN_TEST(test_secret_press_is_logged);

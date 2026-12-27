@@ -169,7 +169,7 @@ What you change here is only on the card in the box. `card-changes.txt` on the c
 
 `safari-conf.json` sets the volume, the talking speed and the button and gesture timings. A missing key or file keeps the built-in default.
 
-The dashboard and the welcome page change volume and speed too and write them here. If this file has a mistake in it, the box plays at 80 % and leaves the file as it is.
+The dashboard and the welcome page change volume and speed too and write them here. So does the box itself: hold the secret button for 3 seconds, then button 1 is quieter, 2 louder, 3 slower and 4 faster. If this file has a mistake in it, the box plays at 80 % and leaves the file as it is.
 
 | Key | Default | Meaning |
 |---|---|---|

@@ -49,6 +49,8 @@ N = number of buttons with content. Ids are the log values.
 
 ## Lockout
 
+Holding the secret button for 3 seconds opens volume and speed ([behavior.md](behavior.md#volume-and-speed-at-the-box)). That forgets the current gesture, and its presses never reach the detector.
+
 Every egg except `SECRET_BUTTON` locks all input for `eggLockoutMs` (3000). The secret button does not lock, so quick clicks through clips are never blocked by it. The lock uses the timestamp of the read that confirmed the egg, and it is set before the file opens. Later edges in that read are inside it. Locked presses are logged with `lock:true` and ignored. After the lock, a click interrupts the egg. If the file does not open, the lock is dropped.
 
 ## Code

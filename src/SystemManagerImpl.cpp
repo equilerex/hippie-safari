@@ -122,15 +122,15 @@ bool SystemManagerImpl::initialize() {
   webServerMgr->setPageListener([this]() {
     if (coordinator) coordinator->onWebAccess();
   });
-  auto settingsChanged = [this]() {
-    applySettings();
-    settingsUnsaved = true;
-    settingsChangedMs = millis();
-  };
-  webServerMgr->addPercentSetting("/volume", MIN_VOLUME_PERCENT, MAX_VOLUME_PERCENT, g_tuning.volumePercent, settingsChanged);
-  webServerMgr->addPercentSetting("/speed", DEFAULT_SPEED_PERCENT, MAX_SPEED_PERCENT, g_tuning.speedPercent, [this, settingsChanged]() {
+  webServerMgr->addPercentSetting("/volume", MIN_VOLUME_PERCENT, MAX_VOLUME_PERCENT, g_tuning.volumePercent, [this]() {
+    uint8_t before = knownSettings.volumePercent;
     settingsChanged();
-    if (logger) logger->logSpeedChanged(g_tuning.speedPercent);
+    if (logger && before != g_tuning.volumePercent) logger->logVolumeChanged({before, g_tuning.volumePercent, 1, ChangedBy::PAGE});
+  });
+  webServerMgr->addPercentSetting("/speed", DEFAULT_SPEED_PERCENT, MAX_SPEED_PERCENT, g_tuning.speedPercent, [this]() {
+    uint8_t before = knownSettings.speedPercent;
+    settingsChanged();
+    if (logger && before != g_tuning.speedPercent) logger->logSpeedChanged({before, g_tuning.speedPercent, 1, ChangedBy::PAGE});
   });
   webServerMgr->setClockHandlers([]() { return time(nullptr); }, [this](time_t wallTime) {
     if (wallTime < buildTimestamp || !rtcMgr || !rtcMgr->setTime(wallTime)) return false;
@@ -162,6 +162,12 @@ bool SystemManagerImpl::initialize() {
        easterEggDetector.get(), &easterEggState},
       systemState, [this]() { return initializeSubsystems(); }));
 
+  coordinator->setSettingsAccess([this]() { return knownSettings; }, [this](const BoxSettings& settings) {
+    g_tuning.volumePercent = settings.volumePercent;
+    g_tuning.speedPercent = settings.speedPercent;
+    settingsChanged();
+  });
+
   coordinator->setVitals([this]() {
     BoxVitals vitals;
     vitals.known = true;
@@ -177,7 +183,7 @@ bool SystemManagerImpl::initialize() {
   if (ok) displayMgr->showReady(g_tuning.speedPercent, g_tuning.volumePercent);
   else displayMgr->showDebug("Problem:", contentMgr->getContentState().contentDiscovered ? "sound" : contentMgr->getContentState().sdAvailable ? "no clips" : "SD card");
   // After the subsystems, so the clock is set when it can be
-  logger->logBoot(resetReasonName());
+  logger->logBoot(resetReasonName(), knownSettings);
   systemState = ok ? SystemState::READY : SystemState::STANDBY;
   return ok;
 }
@@ -400,7 +406,15 @@ void SystemManagerImpl::serveVisitors() {
   else audioPlayer->process();  // Switches the amplifier off
 }
 
+void SystemManagerImpl::settingsChanged() {
+  applySettings();
+  settingsUnsaved = true;
+  settingsChangedMs = millis();
+}
+
 void SystemManagerImpl::applySettings() {
+  knownSettings.volumePercent = g_tuning.volumePercent;
+  knownSettings.speedPercent = g_tuning.speedPercent;
   if (logger) logger->setClipSpeed(g_tuning.speedPercent);
   if (!audioPlayer) return;
   audioPlayer->setVolume(g_tuning.volumePercent / 100.0f);

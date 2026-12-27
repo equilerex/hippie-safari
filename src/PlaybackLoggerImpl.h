@@ -20,7 +20,7 @@ public:
 
   bool initialize() override;
 
-  void logButtonReleased(uint8_t button, uint32_t holdMs, bool duringLockout) override;
+  void logButtonReleased(uint8_t button, uint32_t holdMs, bool duringLockout, bool openedSettings = false) override;
   void logPlaybackStarted(uint8_t button, const char* typeName, const char* variantName,
                           const char* modeName, uint32_t lengthMs) override;
   void logPlaybackEnded(uint32_t playedMs, EndReason end) override;
@@ -28,7 +28,8 @@ public:
   void logEasterEggTriggered(EasterEggPattern pattern, const char* variantName, EggMoment at) override;
   void logEasterEggEnded(EasterEggPattern pattern, uint32_t playedMs, EndReason end) override;
   void setClipSpeed(uint8_t percent) override { clipSpeed = percent; }
-  void logSpeedChanged(uint8_t percent) override;
+  void logSpeedChanged(const SettingChange& change) override;
+  void logVolumeChanged(const SettingChange& change) override;
   void logModeChanged(const char* typeName, const char* modeName) override;
   void logFallbackUsed(const char* typeName, const char* attemptedModeName) override;
   void logSDError(const char* message) override;
@@ -36,7 +37,7 @@ public:
   void logConfigError(const char* typeName, const char* message) override;
   void logStandbyEntered() override;
   void logStandbyExited() override;
-  void logBoot(const char* resetReason) override;
+  void logBoot(const char* resetReason, const BoxSettings& settings) override;
   void logHeartbeat(uint32_t uptimeS, uint32_t presses, const BoxVitals& vitals = {}) override;
 
   bool flushQueue() override;
@@ -81,6 +82,7 @@ private:
   Line startLine(EventType type) const;
   void enqueue(Line& line);
   void logBare(EventType type);
+  void logSettingChanged(EventType event, const char* name, const SettingChange& change);
   static void logPathFor(time_t ts, char* outPath, size_t maxLen);
   void writeKeymap();
   bool runSelfTest();

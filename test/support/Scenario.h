@@ -49,6 +49,11 @@ struct Scenario {
     coordinator.begin(buttonCount, ports);
   }
 
+  BoxSettings settings{70, 120};
+  void allowSettings() {
+    coordinator.setSettingsAccess([this]() { return settings; }, [this](const BoxSettings& changed) { settings = changed; });
+  }
+
   void setPort(uint8_t chip, uint8_t port, bool down) {
     if (down) ports[chip] &= ~(1 << port);
     else ports[chip] |= (1 << port);

@@ -57,7 +57,7 @@ void test_every_event_is_valid_json_with_its_fields() {
   h.logger.logConfigError("01_birds", "bad config");
   h.logger.logStandbyEntered();
   h.logger.logStandbyExited();
-  h.logger.logBoot("brownout");
+  h.logger.logBoot("brownout", {70, 120});
   h.logger.logHeartbeat(3600, 42);
   BoxVitals vitals;
   vitals.known = true;
@@ -82,7 +82,7 @@ void test_every_event_is_valid_json_with_its_fields() {
       "\"evt\":7,\"type\":\"01_birds\",\"msg\":\"bad config\"}",
       "\"evt\":8}",
       "\"evt\":9}",
-      "\"evt\":15,\"reason\":\"brownout\"}",
+      "\"evt\":15,\"reason\":\"brownout\",\"volume\":70,\"speed\":120}",
       "\"evt\":16,\"uptime\":3600,\"q\":15,\"fails\":0,\"dropped\":0,\"presses\":42}",
       "\"evt\":16,\"uptime\":7200,\"q\":16,\"fails\":0,\"dropped\":0,\"presses\":0,\"heap\":109000,\"block\":65000,\"gap\":14,\"drift\":-2}",
   };
@@ -110,12 +110,14 @@ void test_long_and_odd_names_stay_valid_json() {
 void test_speed_is_on_clips_only_when_it_is_not_normal() {
   Harness h;
   h.logger.logPlaybackStarted(1, "02_b", "default/01.wav", "default", 9000);
-  h.logger.logSpeedChanged(150);
+  h.logger.logSpeedChanged({100, 150, 5, ChangedBy::BUTTON});
+  h.logger.logVolumeChanged({70, 60, 1, ChangedBy::PAGE});
   h.logger.logPlaybackStarted(1, "02_b", "default/01.wav", "default", 6000);
   std::vector<std::string> lines = h.lines();
   TEST_ASSERT_TRUE(lines.at(0).find("speed") == std::string::npos);
-  TEST_ASSERT_TRUE(lines.at(1).find("\"evt\":19,\"speed\":150}") != std::string::npos);
-  TEST_ASSERT_TRUE(lines.at(2).find("\"len\":6000,\"speed\":150}") != std::string::npos);
+  TEST_ASSERT_TRUE(lines.at(1).find("\"evt\":19,\"speed\":150,\"from\":100,\"steps\":5,\"by\":\"button\"}") != std::string::npos);
+  TEST_ASSERT_TRUE(lines.at(2).find("\"evt\":20,\"volume\":60,\"from\":70,\"steps\":1,\"by\":\"page\"}") != std::string::npos);
+  TEST_ASSERT_TRUE(lines.at(3).find("\"len\":6000,\"speed\":150}") != std::string::npos);
 }
 
 void test_keymap_lists_every_egg_under_its_id() {
@@ -233,7 +235,7 @@ void test_events_go_to_the_day_file_of_their_own_time() {
 void test_unset_clock_goes_to_unsynced_file() {
   Harness h;
   g_now = 12;
-  h.logger.logBoot("poweron");
+  h.logger.logBoot("poweron", {70, 120});
   h.logger.flushQueue();
   TEST_ASSERT_EQUAL(1, h.sink.files.count("/logs/unsynced.json"));
   TEST_ASSERT_EQUAL(0, h.sink.files.count("/logs/1970-01-01.json"));

@@ -1,6 +1,6 @@
 # Volume and speed with the secret button
 
-Session: 27-12-2026 13:38. Status: draft.
+Session: 27-12-2026 13:38. Status: in progress.
 
 ## Context
 
@@ -65,12 +65,12 @@ Any visitor who finds the secret button can do this too. Default: allowed, becau
 
 ## Deliverables
 
-- [ ] 1. `SettingsHold` (pure logic, no hardware): secret press and release, main presses, time. Says when the mode starts and ends and which step was made. Used by `InteractionCoordinator` ahead of the egg detector and the click.
-- [ ] 2. `InteractionCoordinator::setSettingsAccess()`: change a setting by steps, read both. `SystemManagerImpl` connects it to the same code as `/volume` and `/speed` (limits, apply, save when quiet, log).
-- [ ] 3. `DisplayManager::showSettings(speed, volume)`. Shares its two lines with `showReady()`, without going to standby by itself. Empty for screens that have none.
-- [ ] 4. Host tests in `test_interaction`: nothing before 3 s, each button and both limits, no clip or egg from presses inside, release in either order, clip end keeps the screen, timeout with the button still down, lockout, box with fewer than 4 buttons, no mode without access, the existing 12 hour soak with holds added.
-- [ ] 5. Log: event 20, new fields of 15 and 19, both sources. Tests: one line per hold and setting, up and down again, nothing for an untouched setting, no `BUTTON_RELEASED` or `PLAYBACK_STARTED` from presses inside, the secret clip finishes with `done`, `set:true` only on a hold that opened the settings.
-- [ ] 6. Dashboard: the volume chart, the list, the counts, the longest hold per session, `scripts/generate-sample-log.js` with such lines, the files page. Tests with old and new logs. Copied to the card over Wi-Fi.
+- [x] 1. `SettingsHold` (pure logic, no hardware): secret press and release, main presses, time. Says when the mode starts and ends and which step was made. Used by `InteractionCoordinator` ahead of the egg detector and the click.
+- [x] 2. `InteractionCoordinator::setSettingsAccess()`: change a setting by steps, read both. `SystemManagerImpl` connects it to the same code as `/volume` and `/speed` (limits, apply, save when quiet, log).
+- [x] 3. `DisplayManager::showSettings(speed, volume)`. Shares its two lines with `showReady()`, without going to standby by itself. Empty for screens that have none.
+- [x] 4. Host tests in `test_interaction`: nothing before 3 s, each button and both limits, no clip or egg from presses inside, release in either order, clip end keeps the screen, timeout with the button still down, lockout, box with fewer than 4 buttons, no mode without access, the existing 12 hour soak with holds added.
+- [x] 5. Log: event 20, new fields of 15 and 19, both sources. Tests: one line per hold and setting, up and down again, nothing for an untouched setting, no `BUTTON_RELEASED` or `PLAYBACK_STARTED` from presses inside, the secret clip finishes with `done`, `set:true` only on a hold that opened the settings.
+- [x] 6. Dashboard: the volume chart, the list, the counts, the longest hold per session, `scripts/generate-sample-log.js` with such lines, the files page. Tests with old and new logs. Copied to the card over Wi-Fi.
 - [ ] 7. One `npm run box:flash`, then by hand: hold, change all four, hear it, restart, values still there, all eggs as before.
 
 ## Fold-out
@@ -82,3 +82,10 @@ Any visitor who finds the secret button can do this too. Default: allowed, becau
 - z762 Volume control with a potentiometer: drop it when this works, unless the owner still wants a knob.
 
 ## Implementation deviations
+
+- The mode opens only while the card works (`READY`): the settings are saved on it, and its problem is on the screen.
+- A step at a limit is not counted in `steps`.
+- Every screen of the coordinator goes through one `show()`, which remembers the last one. That keeps the settings in front and brings the right screen back.
+- The list of changes is in the new Volume section and has speed too. Section and list show only the box: visitors of the web version have their own volume.
+- Longest hold is empty for the web version: its shortened log has no hold times. Presses there are real holds, so it could be added to `telemetry-pack` and the data service.
+- `CHANGELOG.md` started at the owner's request, back to 2026-07-03.

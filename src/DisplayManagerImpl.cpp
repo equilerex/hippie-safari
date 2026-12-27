@@ -115,7 +115,7 @@ void DisplayManagerImpl::showStarting(uint8_t percent) {
   show(screen);
 }
 
-void DisplayManagerImpl::showReady(uint8_t speedPercent, uint8_t volumePercent) {
+DisplayManagerImpl::Screen DisplayManagerImpl::settingsScreen(uint8_t speedPercent, uint8_t volumePercent) {
   char speed[20], volume[20];
   if (speedPercent % 10) snprintf(speed, sizeof(speed), "Speed %u.%02ux", speedPercent / 100, speedPercent % 100);
   else if (speedPercent % 100) snprintf(speed, sizeof(speed), "Speed %u.%ux", speedPercent / 100, speedPercent % 100 / 10);
@@ -124,8 +124,17 @@ void DisplayManagerImpl::showReady(uint8_t speedPercent, uint8_t volumePercent) 
   Screen screen;
   setLine(screen, 0, speed, 24, true);
   setLine(screen, 1, volume, 52, true);
+  return screen;
+}
+
+void DisplayManagerImpl::showReady(uint8_t speedPercent, uint8_t volumePercent) {
+  Screen screen = settingsScreen(speedPercent, volumePercent);
   screen.standbyAfterMs = SETTINGS_SHOWN_MS;
   show(screen);
+}
+
+void DisplayManagerImpl::showSettings(uint8_t speedPercent, uint8_t volumePercent) {
+  show(settingsScreen(speedPercent, volumePercent));
 }
 
 DisplayManagerImpl::Screen DisplayManagerImpl::playingScreen(const char* title, const char* filename) {

@@ -280,8 +280,10 @@ EMSCRIPTEN_KEEPALIVE void fw_stop() {
 // The page changes the speed itself. This is for the log only. changed: somebody moved the slider
 EMSCRIPTEN_KEEPALIVE void fw_speed(int percent, int changed) {
   if (!box) return;
-  if (changed) box->logger.logSpeedChanged(percent);
+  static int before = DEFAULT_SPEED_PERCENT;
+  if (changed) box->logger.logSpeedChanged({(uint8_t)before, (uint8_t)percent, 1, ChangedBy::PAGE});
   else box->logger.setClipSpeed(percent);
+  before = percent;
 }
 // The page is closing: hand over what is still queued
 EMSCRIPTEN_KEEPALIVE void fw_flush_log() {

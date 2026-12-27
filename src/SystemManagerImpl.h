@@ -66,6 +66,7 @@ public:
 
 private:
   bool settingsUnsaved = false;  // Volume and speed
+  BoxSettings knownSettings;     // As last applied, so the log of a change has the value before it
   uint32_t settingsChangedMs = 0;
   uint32_t lastUseMs = 0;     // Last button change or sound
   time_t buildTimestamp = 0;  // The clock is never earlier than this
@@ -73,6 +74,7 @@ private:
   bool initializeSubsystems();
   void serveVisitors();
   void applySettings();
+  void settingsChanged();  // Apply now, save when quiet
   void saveSettingsWhenQuiet();
   void checkCardWhenQuiet();
   void restartForChangedFiles();
