@@ -16,6 +16,7 @@ Changes to the box, the web version and the dashboard. Dates are the days they w
 - Tracks page: everybody can read the notes. Writing them still needs the password.
 - The old pig, dog, sheep and snail are gone from the waiting screen.
 - Tracks page: a link to GitHub. The next track comes from the voice that plays, also while you look at another one.
+- The dashboard on the box counts from 28 December 2026 12:00. Tests before that are left out, the log files keep them.
 - The page that opens when you join the Wi-Fi only gives the address for your normal browser. How to look at saved telemetry is on the dashboard.
 
 ### Fixed

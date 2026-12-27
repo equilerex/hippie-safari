@@ -119,17 +119,17 @@ Add a folder next to `default/` with clips and a `config.json`. While it is acti
 
 ## The Melting Point 2026 card
 
-What the current card plays, with 615 clips. The clips are not in the repository.
+What the current card plays, with 578 clips. The clips are not in the repository.
 
 | Button | Folder | Also has |
 |---|---|---|
 | 1 | `01_intro` | `new-year`, `borderland-fridays` |
 | 2 | `02_plainClothes` | `evening`, `steve` |
 | 3 | `03_peacocks` | `evening`, `god` |
-| 4 | `04_groups` | `evening`, `new-years-eve`, `new-year` |
-| 5 | `05_naturalists` | `evening`, `new-year` |
+| 4 | `04_groups` | `evening`, `new-years-eve` |
+| 5 | `05_naturalists` | `evening`, `new-years-eve`, `new-year` |
 | 6 | `06_silly_absurd` | `evening`, `new-year` |
-| 7 | `07_animals` | `evening`, `glados` |
+| 7 | `07_animals` | `evening`, `new-years-eve`, `glados` |
 | 8 | `08_nocturnal` | `evening`, `new-years-eve`, `new-year` |
 | 9 | `09_naughty` | `evening`, `new-years-eve`, `new-year` |
 | 10 | `10_costume_party` | `evening`, `new-years-eve`, `new-year` |
@@ -201,4 +201,4 @@ The box writes one file per day, `logs/YYYY-MM-DD.json`. Two ways to see them:
 - **On the spot:** join the `hippySafari` Wi-Fi, no password. A welcome page with a button to the dashboard opens. If it does not, open `http://192.168.4.1`.
 - **On a computer:** open `logs/index.html` from the card and pick the log files.
 
-Before an event, delete the dated `.json` files and `unsynced.json`, or the dashboard counts your tests too. Keep `index.html`, `highcharts.js`, `heatmap.js`, `camp.webp` and `keymap.json`.
+The dashboard on the box counts from 28 December 2026 12:00, so earlier tests are left out. For another event, change `COUNT_FROM` in `logs/index.html`. Lines written without a clock always count: delete `unsynced.json` before an event. Picked files are shown whole. Keep `index.html`, `highcharts.js`, `heatmap.js`, `camp.webp` and `keymap.json`.
