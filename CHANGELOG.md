@@ -8,6 +8,7 @@ Changes to the box, the web version and the dashboard. Dates are the days they w
 
 - 26 new drawings on the waiting screen: safari animals, creatures from the taxidermist, trophy heads, an explorer, a robot vacuum cleaner with and without a cat, and the Man. They take turns with 80 of the old animals, most of them never shown before.
 - Dashboard: **Period** at the top chooses what is counted. The box opens with Melting Point, 28 December 12:00 to the end of 3 January, so tests are left out. The log files keep them.
+- `npm run box:sync` makes the clips on the box the same as the card folder on this computer, over Wi-Fi. Moved clips are renamed, only new ones are sent.
 - The title melts into a puddle now and then, and pulls itself together again.
 
 ### Changed
