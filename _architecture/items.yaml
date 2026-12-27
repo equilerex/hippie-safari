@@ -404,7 +404,20 @@ items:
       Owner wants to know that freezes are intentional. Built: `Maintenance` (logic, from the times of the last requests, runs out by itself after 90 s, 4 s for copying), `MaintenanceShow` (slogans from the heading Maintenance in `/splashes.txt`, timer), still picture with the start time before a flash (`showFlash`). `/health` has `filesOpen`, `box:flash` refuses while it is true.
       Limit: a flash without `box:flash` (plain `pio run -t upload`) shows nothing, the chip is stopped at once.
       Next: flash, then the owner looks at it.
+
+      2026-12-27: flashed 0486ac7, health ok.
     ts_created: 2026-12-27T13:38:13Z
     ts_started: 2026-12-27T13:38:13Z
     ts_done: null
-    ts_touched: 2026-12-27T13:38:13Z
+    ts_touched: 2026-12-27T13:45:44Z
+  i38g:
+    title: 'Dashboard: secret button in the button chart, chart of the clips heard to the end'
+    status: done
+    priority: 26000
+    body: |-
+      The button chart left out the secret button, so most finished clips of 2026-12-27 were nowhere (9 of 21 on the secret button, 6 on gestures). The log itself was right. `model.finished` in `sd-card-sample/logs/index.html` is now the one list behind every number of clips heard to the end. New chart `finished`: totals or over time.
+      The published dashboard has no egg clips: `telemetry-pack` drops the name and the end of an egg. Add them there and in jookoi-pages-data if the web version should show them.
+    ts_created: 2026-12-27T13:45:43Z
+    ts_started: 2026-12-27T13:45:43Z
+    ts_done: 2026-12-27T13:45:43Z
+    ts_touched: 2026-12-27T13:45:43Z

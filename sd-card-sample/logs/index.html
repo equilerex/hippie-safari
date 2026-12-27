@@ -233,7 +233,7 @@
   <div class="band panel" id="what"><div><h2>What they press</h2><p>Ten buttons, and the order people try them in.</p></div></div>
   <section class="plate wide" id="buttons">
     <h3>Button popularity</h3>
-    <p class="note">Coloured layers are listens to the end, one per clip. The plain part is every other press.</p>
+    <p class="note">Coloured layers are listens to the end, one per clip. The plain part is every other press. The secret button is last.</p>
     <label class="switch"><input type="checkbox" id="showUnfinished" checked> Show unfinished presses</label>
     <div id="popularity"></div>
   </section>
@@ -252,6 +252,12 @@
     <div id="modes"></div>
   </section>
   <div class="band glasses" id="how"><div><h2>How they listen</h2><p>Who stays for the whole story, and who wanders off.</p></div></div>
+  <section class="plate full" id="favourites">
+    <h3>Clips heard to the end</h3>
+    <p class="note">The clips people stay for, with those of the secret button and the easter eggs.</p>
+    <label class="switch"><input type="checkbox" id="finishedOverTime"> Over time</label>
+    <div id="finished"></div>
+  </section>
   <section class="plate half" id="clips">
     <h3>Most skipped clips</h3>
     <p class="note">A skip is a clip cut off by a press or an egg after at least the listen threshold. The colour is the button.</p>
@@ -362,7 +368,7 @@
 
 <script>
 const EVT = { STARTED: 2, ENDED: 3, SD_ERROR: 5, SD_RECOVERED: 6, CONFIG_ERROR: 7,
-  EGG: 11, PRESS: 13, FALLBACK: 14, BOOT: 15, HEARTBEAT: 16, SPEED: 19, VOLUME: 20 };
+  EGG: 11, EGG_ENDED: 12, PRESS: 13, FALLBACK: 14, BOOT: 15, HEARTBEAT: 16, SPEED: 19, VOLUME: 20 };
 const EGG_NAMES = { 1: 'SECRET_BUTTON', 2: 'ASCENDING_SWEEP', 3: 'SOS_MORSE', 4: 'HAMMER_SINGLE', 5: 'TEAM_EFFORT',
   6: 'FAST_CLICK_PAIR', 7: 'LONG_HOLD_SUSTAINED', 8: 'MULTI_HOLD', 9: 'ALL_BUTTONS_HELD', 10: 'CHAOS_BURST',
   11: 'MULTI_CLICK', 12: 'DESCENDING_SWEEP' };
@@ -595,7 +601,8 @@ function buildModel() {
   const buttonName = e => typesOf.get(e).get(e.btn) || 'button ' + (e.btn + 1);
   const isOldClip = e => e.btn === undefined && e.type && !String(e.type).startsWith('EGG_');
 
-  const model = { isNew, buttonOrder, presses: [], starts: [], ends: [], holds: [], timeline: [] };
+  const model = { isNew, buttonOrder, presses: [], starts: [], ends: [], holds: [], eggPlays: [], finished: [], timeline: [] };
+  const eggNow = new Map();  // sid -> the egg clip that plays
   for (const e of events) {
     let item = null;
     // Also presses during an egg: the hand was on the button. Not the hold that opened the settings
@@ -618,8 +625,23 @@ function buildModel() {
       item = { kind: 'end', ts: e.ts, button: e.btn !== undefined ? buttonName(e) : e.type, clip: clipName(e.var),
         end: e.end || (e.complete ? 'done' : 'unknown'), played: e.played !== undefined ? e.played : e.actDur || 0, len: e.len || 0 };
       model.ends.push(item);
+      if (item.end === 'done') model.finished.push({ ts: e.ts, button: item.button, clip: item.clip });
     } else if (e.evt === EVT.EGG) {
       item = { kind: 'egg', ts: e.ts, egg: e.egg, at: e.at };
+      // The web version sends no name of the clip and no end
+      if (e.var) {
+        const play = { egg: e.egg, clip: clipName(e.var), played: 0, end: null };
+        item.play = play;
+        eggNow.set(e.sid, play);
+        model.eggPlays.push(play);
+      }
+    } else if (e.evt === EVT.BOOT) {
+      eggNow.delete(e.sid);
+    } else if (e.evt === EVT.EGG_ENDED && eggNow.has(e.sid)) {
+      const play = eggNow.get(e.sid);
+      eggNow.delete(e.sid);
+      Object.assign(play, { played: e.played || 0, end: e.end });
+      if (e.end === 'done') model.finished.push({ ts: e.ts, egg: play.egg, clip: play.clip });
     } else if (e.evt === EVT.STARTED && String(e.type).startsWith('EGG_')) {
       // Old ids don't match today's: the folder in the file path does
       const folder = String(e.var).split('/easter-egg/')[1]?.split('/')[0];
@@ -694,7 +716,7 @@ function describeSession(session, model, clipsPerButtonMode) {
     start: session.start,
     duration: session.end - session.start,
     presses: of('press').length,
-    completed: of('end').filter(i => i.end === 'done').length,
+    completed: of('end').filter(i => i.end === 'done').length + of('egg').filter(i => i.play?.end === 'done').length,
     distinct: Array.from(heard.values()).reduce((sum, clips) => sum + clips.size, 0),
     buttons: new Set(of('press').map(i => i.button)).size,
     eggs: of('egg').length,
@@ -754,6 +776,10 @@ function tiles(id, entries) {
   $(id).innerHTML = entries.map(([label, value]) => `<div class="tile"><b>${escapeHtml(value)}</b><span>${escapeHtml(label)}</span></div>`).join('');
 }
 
+// Of a clip in model.finished: a button, the secret button or a gesture
+const playedBy = f => shortType(f.egg === undefined ? f.button : EGG_NAMES[f.egg] ?? 'egg');
+const SECRET_NAME = shortType(EGG_NAMES[1]);
+
 function sortedButtons(model, names) {
   return Array.from(names).sort((a, b) =>
     (model.buttonOrder.get(a) ?? 99) - (model.buttonOrder.get(b) ?? 99) || String(a).localeCompare(String(b)));
@@ -775,13 +801,14 @@ function renderNotes(model, sessions) {
   const attention = new Map();  // button -> shares of a clip that were heard
   let heardMs = 0;
   model.ends.forEach(e => {
-    if (e.end === 'done') addTo(finished, `${clipTitle(e.clip)} (${shortType(e.button)})`);
     // A paused browser tab can report more than the clip is long
     heardMs += e.len ? Math.min(e.played, e.len) : e.played;
     if (!e.len) return;
     if (!attention.has(e.button)) attention.set(e.button, []);
     attention.get(e.button).push(Math.min(1, e.played / e.len));
   });
+  model.finished.forEach(f => addTo(finished, `${clipTitle(f.clip)} (${playedBy(f)})`));
+  heardMs += model.eggPlays.reduce((sum, play) => sum + play.played, 0);
   model.presses.filter(p => p.ts > CLOCK_SET_TS).forEach(p => addTo(hours, new Date(p.ts * 1000).getUTCHours()));
 
   const visits = sessions.map(session => {
@@ -863,7 +890,7 @@ function renderTimeline(model, sessions) {
     plotOptions: { series: { lineWidth: 3, marker: { enabled: last - first < step * 40, symbol: 'circle', radius: 4 } } },
     series: [
       line('Presses', '--series-1', times(model.presses), { type: 'area', fillOpacity: 0.18 }),
-      line('Heard to the end', '--series-2', times(model.ends.filter(e => e.end === 'done'))),
+      line('Heard to the end', '--series-2', times(model.finished)),
       line('Sessions started', '--series-4', sessions.map(s => s.start).filter(ts => ts > CLOCK_SET_TS)),
       line('Easter eggs', '--series-3', times(model.timeline.filter(i => i.kind === 'egg')))
     ]
@@ -888,7 +915,7 @@ function renderDaytime(model) {
     plotOptions: { series: { lineWidth: 3, marker: { enabled: false } } },
     series: [
       { name: 'Presses', color: cssVar('--series-1'), fillOpacity: 0.25, data: perHour(model.presses) },
-      { name: 'Heard to the end', type: 'spline', color: cssVar('--series-2'), data: perHour(model.ends.filter(e => e.end === 'done')) },
+      { name: 'Heard to the end', type: 'spline', color: cssVar('--series-2'), data: perHour(model.finished) },
       { name: 'Easter eggs', type: 'spline', color: cssVar('--series-3'), data: perHour(model.timeline.filter(i => i.kind === 'egg')) }
     ]
   });
@@ -1158,6 +1185,11 @@ function renderPopularity(model) {
   const presses = new Map();
   model.presses.forEach(p => addTo(presses, p.button));
   const buttons = sortedButtons(model, presses.keys());
+  const secret = model.eggPlays.filter(play => play.egg === 1);
+  if (secret.length) {
+    buttons.push(SECRET_NAME);
+    presses.set(SECRET_NAME, secret.length);
+  }
   if (!buttons.length) return empty('popularity', 'No presses in these logs.');
 
   const clips = new Map();  // button -> clip -> { starts, done }
@@ -1168,6 +1200,12 @@ function renderPopularity(model) {
   };
   model.starts.forEach(s => clipStats(s.button, s.clip).starts++);
   model.ends.filter(e => e.end === 'done').forEach(e => clipStats(e.button, e.clip).done++);
+
+  secret.forEach(play => {
+    const stats = clipStats(SECRET_NAME, play.clip);
+    stats.starts++;
+    if (play.end === 'done') stats.done++;
+  });
 
   const notFinished = buttons.map((button, x) => {
     const done = Array.from((clips.get(button) || new Map()).values()).reduce((sum, c) => sum + c.done, 0);
@@ -1198,6 +1236,56 @@ function renderPopularity(model) {
     plotOptions: { column: { stacking: 'normal', borderWidth: 1, borderColor: cssVar('--surface'), maxPointWidth: 80 } },
     tooltip: { formatter() { return `<b>${this.series.name}</b><br>${this.options.custom}`; } },
     series
+  });
+}
+
+function renderFinished(model) {
+  const overTime = $('finishedOverTime').checked;
+  if (!model.finished.length) return empty('finished', 'No clip was heard to the end.');
+  const keyOf = (by, clip) => `${by}\n${clip}`;
+  const starts = new Map();
+  model.starts.forEach(s => addTo(starts, keyOf(shortType(s.button), s.clip)));
+  model.eggPlays.forEach(play => addTo(starts, keyOf(playedBy(play), play.clip)));
+  const clips = new Map();
+  model.finished.forEach(f => {
+    const key = keyOf(playedBy(f), f.clip);
+    if (!clips.has(key)) clips.set(key, { title: clipTitle(f.clip), by: playedBy(f), starts: starts.get(key) || 0, times: [],
+      color: f.egg === undefined ? inkOfButton(model, f.button) : cssVar('--text') });
+    clips.get(key).times.push(f.ts);
+  });
+  const rows = Array.from(clips.values()).sort((a, b) => b.times.length - a.times.length || b.times.length / b.starts - a.times.length / a.starts);
+
+  if (overTime) {
+    const all = onlyClocked(model.finished).map(f => f.ts);
+    if (!all.length) return empty('finished', 'No clip was heard to the end with a set clock.');
+    const first = Math.min(...all), last = Math.max(...all);
+    return chart('finished', {
+      chart: { type: 'line', zooming: { type: 'x' }, height: 420 },
+      xAxis: { type: 'datetime', crosshair: true },
+      yAxis: { title: { text: 'Heard to the end so far' }, allowDecimals: false, min: 0 },
+      tooltip: { shared: true },
+      plotOptions: { series: { step: 'left', lineWidth: 3, marker: { enabled: false, symbol: 'circle' } } },
+      // Each line climbs by one with every listen, so the one on top is the favourite at that moment
+      series: rows.slice(0, 8).map((row, i) => {
+        const times = row.times.filter(ts => ts > CLOCK_SET_TS).sort((a, b) => a - b);
+        return { name: escapeHtml(`${row.title} (${row.by})`), color: ink(i), data: [[first * 1000 - 1, 0], ...times.map((ts, n) => [ts * 1000, n + 1]), [last * 1000 + 1, times.length]] };
+      })
+    });
+  }
+
+  const shown = rows.slice(0, 15);
+  chart('finished', {
+    chart: { type: 'bar', height: 90 + shown.length * 34 },
+    xAxis: { categories: shown.map(r => escapeHtml(r.title)) },
+    yAxis: { title: { text: 'Heard to the end' }, allowDecimals: false, max: shown[0].times.length * 1.8, endOnTick: false },
+    legend: { enabled: false },
+    tooltip: { formatter() { const r = shown[this.index]; return `<b>${escapeHtml(r.title)}</b><br>${escapeHtml(r.by)}<br>${r.times.length} of ${r.starts} starts heard to the end (${percent(r.times.length, r.starts)})`; } },
+    series: [{ name: 'Heard to the end', borderRadius: 1, borderWidth: 0, maxPointWidth: 22, data: shown.map(r => ({ y: r.times.length, color: r.color })),
+      dataLabels: { enabled: true, inside: false, crop: false, overflow: 'allow', style: { color: cssVar('--text'), fontSize: '0.8rem', fontWeight: 'normal', textOutline: 'none' },
+        formatter() {
+          const r = shown[this.index];
+          return this.series.chart.chartWidth < 500 ? `${r.times.length}, ${escapeHtml(r.by)}` : `<b>${r.times.length}</b> of ${count(r.starts, 'start')}, ${escapeHtml(r.by)}`;
+        } } }]
   });
 }
 
@@ -1480,7 +1568,7 @@ function render() {
   tiles('tiles', [
     ['Presses', model.presses.length],
     ['Sessions', sessionRows.length],
-    ['Clips heard to the end', model.ends.filter(e => e.end === 'done').length],
+    ['Clips heard to the end', model.finished.length],
     ['Eggs found', model.timeline.filter(i => i.kind === 'egg').length],
     ['Different eggs found', `${finds.filter(([, times]) => times.length).length} of ${finds.length}`],
     ['Hard eggs found', `${hard.filter(([, times]) => times.length).length} of ${hard.length}`]
@@ -1491,6 +1579,7 @@ function render() {
   drawIn('timeline', () => renderTimeline(model, sessions));
   drawIn('daytime', () => renderDaytime(model));
   drawIn('rhythm', () => renderRhythm(model));
+  drawIn('finished', () => renderFinished(model));
   drawIn('skips', () => renderSkips(model, minListenMs));
   drawIn('attention', () => renderAttention(model));
   drawIn('moveOn', () => renderMoveOn(model));
@@ -1534,6 +1623,7 @@ function exportCsv() {
 $('files').addEventListener('change', e => loadPicked(e.target.files));
 $('sessionGapSec').addEventListener('change', () => events.length && render());
 $('showUnfinished').addEventListener('change', () => events.length && render());
+$('finishedOverTime').addEventListener('change', () => events.length && render());
 $('attentionSeconds').addEventListener('change', () => events.length && render());
 ['eggPeriod', 'eggFrom', 'eggTo'].forEach(id => $(id).addEventListener('change', () => events.length && drawIn('eggTimes', () => renderEggTimes(buildModel()))));
 $('minListenMs').addEventListener('change', () => events.length && render());

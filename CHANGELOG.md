@@ -13,6 +13,7 @@ On the box since 2026-12-27, still to be tried by hand.
 - 151 new texts for the waiting screen. They are in `splashes.txt` on the card, and the files page has a tab to add, change and remove them.
 - The screen says when somebody works on the box: slogans and a timer while the files page is open or a file is copied, and the start time during an update. It ends by itself, and the buttons go on working.
 - The dashboard on the box links to the welcome page, and that one to the online version and GitHub.
+- Dashboard: the clips heard to the end, as totals or over time.
 - Dashboard: volume over time, a list of all changes, and the longest time a button was held in each session.
 
 ### Changed
@@ -21,6 +22,7 @@ On the box since 2026-12-27, still to be tried by hand.
 
 ### Fixed
 
+- Dashboard: the secret button was missing in the chart of the buttons, and clips of the secret button and the eggs in all numbers of clips heard to the end.
 - `npm run box -- <folder>` did not start.
 
 ## 2026-12-27: Files page, livelier screen, safer updates
