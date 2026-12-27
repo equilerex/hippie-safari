@@ -41,11 +41,12 @@ export function describeDocuments(documents, { items = [], running = false, revi
 const oneLine = (text) => text.replace(/\s+/g, ' ').trim()
 
 // Texts with more than one recording: the same script in two documents, or one script in several voices. The newest recording comes first.
+// Clips that are only on the card are left out: this view deletes recordings, and those live in output/.
 // key changes when a recording is added or made again, so what the user said about the old ones no longer counts.
 export function findVariants(documents) {
   const groups = Map.groupBy(documents.flatMap(({ scripts }) => scripts), ({ name, text }) => `${name}\n${oneLine(text)}`)
   return [...groups.values()].flatMap((scripts) => {
-    const recordings = scripts.flatMap(({ document, name, voice, versions }) => versions.filter((version) => version.document === document)
+    const recordings = scripts.flatMap(({ document, name, voice, versions }) => versions.filter((version) => version.document === document && !version.onCard)
       .map((version) => ({ ...version, name, inOwnVoice: version.voice === voice }))).sort((a, b) => b.made - a.made)
     if (recordings.length < 2) return []
     const [{ name, title, direction, text }] = scripts

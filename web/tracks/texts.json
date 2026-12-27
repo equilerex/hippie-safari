@@ -65,12 +65,6 @@
   "group": "Peacocks",
   "text": "As midnight approaches, something quite spectacular begins to happen.\n\nThroughout the building, individuals that have remained relatively unremarkable for much of the afternoon... begin to emerge from their sleeping quarters.\n\nAnd what a transformation.\n\nIridescent feathers. Elaborate headdresses. Thousands of tiny, reflective scales.\n\nSome of these extraordinary displays have taken months to assemble.\n\nTheir sole purpose... to be seen.\n\nBut our female has encountered a rather unusual predicament.\n\nHaving spent nearly two hours preparing her plumage, she has emerged into a room in which every other member of her species...\n\nHas done precisely the same thing.\n\nFor the next twenty minutes, they will circle one another, exchanging elaborate vocalizations of mutual admiration.\n\nEach desperately hoping someone will ask...\n\nWhether they made it themselves."
  },
- "06280116f8184794feef46e2fa21008063dfc7844206667a8a3f0b29afee326e": {
-  "title": "intro_nye_the_sober_observer",
-  "voice": "david",
-  "group": "welcome after New Year",
-  "text": "Oh, thank heavens. A fellow naturalist.\n\nThe situation here at Melting Point has deteriorated considerably since midnight.\n\nThe nocturnal population has multiplied. Several species have abandoned their clothing. And our senior researcher is currently attempting to establish whether the decorative jellyfish are communicating with him.\n\nWe desperately require a sober, responsible individual to take charge of the observation station.\n\nOh.\n\nOh, dear.\n\n(sigh) Well, never mind. Have a go with the buttons."
- },
  "066860adfedcfb9461d4afc918846fc2ed4ec3959b6e48b0e9d6e9c0069f463e": {
   "title": "114. The Inspector",
   "voice": "glados",
@@ -179,12 +173,6 @@
   "group": "Nude & Wet",
   "text": "Dave, I'm experiencing an unusual obstruction in my forward optical system.\n\nAt first, I suspected condensation from the jacuzzi. However, the obstruction appears to have a distinct surface texture and two remarkably symmetrical hemispheres.\n\nI've now identified the problem.\n\nWould you mind asking the gentleman in the sauna to move approximately six inches to his left?\n\nI've been looking directly into his arsehole for eleven minutes.\n\nAnd he's beginning to wink."
  },
- "0d597a2bdc185e15e8fe04bdccae3ca18aecbca619b1adc0de16de8f4747719c": {
-  "title": "intro_nye_one_more_thing",
-  "voice": "david",
-  "group": "welcome after New Year",
-  "text": "Before we continue our observations, my dear fellow naturalist, I'd like you to take a moment to look around.\n\nSomewhere in this room is somebody who made your year a little better.\n\nPerhaps you've known them for a decade. Perhaps you met them three days ago, whilst attempting to assemble a sauna in the dark.\n\nGo and tell them.\n\nThere are remarkably few occasions in life when one finds so many of one's favourite people under the same roof.\n\nAnd even fewer when they're awake at this fucking hour.\n\nHappy New Year."
- },
  "0d99b1ca621c098fae62dd794efe9bd68720dc6d07205102910112f4b9f5e6be": {
   "title": "11. The Copenhagen Burner",
   "voice": "david",
@@ -226,6 +214,12 @@
   "voice": "god",
   "group": "Shapeshifters",
   "text": "Two Germans and a particularly mischievous young woman from Poland came here dressed as government officials.\n\nThey set up a little desk and began issuing certificates of Radical Self-Reliance to anybody who could produce their own pen.\n\nWithin an hour, somebody had opened a pen lending service. Somebody else was running a workshop on how to forge the certificates. And by dinner...\n\nThe department had applied for a Dream grant."
+ },
+ "10846be8ecb3cac052f05e4408501b15d5b40b901051c449dacc49376683bf4a": {
+  "title": "intro_nye_field_research",
+  "voice": "david",
+  "group": "welcome after New Year",
+  "text": "Ah, there you are.\n\nI've been reviewing your contributions to the Hippie Safari over the past several days.\n\nYour field notes are incomplete. You've developed intimate relationships with several of the specimens. And somebody has left a pair of remarkably elaborate undergarments on the observation deck.\n\nUnder ordinary circumstances, I would be obliged to terminate your involvement in this expedition.\n\nHowever...\n\n(clears throat) I appear to have misplaced my own trousers.\n\nHappy New Year. Do carry on."
  },
  "109c084f3cf4b136c0d65c384cc9b77c70e2bab3a1ae78da11cc7c263bead1f4": {
   "title": "01_off_duty_hippy",
@@ -292,6 +286,12 @@
   "voice": "Original 2026",
   "group": "Shapeshifters",
   "text": "A hippie in a costume. Who can resist a good themed outfit, especially when the whole group joins in?"
+ },
+ "1399c4e139e1d20550b8a4de1485d5d13b1792417e79d057a6a44471a3aee8b2": {
+  "title": "intro_nye_the_final_night",
+  "voice": "david",
+  "group": "welcome after New Year",
+  "text": "Soon, the music will fall silent.\n\nThe decorations will come down. The saunas will cool. And these magnificent creatures will return to their ordinary lives, scattered across the European continent.\n\nBut not tonight.\n\nTonight, the year is young. The dance floor is warm. Your friends are here. And somebody has just opened another bottle of champagne.\n\nSo, my dear fellow naturalist, welcome back to the Hippie Safari.\n\nNow get out there and have an absolutely fucking magnificent time."
  },
  "1440973b812d7b7da91e1ee64922436b068ba568eb056b28bca0d7cfc4094897": {
   "title": "9. The French Contribution",
@@ -749,6 +749,12 @@
   "group": "FAST_CLICK_PAIR",
   "text": "Now, I been watching you two.\n\nA little contact here. A little contact there. Back and forth. Back and forth.\n\nAnd I understand there's a name for this arrangement in your community.\n\nA fluid, non-hierarchical, ethically non-monogamous exploration of human connection.\n\nBeautiful.\n\nSo explain something to me.\n\nIf neither one of you motherfuckers believes in the concept of ownership...\n\nWhy is that man over there wearing your girlfriend's kimono making you so goddamn nervous?"
  },
+ "37c8c62481de5f4090adb11988906a6b1ba277f082695c47c39123b321441cfc": {
+  "title": "intro_nye_the_sober_observer",
+  "voice": "david",
+  "group": "welcome after New Year",
+  "text": "Oh, thank heavens. A fellow naturalist.\n\nThe situation here at Melting Point has deteriorated considerably since midnight.\n\nThe nocturnal population has multiplied. Several species have abandoned their clothing. And our senior researcher is currently attempting to establish whether the decorative jellyfish are communicating with him.\n\nWe desperately require a sober, responsible individual to take charge of the observation station.\n\nOh.\n\nOh, dear.\n\n(sigh) Well, never mind. Have a go with the buttons."
+ },
  "3871f4b38035e3215b6047d330fce14052323a5dc1f8ef2720aaade46eead863": {
   "title": "21. A Few Friends",
   "voice": "david",
@@ -832,12 +838,6 @@
   "voice": "david",
   "group": "Groups",
   "text": "Despite decades of research, scientists have yet to establish a safe level of exposure to communal jamming.\n\nThe infection usually begins innocently enough. A guitar. A familiar chord progression. Somebody tapping their foot.\n\nA second individual arrives with a tambourine.\n\nAnd now, from somewhere deep within the building, comes the unmistakable sound of a man looking for his harmonica.\n\nAlready, the infection has spread to seven individuals!\n\nThree of them are playing in different keys.\n\nThe doors have been closed. Unfortunately, the building shares a ventilation system."
- },
- "3e15a3970e2afd37c4f7801daff41562e4ec3309dc98a1598ad0494ad42d95bf": {
-  "title": "intro_nye_the_countdown",
-  "voice": "david",
-  "group": "welcome after New Year",
-  "text": "Ten. Nine. Eight.\n\nFor one extraordinary moment, every individual at Melting Point was united in a single purpose.\n\nSeven. Six. Five.\n\nStrangers embraced. Lovers found one another. The entire community drew closer.\n\nFour. Three. Two. One.\n\nAnd then... an absolutely unprecedented amount of tongue.\n\nWe are still attempting to establish the full extent of the exchange.\n\nFortunately, you've arrived to assist us.\n\nWelcome back to the Hippie Safari."
  },
  "3ed9db159518fa395e68d51bc02d8b4aec6b04c4b82a84d22177934cd5647c71": {
   "title": "70. The Safe Word",
@@ -952,6 +952,12 @@
   "voice": "david",
   "group": "Dressed Down",
   "text": "For three consecutive years, this individual has returned home from the New Year's gathering utterly exhausted.\n\nThis year, he has taken precautions.\n\nBefore leaving home, his partner wrote a small but important message across the back of his hand.\n\nDo not volunteer.\n\nAnd now... watch closely.\n\nHe reaches, with that very same hand...\n\nFor the pen."
+ },
+ "4749311a1056651475a0f875f96aff5adf20deca2615b308059e1322d6f5d30e": {
+  "title": "intro_nye_the_curious_species",
+  "voice": "david",
+  "group": "welcome after New Year",
+  "text": "Of all the extraordinary behaviours we've observed here at Melting Point, there is one I find particularly beautiful.\n\nThe remarkable tendency of these creatures to spend their time, energy and occasionally quite irresponsible amounts of money creating things for the sheer delight of one another.\n\nThis little safari was one such endeavour.\n\nAnd watching you enjoy it... has been an absolute pleasure.\n\nMay the coming year bring you the courage to create ridiculous things, the company of people willing to help you build them, and a fucking magnificent time along the way.\n\nHappy New Year, my dear friend."
  },
  "477b0c1eeacf33967c68f24ce30b03bd98518be18568469e4169616998fc56d2": {
   "title": "1.3 — The Great Shedding",
@@ -1115,12 +1121,6 @@
   "group": "Groups",
   "text": "This individual has highlighted twenty-three separate activities in the JOMO Guide.\n\nShe intends to explore her sexuality, reconnect with her inner child, learn to DJ, develop her artistic abilities, confront her shadow, and finally understand the structure of her pelvic floor.\n\nUnfortunately, on Monday afternoon, she encountered a particularly comfortable sofa and a woman from Gothenburg.\n\nIt is now Thursday.\n\nShe has attended none of the workshops.\n\nShe has, however, made considerable progress with the first two objectives."
  },
- "52f94295dfe69c9ca89da733bd1f068bc8d82998b13844b2705f85f3abf8f0d9": {
-  "title": "intro_nye_the_final_night",
-  "voice": "david",
-  "group": "welcome after New Year",
-  "text": "Soon, the music will fall silent.\n\nThe decorations will come down. The saunas will cool. And these magnificent creatures will return to their ordinary lives, scattered across the European continent.\n\nBut not tonight.\n\nTonight, the year is young. The dance floor is warm. Your friends are here. And somebody has just opened another bottle of champagne.\n\nSo, my dear fellow naturalist, welcome back to the Hippie Safari.\n\nNow get out there and have an absolutely fucking magnificent time."
- },
  "53bf5d6d4150b7c589ba5baa5a1271c7fb749c3a054557052fcf6a737b7718fb": {
   "title": "Ironically",
   "voice": "glados",
@@ -1222,6 +1222,12 @@
   "voice": "gollum",
   "group": "Mystery",
   "text": "They moved up, precious.\n\nWhat?\n\nAt dinner. When we came into the room. They all moved up a little... so there was room for us.\n\nProbably wants something.\n\nAnd when we didn't come yesterday, the tall one came looking for us.\n\nProbably needed help with the washing-up.\n\nHe'd already done our washing-up.\n\nWe hates them.\n\nDoes we?\n\nSave them a seat, Sméagol."
+ },
+ "5d590bf2a47852483504c000a417b4f883925177aea1bea0ab71ec4b2bc5b82e": {
+  "title": "intro_nye_one_more_thing",
+  "voice": "david",
+  "group": "welcome after New Year",
+  "text": "Before we continue our observations, my dear fellow naturalist, I'd like you to take a moment to look around.\n\nSomewhere in this room is somebody who made your year a little better.\n\nPerhaps you've known them for a decade. Perhaps you met them three days ago, whilst attempting to assemble a sauna in the dark.\n\nGo and tell them.\n\nThere are remarkably few occasions in life when one finds so many of one's favourite people under the same roof.\n\nAnd even fewer when they're awake at this fucking hour.\n\nHappy New Year."
  },
  "5d70549438931a374e3d19b213733abbdfac91b65e6d42e0caffc90721f2ea20": {
   "title": "121. An Annual Tradition_nye",
@@ -1403,6 +1409,12 @@
   "group": "other",
   "text": "Welcome to the Aperture Science behavioural observation station. You're going to have so much fun.\n\nToday's experiment concerns the intellectual development of primates in enclosed recreational environments.\n\nWe've given them colourful little buttons to push. And absolutely no instructions whatsoever.\n\nAnd look at you. You've already figured it out.\n\nSorry. That last part was intended for the other researchers."
  },
+ "6f832ae3a59ceb1bbd5af8b8718bf7db436ce048ee0c14cee82b5db66e88a13f": {
+  "title": "intro_nye_the_gift",
+  "voice": "david",
+  "group": "welcome after New Year",
+  "text": "My dear fellow naturalist... may I let you in on a little secret?\n\nSomebody spent a considerable portion of their year building this rather ridiculous contraption, imagining what it might be like to see people enjoying it.\n\nAnd here you are.\n\nDoing precisely that.\n\nThank you for playing. Thank you for laughing. And thank you for sharing in the extraordinary pleasure of making something simply to bring somebody else a little joy.\n\nMay your coming year be filled with beautiful encounters, magnificent adventures, and absolutely fucking wonderful people.\n\nHappy New Year."
+ },
  "6fb2c9df8f1187dfcaf46eb5cc7966e3e60b9d93543876b3214331375af99a35": {
   "title": "2. The Norwegian Benefactor",
   "voice": "david",
@@ -1438,12 +1450,6 @@
   "voice": "god",
   "group": "Dressed Down",
   "text": "Somewhere in this building is a man in an old black T-shirt who knows how absolutely everything works.\n\nHe's been building burns across Northern Europe for eleven years. He knows where the spare fuses are. He knows why the water stopped running. He knows who borrowed the van.\n\nThis year, he's trying something a little different.\n\nHe's telling people it's his first burn.\n\nI've been trying to get that man a vacation since twenty seventeen."
- },
- "71e3da4c73ddf721576d974621583aa4aaea26aedc52af508603fe24b58e67af": {
-  "title": "intro_nye_the_curious_species",
-  "voice": "david",
-  "group": "welcome after New Year",
-  "text": "Of all the extraordinary behaviours we've observed here at Melting Point, there is one I find particularly beautiful.\n\nThe remarkable tendency of these creatures to spend their time, energy and occasionally quite irresponsible amounts of money creating things for the sheer delight of one another.\n\nThis little safari was one such endeavour.\n\nAnd watching you enjoy it... has been an absolute pleasure.\n\nMay the coming year bring you the courage to create ridiculous things, the company of people willing to help you build them, and a fucking magnificent time along the way.\n\nHappy New Year, my dear friend."
  },
  "71e550aec5285293fffcfa6a79d3d0bd5d249a067d43bfb6f5e1f55867bdec7f": {
   "title": "143. The International Distress Signal",
@@ -1907,12 +1913,6 @@
   "group": "Naughty",
   "text": "Our French visitor has spent the afternoon explaining his rejection of traditional relationship hierarchies.\n\nLove, he insists, must remain fluid.\n\nFree from ownership, exclusivity and arbitrary social conventions.\n\nHis audience is captivated.\n\nBut now, a fellow participant has approached the communal cheese board.\n\nAnd cut the tip off the Brie.\n\nFor the first time this weekend, our anarchist finds himself advocating for an immediate return to established social order."
  },
- "904758c9108f2f8cf41c34c70b2ec52d10efe932bcf1c9713c61326dd7dffc55": {
-  "title": "intro_nye_the_resolution",
-  "voice": "david",
-  "group": "welcome after New Year",
-  "text": "And so... another year begins.\n\nAcross the world, millions of human beings have committed themselves to healthier lifestyles, greater financial responsibility, and more sensible romantic decisions.\n\nHere, at Melting Point, a naked man wearing fairy wings is negotiating a threesome over a bowl of leftover potatoes.\n\nNature, it would appear, is healing.\n\nWelcome back to the Hippie Safari, my dear fellow naturalist.\n\nYou know what to do."
- },
  "911726f8e3053bf6f7f8136003800e99ed5494b85145aa49516d1c00f0cc0f5c": {
   "title": "13. The Spanish Biological Clock",
   "voice": "david",
@@ -2110,6 +2110,12 @@
   "voice": "david",
   "group": "Hippies",
   "text": "Until recently, the expression of deep emotional frustration was considered somewhat inappropriate in polite Scandinavian society.\n\nHere, however, the community has provided a dedicated workshop for precisely this purpose.\n\nThe participants fill their lungs and release years of accumulated anger, disappointment, grief and suppressed resentment.\n\nOne woman continues considerably longer than the others.\n\nAn extraordinary demonstration of respiratory endurance.\n\nShe works in customer service.\n\nThe facilitator has generously offered her the remainder of the afternoon."
+ },
+ "a58653d3cf43d9d88fe426e1d91b8d1d33d5a6470722e994c4a3010a6f4b72a4": {
+  "title": "intro_nye_the_countdown",
+  "voice": "david",
+  "group": "welcome after New Year",
+  "text": "Ten. Nine. Eight.\n\nFor one extraordinary moment, every individual at Melting Point was united in a single purpose.\n\nSeven. Six. Five.\n\nStrangers embraced. Lovers found one another. The entire community drew closer.\n\nFour. Three. Two. One.\n\nAnd then... an absolutely unprecedented amount of tongue.\n\nWe are still attempting to establish the full extent of the exchange.\n\nFortunately, you've arrived to assist us.\n\nWelcome back to the Hippie Safari."
  },
  "a5e3ae19ee532d0c832d0897c8dd50e46a015fcb7ed7ec92b5e5538bf953c086": {
   "title": "25. The Four-Part Harmony",
@@ -2393,6 +2399,12 @@
   "group": "Peacocks",
   "text": "I like very much this European freedom of expression!\n\nHere is man wearing only little leather harness, enormous boots and seventeen different things hanging from his penis.\n\nIn my country, this man would be arrested.\n\nHere, he is responsible for fire safety.\n\nI ask him, my friend, if there is emergency, how I recognise you?\n\nHe say, I put on little yellow vest.\n\nBut where... where you keep it?"
  },
+ "b9db40bb0163c5ec43962da5db1a2116f4d6b5e23542cc5bddb667a475046ce4": {
+  "title": "intro_nye_last_chance",
+  "voice": "david",
+  "group": "welcome after New Year",
+  "text": "My dear fellow naturalist... time is running out.\n\nFor several days now, you have observed a particularly attractive specimen from a safe distance.\n\nYou've established eye contact. Exchanged smiles. Attended an entirely unnecessary workshop together.\n\nAnd yet, here you are again.\n\nWith me.\n\n(sigh) The year has changed. Perhaps your approach might follow suit.\n\nGo over there. Say hello. Ask them if they'd like a kiss.\n\nThe buttons will still be here when you get back."
+ },
  "ba5a2e85b15dd110ddcb683655a8721cdb362eefaad64c0cd757683457433535": {
   "title": "193. An Important Announcement",
   "voice": "glados",
@@ -2476,12 +2488,6 @@
   "voice": "david",
   "group": "Dressed Down",
   "text": "Despite attending his first burn, this young Berliner appears remarkably well adapted to the environment.\n\nHe is familiar with communal nudity, alternative relationship structures, experimental sexuality and dancing continuously for several days inside a poorly ventilated building.\n\nVery little here surprises him.\n\nUntil a smiling stranger approaches and offers him a warm meal.\n\nFree of charge.\n\nHe looks around suspiciously.\n\nNobody has checked his outfit.\n\nNobody has assessed his vibe.\n\nHe's simply... welcome."
- },
- "c519e4bf03aeb98299398ad08facf87e42731051451aa7438d8413fff666d20b": {
-  "title": "intro_nye_the_gift",
-  "voice": "david",
-  "group": "welcome after New Year",
-  "text": "My dear fellow naturalist... may I let you in on a little secret?\n\nSomebody spent a considerable portion of their year building this rather ridiculous contraption, imagining what it might be like to see people enjoying it.\n\nAnd here you are.\n\nDoing precisely that.\n\nThank you for playing. Thank you for laughing. And thank you for sharing in the extraordinary pleasure of making something simply to bring somebody else a little joy.\n\nMay your coming year be filled with beautiful encounters, magnificent adventures, and absolutely fucking wonderful people.\n\nHappy New Year."
  },
  "c5439fc080bd815407e008996e7332b26b4fed7cc97ac6999366d1791103d228": {
   "title": "6. The Estonian Courtship Ritual",
@@ -2729,12 +2735,6 @@
   "group": "Mystery",
   "text": "Several participants have expressed concern regarding the confidentiality of their contributions to the Duck Temple.\n\nPlease be assured that every secret entrusted to the sacred rubber ducks will remain completely confidential until its ceremonial destruction.\n\nThere is, however, a second duck installation.\n\nIn which participants use a magnetic fishing rod to retrieve other people's secrets.\n\nWe've asked the ducks to wear different hats. They have declined."
  },
- "d4f426a58558f7b7273cb0aefa86b978ae89809db5047b70e6fe71a6ddf0129b": {
-  "title": "intro_nye_field_research",
-  "voice": "david",
-  "group": "welcome after New Year",
-  "text": "Ah, there you are.\n\nI've been reviewing your contributions to the Hippie Safari over the past several days.\n\nYour field notes are incomplete. You've developed intimate relationships with several of the specimens. And somebody has left a pair of remarkably elaborate undergarments on the observation deck.\n\nUnder ordinary circumstances, I would be obliged to terminate your involvement in this expedition.\n\nHowever...\n\n(clears throat) I appear to have misplaced my own trousers.\n\nHappy New Year. Do carry on."
- },
  "d51e1583357481f61827060803af0e036c1bef29752beb0b43d6b6bd689a1a3a": {
   "title": "88. The Responsible Adult_nye",
   "voice": "david",
@@ -2746,12 +2746,6 @@
   "voice": "steve",
   "group": "Naughty",
   "text": "Look at the speed of that knot. One pull and the whole thing comes away. Beautiful. Now, if she'd just show me how to do that with the other wrist."
- },
- "d5a8ebe6ab41a50ce0b7572a30ad669fff816784855207669edbb7bcb2e6974b": {
-  "title": "intro_nye_last_chance",
-  "voice": "david",
-  "group": "welcome after New Year",
-  "text": "My dear fellow naturalist... time is running out.\n\nFor several days now, you have observed a particularly attractive specimen from a safe distance.\n\nYou've established eye contact. Exchanged smiles. Attended an entirely unnecessary workshop together.\n\nAnd yet, here you are again.\n\nWith me.\n\n(sigh) The year has changed. Perhaps your approach might follow suit.\n\nGo over there. Say hello. Ask them if they'd like a kiss.\n\nThe buttons will still be here when you get back."
  },
  "d6826574d436ed893946fd97e379fede734b58b59e28dff8c883c5c7ddbb46f9": {
   "title": "10. Mystery — The First Stranger of the Year",
@@ -2890,12 +2884,6 @@
   "voice": "david",
   "group": "Groups",
   "text": "At her first burn, this young female is understandably nervous about approaching an established group of friends.\n\nFortunately, she notices a table that requires moving.\n\nShe takes one end.\n\nA stranger takes the other.\n\nTogether, they carry it across the room.\n\nThey begin talking.\n\nTwo hours later, the pair are still deep in conversation.\n\nNeither has noticed that the table has been returned to its original position.\n\nBy two other strangers.\n\nWho are also now talking."
- },
- "e33139ad0a20b091684c1025dbb296cc4bbc64af1933340db2a7df7eac4516f6": {
-  "title": "A Successful Intervention",
-  "voice": "glados",
-  "group": "SECRET_BUTTON",
-  "text": "I saw your resolution about learning to accept help. So I took the liberty of finding someone to cover your breakfast shift.\n\nYou thanked her, asked whether she'd be all right on her own, and signed up to assist her.\n\nYou now start half an hour earlier.\n\nI'm putting you down as a challenge for next year."
  },
  "e36b9b819a13f5b328ce1b68b4f6617cb912b91664e5a4be0fc2055ce27754e4": {
   "title": "Make Your Own Fairy Wings",
@@ -3058,6 +3046,12 @@
   "voice": "god",
   "group": "Groups",
   "text": "For nearly six months, these people have been working together to make this little gathering possible.\n\nThey've negotiated budgets, resolved disagreements, shared some deeply personal struggles, and stayed up well past midnight worrying about whether a hundred and fifty people would have enough hot water.\n\nTonight, they're finally standing together in the same room.\n\nAnd that young woman from Estonia has just discovered...\n\nShe's been flirting with three different people called Mushroom."
+ },
+ "f1b60a6b655a471c67eaf4052c92c62e4f210e70c6558e5a131f3ace834f615e": {
+  "title": "intro_nye_the_resolution",
+  "voice": "david",
+  "group": "welcome after New Year",
+  "text": "And so... another year begins.\n\nAcross the world, millions of human beings have committed themselves to healthier lifestyles, greater financial responsibility, and more sensible romantic decisions.\n\nHere, at Melting Point, a naked man wearing fairy wings is negotiating a threesome over a bowl of leftover potatoes.\n\nNature, it would appear, is healing.\n\nWelcome back to the Hippie Safari, my dear fellow naturalist.\n\nYou know what to do."
  },
  "f2c9b5757bea8662d80b90d7890758e4175b777a7374f17d48a43541c113c50a": {
   "title": "162. The Feeding Frenzy",
