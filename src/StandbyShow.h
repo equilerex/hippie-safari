@@ -7,7 +7,7 @@
 #include "SplashList.h"
 
 // The screen while nobody presses: "Hippy Safari", and every few seconds something small happens.
-// The two lines go their own way, so both can move at once.
+// The two lines go their own way, so both can move at once. Only the eyes take the whole screen.
 // Draws into the picture only and knows no hardware.
 class StandbyShow {
 public:
@@ -16,7 +16,7 @@ public:
     bool bottomMoves = false;
     uint32_t waitMs = 0;  // Nothing changes for this long
   };
-  enum class Act : uint8_t { QUIET, SPLASH, PARADE, VISITOR, WAVE };
+  enum class Act : uint8_t { QUIET, SPLASH, PARADE, VISITOR, WAVE, EYES };
 
   explicit StandbyShow(uint32_t (*random)()) : random(random) {}
 
@@ -46,6 +46,8 @@ private:
   std::string splash;  // A copy: the list can be replaced while it passes
   uint32_t parade = 0;
   uint32_t visitor = 0;
+  uint32_t eyes = 0;
+  bool eyesWereLast = false;  // The wave and the eyes share one turn, so the parade comes as often as before
 
   Act pickAct(Line& line);
   void begin(Line& line, Act act, uint32_t nowMs);

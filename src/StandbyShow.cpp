@@ -2,6 +2,7 @@
 
 #include <cmath>
 #include <utility>
+#include "EyesInTheDark.h"
 #include "Marquee.h"
 
 constexpr const char* TITLE = "Hippy Safari";
@@ -33,6 +34,25 @@ static void drawAnimal(u8g2_t* screen, int x, int y, uint8_t animal) {
   u8g2_DrawGlyphX2(screen, x, y, animal);
 }
 
+// The eyes in the dark, in ms since the title began to fade
+constexpr uint32_t FADE_MS = 900;
+constexpr uint32_t EYES_OPEN_MS = 1700;
+constexpr uint32_t EYES_GONE_MS = EYES_OPEN_MS + EyesInTheDark::SHOWN_MS;
+constexpr uint32_t TITLE_BACK_MS = EYES_GONE_MS + 500;
+
+// Leaves this share of the pixels drawn so far, in an even pattern: the screen has no grey
+static void fade(u8g2_t* screen, float share) {
+  static constexpr uint8_t ORDER[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
+  int kept = (int)lroundf(share * 16);
+  uint8_t masks[4] = {};
+  for (int x = 0; x < 4; x++) {
+    for (int y = 0; y < 8; y++) masks[x] |= (ORDER[y % 4][x] < kept) << y;
+  }
+  uint8_t* buffer = u8g2_GetBufferPtr(screen);
+  int size = 8 * u8g2_GetBufferTileWidth(screen) * u8g2_GetBufferTileHeight(screen);
+  for (int i = 0; i < size; i++) buffer[i] &= masks[i % 4];
+}
+
 static int titleX(u8g2_t* screen) {
   useTitleFont(screen);
   return (Marquee::SCREEN_WIDTH - u8g2_GetStrWidth(screen, TITLE)) / 2;
@@ -51,6 +71,10 @@ StandbyShow::Act StandbyShow::pickAct(Line& line) {
 }
 
 void StandbyShow::begin(Line& line, Act act, uint32_t nowMs) {
+  if (act == Act::WAVE) {
+    eyesWereLast = !eyesWereLast;
+    if (eyesWereLast) act = Act::EYES;
+  }
   line.act = act;
   line.startMs = nowMs;
   // Never the same twice in a row
@@ -58,14 +82,21 @@ void StandbyShow::begin(Line& line, Act act, uint32_t nowMs) {
   if (act == Act::QUIET) line.restMs = line.minRestMs + random() % (line.maxRestMs - line.minRestMs);
   if (act == Act::SPLASH) splash = splashes.next(random);
   if (act == Act::PARADE) parade = another(parade, PARADE_COUNT);
+  if (act == Act::EYES) eyes = another(eyes, EyesInTheDark::KIND_COUNT);
   if (act == Act::VISITOR) visitor = another(visitor, VISITOR_COUNT);
 }
 
 StandbyShow::Frame StandbyShow::draw(u8g2_t* screen, uint32_t nowMs) {
   Frame frame;
   uint32_t topWaitMs = 0, bottomWaitMs = 0;
+  Act topBefore = top.act;
   frame.topMoves = drawLine(screen, top, nowMs, topWaitMs);
-  frame.bottomMoves = drawLine(screen, bottom, nowMs, bottomWaitMs);
+  if (top.act == Act::EYES) {
+    begin(bottom, Act::QUIET, nowMs);  // They have the screen for themselves
+    frame.bottomMoves = true;
+  } else {
+    frame.bottomMoves = drawLine(screen, bottom, nowMs, bottomWaitMs) || top.act != topBefore;
+  }
   if (top.act == Act::QUIET) u8g2_DrawStr(screen, titleX(screen), TITLE_Y, TITLE);
   frame.waitMs = topWaitMs < bottomWaitMs ? topWaitMs : bottomWaitMs;
   return frame;
@@ -73,7 +104,13 @@ StandbyShow::Frame StandbyShow::draw(u8g2_t* screen, uint32_t nowMs) {
 
 bool StandbyShow::drawLine(u8g2_t* screen, Line& line, uint32_t nowMs, uint32_t& waitMs) {
   if (line.act == Act::QUIET && nowMs - line.startMs >= line.restMs) {
-    begin(line, pickAct(line), nowMs);
+    Act picked = pickAct(line);
+    if (picked == Act::WAVE && !eyesWereLast && bottom.act != Act::QUIET) {
+      line.left++;  // Back into the set: the eyes need an empty bottom line
+      line.startMs = nowMs - line.restMs + 100;
+    } else {
+      begin(line, picked, nowMs);
+    }
   }
   // The last picture of an act is the quiet line, and it has to be sent as well
   bool moves = line.act != Act::QUIET;
@@ -117,6 +154,19 @@ bool StandbyShow::drawAct(u8g2_t* screen, Act act, uint32_t ms) {
       float height = 4 * sinf(ms * 3.14159f / WAVE_MS);  // Grows and calms down again
       for (int i = 0; TITLE[i]; i++) {
         x += u8g2_DrawGlyph(screen, x, TITLE_Y + (int)lroundf(height * sinf(ms * 0.008f - i * 0.7f)), TITLE[i]);
+      }
+      return true;
+    }
+
+    case Act::EYES: {
+      if (ms >= TITLE_BACK_MS + FADE_MS) return false;
+      if (ms < FADE_MS || ms >= TITLE_BACK_MS) {
+        int x = titleX(screen);
+        u8g2_DrawStr(screen, x, TITLE_Y, TITLE);
+        fade(screen, ms < FADE_MS ? 1 - ms / (float)FADE_MS : (ms - TITLE_BACK_MS) / (float)FADE_MS);
+      } else if (ms >= EYES_OPEN_MS && ms < EYES_GONE_MS) {
+        EyesInTheDark::draw(screen, (EyesInTheDark::Kind)eyes, ms - EYES_OPEN_MS);
+        if (EYES_GONE_MS - ms < FADE_MS) fade(screen, (EYES_GONE_MS - ms) / (float)FADE_MS);
       }
       return true;
     }
