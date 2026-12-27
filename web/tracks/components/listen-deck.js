@@ -15,11 +15,11 @@ export default {
       },
     },
   },
-  methods: { playNext, failed() { state.error = `"${state.playing.title}" could not be played. Reload the page and try again.` } },
+  methods: { applySpeed, playNext, failed() { state.error = `"${state.playing.title}" could not be played. Reload the page and try again.` } },
   template: /* html */ `
   <footer v-if="state.playing" class="deck">
     <div class="deck__track"><strong>{{ state.playing.title }}</strong><span class="soft">{{ state.playing.voice }}</span></div>
-    <audio ref="audio" controls @error="failed"></audio>
+    <audio ref="audio" controls @loadedmetadata="applySpeed($refs.audio)" @error="failed"></audio>
     <div class="deck__end"><vote-buttons :track="state.playing" :title="state.playing.title" /><button type="button" class="key key--small" @click="playNext">Next</button></div>
   </footer>`,
 }

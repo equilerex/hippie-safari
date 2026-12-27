@@ -12,6 +12,7 @@ export function createSpeedControl({ slider, output, element, onChanged = () => 
     element.defaultPlaybackRate = speed;
     element.playbackRate = speed;
     slider.value = speed;
+    slider.style?.setProperty('--filled', `${100 * (speed - MIN_SPEED) / (MAX_SPEED - MIN_SPEED)}%`);
     output.textContent = `${speed}x`;
   };
   let kept = MIN_SPEED;
@@ -19,6 +20,8 @@ export function createSpeedControl({ slider, output, element, onChanged = () => 
   slider.min = MIN_SPEED;
   slider.max = MAX_SPEED;
   apply(validSpeed(kept));
+  // Some browsers go back to 1x when a new clip loads
+  element.addEventListener?.('loadedmetadata', () => { element.playbackRate = element.defaultPlaybackRate; });
   slider.addEventListener('input', () => {
     const speed = validSpeed(slider.value);
     apply(speed);

@@ -4,9 +4,10 @@ import { state } from '../state.js'
 // How fast recordings play here. The files stay as they are, and the browser keeps the pitch.
 export default {
   data: () => ({ state, limits: SPEED }),
+  computed: { filled() { return `${100 * (state.speed - SPEED.min) / (SPEED.max - SPEED.min)}%` } },
   template: /* html */ `
-  <label class="speed">Speed
-    <input v-model.number="state.speed" type="range" :min="limits.min" :max="limits.max" :step="limits.step"><output>{{ state.speed }}x</output>
+  <label class="speed"><span class="speed__name">Speed <output>{{ state.speed }}x</output></span>
+    <input v-model.number="state.speed" type="range" :min="limits.min" :max="limits.max" :step="limits.step" :style="{ '--filled': filled }">
   </label>`,
 }
 

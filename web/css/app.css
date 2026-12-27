@@ -130,9 +130,26 @@ button:disabled { opacity: 0.45; cursor: default; }
 
 nav { position: fixed; top: 10px; right: 10px; left: 10px; display: flex; justify-content: flex-end; gap: 8px; pointer-events: none; }
 nav > * { pointer-events: auto; }
-#speed { display: flex; justify-content: center; align-items: center; gap: 10px; }
-#speedSlider { width: min(220px, 45vw); padding: 0; border: 0; background: none; accent-color: #e9c58a; }
-#speedValue { min-width: 2.2em; font-variant-numeric: tabular-nums; }
+#speed { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 4px 0; }
+/* As wide as "Speed 2.5x", so the slider stays where it is under the finger */
+#speed label { width: 6.2em; text-align: left; line-height: 44px; font-variant-numeric: tabular-nums; }
+#speed output { color: #ffd678; font-weight: 700; }
+#speedSlider {
+  --track: linear-gradient(90deg, #e9c58a var(--filled, 0%), #2a1f18 var(--filled, 0%));
+  appearance: none;
+  width: min(320px, 58vw);
+  height: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  touch-action: pan-y;  /* a sideways drag belongs to the slider */
+}
+#speedSlider::-webkit-slider-runnable-track { height: 16px; border: 1px solid #8a6d4b; border-radius: 8px; background: var(--track); }
+#speedSlider::-moz-range-track { height: 14px; border: 1px solid #8a6d4b; border-radius: 8px; background: var(--track); }
+#speedSlider::-webkit-slider-thumb { appearance: none; width: 32px; height: 32px; margin-top: -9px; border: 2px solid #5d4527; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff0c9, #d9a94f 45%, #8a6028); box-shadow: 0 2px 5px rgb(0 0 0 / 60%); }
+#speedSlider::-moz-range-thumb { box-sizing: border-box; width: 32px; height: 32px; border: 2px solid #5d4527; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff0c9, #d9a94f 45%, #8a6028); box-shadow: 0 2px 5px rgb(0 0 0 / 60%); }
 nav a { display: grid; place-items: center; text-decoration: none; }
 #eventPicker { min-width: 0; flex: 0 1 auto; }
 /* Phones: the event gets its own row */

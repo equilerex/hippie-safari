@@ -4,6 +4,7 @@
 // this checkout are never touched. GitHub runs it too, on every push to main, with
 // the clips that are already published (.github/workflows/web-tests.yml).
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -69,6 +70,7 @@ export function assembleBundle({ webRoot, bundle }) {
   for (const name of ['index.html', 'highcharts.js', 'heatmap.js', 'camp.webp']) {
     fs.copyFileSync(path.join(repoRoot, 'sd-card-sample', 'logs', name), path.join(bundle, 'telemetry', name));
   }
+  addVersions(bundle);
   fs.writeFileSync(path.join(bundle, '.nojekyll'), '');
   fs.writeFileSync(path.join(bundle, 'CNAME'), `${DOMAIN}\n`);
 
@@ -89,6 +91,24 @@ export function assembleBundle({ webRoot, bundle }) {
   }
   if (size > MAX_BUNDLE) throw new Error(`Bundle is ${(size / 1e6).toFixed(0)} MB, the limit is 900 MB`);
   return { files: files.length, size, clips: clips.size };
+}
+
+// Browsers keep a file for 10 minutes. Without this a visitor can get the new page with the old
+// script. One version for all files, or a module that two others import would load twice.
+// The dashboard in telemetry/ is one file and has versions of its own.
+function addVersions(bundle) {
+  const files = walk(bundle).filter((file) => /\.(html|css|m?js)$/.test(file) && path.relative(bundle, file).split(path.sep)[0] !== 'telemetry').sort();
+  const hash = createHash('sha256');
+  for (const file of [...files, path.join(bundle, 'build/firmware.wasm')]) hash.update(fs.readFileSync(file));
+  const version = `?v=${hash.digest('hex').slice(0, 8)}`;
+  for (const file of files) {
+    const text = fs.readFileSync(file, 'utf8');
+    const changed = path.basename(file) === 'firmware.mjs'
+      ? text.replace(/(["'])firmware\.wasm\1/g, `$1firmware.wasm${version}$1`)
+      : text.replace(/((?:src|href)="(?!https?:|data:)[^"?#]+\.(?:css|js))"/g, `$1${version}"`)
+        .replace(/((?:from |import |import\()'\.[^'?]+\.m?js)'/g, `$1${version}'`);
+    if (changed !== text) fs.writeFileSync(file, changed);
+  }
 }
 
 export function push(bundle) {

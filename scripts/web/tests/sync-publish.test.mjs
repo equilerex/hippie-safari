@@ -166,6 +166,17 @@ test('the publish bundle works under /hippie-safari/', options, async (t) => {
 
   assert.doesNotMatch(fs.readFileSync(path.join(bundle, 'events.json'), 'utf8'), /_private/);
 
+  // A visitor never gets a new page with an old script
+  const versions = new Set();
+  for (const file of ['index.html', 'about.html', 'js/app.js', 'tracks/index.html', 'tracks/app.js', 'build/firmware.mjs']) {
+    const text = fs.readFileSync(path.join(bundle, file), 'utf8');
+    const local = [...text.matchAll(/(?:src|href)="(?!https?:)[^"]+\.(?:css|js)([^"]*)"|(?:from |import\()'\.[^']+\.m?js([^']*)'|["']firmware\.wasm([^"']*)["']/g)];
+    assert.ok(local.length, file);
+    for (const [, a, b, c] of local) versions.add(a ?? b ?? c);
+  }
+  assert.equal(versions.size, 1);
+  assert.match([...versions][0], /^\?v=[0-9a-f]{8}$/);
+
   // Every relative reference resolves, with the exact letter case Pages needs
   const listed = new Set(fs.readdirSync(bundle, { recursive: true }).map((file) => file.replaceAll('\\', '/')));
   for (const file of [...listed].filter((name) => /\.(html|js|css)$/.test(name) && !name.startsWith('build/'))) {
