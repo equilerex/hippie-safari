@@ -7,7 +7,7 @@
 #include "SplashList.h"
 
 // The screen while nobody presses: "Hippy Safari", and every few seconds something small happens.
-// The two lines go their own way, so both can move at once. Only the eyes take the whole screen.
+// The two lines go their own way, so both can move at once. Only the eyes and the melting title take the whole screen.
 // Draws into the picture only and knows no hardware.
 class StandbyShow {
 public:
@@ -16,7 +16,7 @@ public:
     bool bottomMoves = false;
     uint32_t waitMs = 0;  // Nothing changes for this long
   };
-  enum class Act : uint8_t { QUIET, SPLASH, PARADE, VISITOR, WAVE, EYES };
+  enum class Act : uint8_t { QUIET, SPLASH, PARADE, VISITOR, WAVE, EYES, MELT };
 
   explicit StandbyShow(uint32_t (*random)()) : random(random) {}
 
@@ -48,9 +48,12 @@ private:
   std::string splash;  // A copy: the list can be replaced while it passes
   static constexpr uint32_t NONE_YET = UINT32_MAX;
   uint32_t parade = NONE_YET, visitor = NONE_YET, eyes = NONE_YET;  // The last one of each
-  uint32_t eyesSinceMs = 0, eyesRestMs = 0;  // Kept over a clip. Due at once after a start
+  // The eyes and the melting title take turns. Kept over a clip. The eyes are due at once after a start
+  Act wholeScreen = Act::EYES;
+  uint32_t wholeSinceMs = 0, wholeRestMs = 0;
 
-  bool eyesDue(uint32_t nowMs) const { return nowMs - eyesSinceMs >= eyesRestMs; }
+  static bool takesAll(Act act) { return act == Act::EYES || act == Act::MELT; }
+  bool wholeDue(uint32_t nowMs) const { return nowMs - wholeSinceMs >= wholeRestMs; }
   Act pickAct(Line& line);
   void begin(Line& line, Act act, uint32_t nowMs);
   bool drawLine(u8g2_t* screen, Line& line, uint32_t nowMs, uint32_t& waitMs);  // True when it changed

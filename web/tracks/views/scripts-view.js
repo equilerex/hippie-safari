@@ -20,7 +20,7 @@ export default {
   computed: {
     document() { return state.documents.find(({ document }) => document === state.open) },
     scripts() { return this.document?.scripts ?? [] },
-    filters() { return FILTERS.filter(({ id }) => id !== 'noted' || state.canNote).map((filter) => ({ ...filter, count: this.scripts.filter(filter.fits).length })) },
+    filters() { return FILTERS.filter(({ id }) => id !== 'noted' || state.canNote || Object.keys(state.notes).length).map((filter) => ({ ...filter, count: this.scripts.filter(filter.fits).length })) },
     shown() {
       const wanted = this.search.trim().toLowerCase()
       const { fits } = FILTERS.find(({ id }) => id === this.filter)
@@ -62,7 +62,7 @@ export default {
                     <button v-if="state.canNote" type="button" class="link" :aria-label="(noteOf(script.tracks[0]).text ? 'Change the note about ' : 'Add a note about ') + script.title" @click="expanded = script.name">Note</button>
                   </span>
                 </div>
-                <p v-if="state.canNote && expanded !== script.name && noteOf(script.tracks[0]).text" class="script__own-note">{{ noteOf(script.tracks[0]).text }}</p>
+                <p v-if="!(state.canNote && expanded === script.name) && noteOf(script.tracks[0]).text" class="script__own-note">{{ noteOf(script.tracks[0]).text }}</p>
                 <div v-if="expanded === script.name" class="script__detail">
                   <note-field v-if="state.canNote" :track="script.tracks[0]" :title="script.title" />
                   <p class="script__text">{{ script.text || 'The text of this clip is not known.' }}</p>

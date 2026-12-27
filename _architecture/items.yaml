@@ -44,3 +44,12 @@ items:
     ts_started: 2026-12-27T15:42:35Z
     ts_done: null
     ts_touched: 2026-12-27T15:42:35Z
+  r75j:
+    title: New drawings and a melting title on the waiting screen, public notes readable by everybody
+    status: done
+    priority: 31000
+    body: ''
+    ts_created: 2026-12-27T16:23:08Z
+    ts_started: 2026-12-27T16:23:08Z
+    ts_done: 2026-12-27T16:23:08Z
+    ts_touched: 2026-12-27T16:23:08Z

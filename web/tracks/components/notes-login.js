@@ -14,11 +14,11 @@ export default {
     },
   },
   template: /* html */ `
-  <button v-if="state.canNote" type="button" class="link" @click="lockNotes">Hide notes</button>
+  <button v-if="state.canNote" type="button" class="link" @click="lockNotes">Stop writing notes</button>
   <form v-else-if="asking" class="notes-login" @submit.prevent="open">
     <input ref="field" v-model="password" type="password" autocomplete="current-password" required placeholder="Password" aria-label="Password for the notes">
-    <button type="submit" class="key key--small" :disabled="busy">Open notes</button>
+    <button type="submit" class="key key--small" :disabled="busy">Write notes</button>
     <span v-if="problem" class="notes-login__problem" role="alert">{{ problem }}</span>
   </form>
-  <button v-else type="button" class="link" @click="ask">Notes</button>`,
+  <button v-else type="button" class="link" @click="ask">Write notes</button>`,
 }

@@ -133,12 +133,13 @@ What the current card plays, with 615 clips. The clips are not in the repository
 | 8 | `08_nocturnal` | `evening`, `new-years-eve`, `new-year` |
 | 9 | `09_naughty` | `evening`, `new-years-eve`, `new-year` |
 | 10 | `10_costume_party` | `evening`, `new-years-eve`, `new-year` |
-| Hidden | `easter-egg/SECRET_BUTTON` | `new-years-eve`, `new-year-first`, `new-year` |
+| Hidden | `easter-egg/SECRET_BUTTON` | `night`, `new-years-eve`, `new-year-first`, `new-year` |
 
 | Folder | Open | Plays |
 |---|---|---|
 | `default` | Always | The normal clips |
 | `evening` | Every night, 23:00 to 05:59 | Other voices, before the normal clips |
+| `SECRET_BUTTON/night` | Every night, 01:00 to 07:00 | After the normal secret clips |
 | `new-years-eve` | 31 December, all day | Before the normal clips |
 | `new-year` | 1 to 3 January | Before the normal clips. On button 1 instead of them |
 | `steve`, `god`, `glados` | 1 to 3 January | That voice alone on its button |

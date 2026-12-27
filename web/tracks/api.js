@@ -25,8 +25,8 @@ export const canVote = Boolean(config.api)
 export const readVotes = async () => (await request(`${config.api}recordings`, { cache: 'no-store' })).recordings
 export const sendVote = (vote) => request(`${config.api}votes`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(vote) })
 
-// The notes are closed: the server wants the password with every request. An empty text removes the note.
-const withPassword = (password) => ({ 'x-notes-password': password })
+// Everybody reads the notes, only the password writes. An empty text removes the note.
+const withPassword = (password) => password ? { 'x-notes-password': password } : {}
 export const readNotes = async (password) => (await request(`${config.api}notes`, { cache: 'no-store', headers: withPassword(password) })).notes
 export const sendNote = (password, note) => request(`${config.api}notes`, { method: 'POST', headers: { 'content-type': 'application/json', ...withPassword(password) }, body: JSON.stringify(note) })
 

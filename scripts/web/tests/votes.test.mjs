@@ -98,7 +98,7 @@ test('the page can read a clip rating, and gets it back after voting', async (t)
   assert.deepEqual(recordings.h1, { likes: { people: 0, taps: 0 }, dislikes: { people: 1, taps: 1 } });
 });
 
-test('notes are closed without the password, and the latest text counts', async (t) => {
+test('everybody reads the notes, only the password writes, and the latest text counts', async (t) => {
   const s = await site(t);
   const ask = (password, note) => fetch(`${s.url}/api/notes`, {
     headers: { 'Content-Type': 'application/json', Origin: s.url, 'X-Notes-Password': password },
@@ -109,7 +109,8 @@ test('notes are closed without the password, and the latest text counts', async 
   for (const [hash, text] of [['h1', 'wrong'], ['h1', 'wrong group'], ['h2', 'x'], ['h2', '']]) {
     assert.equal((await ask('test', { hash, clip: ONE, text })).status, 200);
   }
-  const { notes } = await (await ask('test')).json();
+  const { notes } = await (await fetch(`${s.url}/api/notes`)).json();
+  assert.equal((await fetch(`${s.url}/api/notes`, { method: 'POST', headers: { Origin: s.url }, body: '{}' })).status, 401);
   assert.deepEqual(Object.keys(notes), ['h1']);
   assert.equal(notes.h1.text, 'wrong group');
 });

@@ -58,7 +58,7 @@ const sources = [
     'ButtonEdgeProcessor', 'ButtonPinMap', 'CardScanner', 'ClipList', 'ConfigLoaderImpl', 'ContentManagerImpl', 'EasterEggDetectorImpl',
     'InteractionCoordinator', 'ModeConfigParser', 'PlaybackControllerImpl', 'PlaybackLoggerImpl',
     'RuntimeTuning', 'RuntimeTuningJson',
-    'EyesInTheDark', 'MaintenanceShow', 'PlayDoodle', 'ScreenPainter', 'ShrugDoodle', 'SplashList', 'StandbyShow',
+    'EyesInTheDark', 'MaintenanceShow', 'PlayDoodle', 'ScreenPainter', 'ShrugDoodle', 'SplashList', 'StandbyShow', 'TitleMelt',
   ].map((name) => `src/${name}.cpp`),
 ];
 const outDir = path.join(repoRoot, 'web', 'build');

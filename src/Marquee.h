@@ -6,7 +6,7 @@
 // Where text is on the screen while it moves to the left. Pure numbers, so it is tested without one.
 namespace Marquee {
 
-constexpr int SCREEN_WIDTH = 128;
+constexpr int SCREEN_WIDTH = 128, SCREEN_HEIGHT = 64;
 constexpr int GAP = SCREEN_WIDTH / 2;  // The next copy follows this far behind, so the line is never empty
 constexpr uint32_t WAIT_MS = 1200;     // Time to read the beginning
 constexpr uint32_t PIXELS_PER_SECOND = 45;

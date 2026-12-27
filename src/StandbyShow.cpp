@@ -4,41 +4,69 @@
 #include <utility>
 #include "EyesInTheDark.h"
 #include "Marquee.h"
+#include "Menagerie.h"
+#include "TitleMelt.h"
 
 constexpr const char* TITLE = "Hippy Safari";
 constexpr int TITLE_Y = 28;
 constexpr int BOTTOM_Y = 56;
 constexpr uint32_t WAVE_MS = 5000;
 
-// Numbers of u8g2_font_unifont_t_animals. All look to the left, where they go (118 does not). Drawn at double size.
-constexpr int ANIMAL_WIDTH = 32;
-constexpr int ANIMAL_STEP = 40;
+// They walk past in groups, the first one is in front. A number below 32 is a drawing of Menagerie.h, the others are
+// characters of u8g2_font_unifont_t_animals at double size. All look to the left, where they go (118 does not).
+using namespace Menagerie;
+constexpr uint8_t FIRST_CHARACTER = 32;
+static_assert(sizeof(DRAWINGS) / sizeof(DRAWINGS[0]) <= FIRST_CHARACTER, "The numbers would mean two things");
+constexpr int CHARACTER_WIDTH = 32, CHARACTER_BELOW_BASELINE = 4;
 constexpr uint8_t ANIMALS_IN_PARADE = 4;
+constexpr int PARADE_GAP = 8;
+constexpr int PARADE_BOTTOM = 36;
+constexpr int STEP_PIXELS = 7;
 constexpr uint8_t PARADES[][ANIMALS_IN_PARADE] = {
-    {56, 123, 74, 75},     // Elephant, hippo, camels
-    {51, 52, 52, 52},      // A rooster and his admirers
-    {117, 41, 100, 57},    // Dinosaur, dragon, unicorn, octopus: what people report at sunrise
-    {137, 122, 130, 102},  // Flamingo, peacock, swan, duck
-    {40, 53, 54, 49},      // Cat, dog, pig, sheep
-    {39, 66, 44, 44},      // The rabbit, the turtle and two late snails
+    {EXPLORER, LION, TIGER, CROCODILE},                 // It is not clear who hunts whom
+    {ELEPHANT, GIRAFFE, RHINO, PIG},                    // One of them is Danish
+    {WOLPERTINGER, MERMAID, CROCOSTRICH, SNAILEPHANT},  // From the taxidermist
+    {ROOMBA, CAT, CAT_ON_ROOMBA, COBRA},
+    {THE_MAN, TORTOIRAFFE, SNAILEPHANT, EXPLORER},      // The long way to the burn
+    {DINOSAUR, DRAGON, UNICORN, OCTOPUS},               // What people report at sunrise
+    {STAG_HEAD, WALRUS_HEAD, APE_HEAD, EXPLORER},       // Straight off the wall, and he wants them back
+    {PEACOCK, COBRA, PIG, MERMAID},
+    {56, 123, 74, 75},                                  // Elephant, hippo, camels
+    {51, 52, 52, 52},                                   // A rooster and his admirers
+    {117, 41, 100, 57},                                 // Dinosaur, dragon, unicorn, octopus
+    {137, 122, 130, 102},                               // Flamingo, peacock, swan, duck
+    {53, CAT, 49, 49},                                  // The dog, the cat, two sheep that follow
+    {39, 66, 44, 44},                                   // The rabbit, the turtle and two late snails
 };
-constexpr uint8_t VISITORS[] = {32, 39, 40, 42, 44, 50, 53, 55, 66, 100, 116, 117, 123, 134, 136, 137};
+constexpr uint8_t VISITORS[] = {LION, TIGER, CROCODILE, COBRA, PIG, CAT, ROOMBA, CAT_ON_ROOMBA, WOLPERTINGER, MERMAID,
+                                CROCOSTRICH, SNAILEPHANT, TORTOIRAFFE, EXPLORER, THE_MAN,
+                                OCTOPUS, DRAGON, UNICORN, DINOSAUR, PEACOCK, STAG_HEAD, WALRUS_HEAD, APE_HEAD,
+                                32, 39, 42, 44, 50, 53, 55, 66, 100, 116, 117, 123, 134, 136, 137};
 constexpr uint32_t PARADE_COUNT = sizeof(PARADES) / sizeof(PARADES[0]);
 constexpr uint32_t VISITOR_COUNT = sizeof(VISITORS);
 
+static int widthOf(uint8_t animal) { return animal < FIRST_CHARACTER ? DRAWINGS[animal].width : CHARACTER_WIDTH; }
+static bool onWheels(uint8_t animal) { return animal == ROOMBA || animal == CAT_ON_ROOMBA; }
+
 static void useTitleFont(u8g2_t* screen) { u8g2_SetFont(screen, u8g2_font_mystery_quest_24_tf); }
 
-static void drawAnimal(u8g2_t* screen, int x, int y, uint8_t animal) {
-  if (x <= -ANIMAL_WIDTH || x >= Marquee::SCREEN_WIDTH) return;
-  u8g2_SetFont(screen, u8g2_font_unifont_t_animals);
-  u8g2_DrawGlyphX2(screen, x, y, animal);
+static void drawAnimal(u8g2_t* screen, int x, int bottom, uint8_t animal) {
+  if (x <= -widthOf(animal) || x >= Marquee::SCREEN_WIDTH) return;
+  if (animal >= FIRST_CHARACTER) {
+    u8g2_SetFont(screen, u8g2_font_unifont_t_animals);
+    u8g2_DrawGlyphX2(screen, x, bottom - CHARACTER_BELOW_BASELINE, animal);
+    return;
+  }
+  const Drawing& drawing = DRAWINGS[animal];
+  u8g2_SetBitmapMode(screen, 1);  // Leaves what is behind it
+  u8g2_DrawXBM(screen, x, bottom - HEIGHT, drawing.width, HEIGHT, drawing.bits);
 }
 
 // The eyes in the dark, in ms since the title began to fade
 constexpr uint32_t FADE_MS = 900;
 constexpr uint32_t EYES_OPEN_MS = 1700;
 constexpr uint32_t EYES_AFTER_MS = 1500;  // Of rest on both lines
-constexpr uint32_t EYES_MIN_REST_MS = 90000, EYES_MAX_REST_MS = 150000;
+constexpr uint32_t WHOLE_MIN_REST_MS = 45000, WHOLE_MAX_REST_MS = 75000;  // The eyes come every second time
 constexpr uint32_t EYES_GONE_MS = EYES_OPEN_MS + EyesInTheDark::SHOWN_MS;
 constexpr uint32_t TITLE_BACK_MS = EYES_GONE_MS + 500;
 
@@ -90,16 +118,17 @@ StandbyShow::Frame StandbyShow::draw(u8g2_t* screen, uint32_t nowMs) {
   Frame frame;
   uint32_t topWaitMs = 0, bottomWaitMs = 0;
   Act topBefore = top.act;
-  // Nothing new begins when the eyes are due, and they come once both lines are at rest
-  if (eyesDue(nowMs) && top.act == Act::QUIET && bottom.act == Act::QUIET && nowMs - top.startMs >= EYES_AFTER_MS &&
+  // Nothing new begins when one of these is due, and it comes once both lines are at rest
+  if (wholeDue(nowMs) && top.act == Act::QUIET && bottom.act == Act::QUIET && nowMs - top.startMs >= EYES_AFTER_MS &&
       nowMs - bottom.startMs >= EYES_AFTER_MS) {
-    begin(top, Act::EYES, nowMs);
-    eyesSinceMs = nowMs;
-    eyesRestMs = EYES_MIN_REST_MS + random() % (EYES_MAX_REST_MS - EYES_MIN_REST_MS);
+    begin(top, wholeScreen, nowMs);
+    wholeScreen = wholeScreen == Act::EYES ? Act::MELT : Act::EYES;
+    wholeSinceMs = nowMs;
+    wholeRestMs = WHOLE_MIN_REST_MS + random() % (WHOLE_MAX_REST_MS - WHOLE_MIN_REST_MS);
   }
   frame.topMoves = drawLine(screen, top, nowMs, topWaitMs);
-  if (top.act == Act::EYES) {
-    begin(bottom, Act::QUIET, nowMs);  // They have the screen for themselves
+  if (takesAll(top.act)) {
+    begin(bottom, Act::QUIET, nowMs);
     frame.bottomMoves = true;
   } else {
     frame.bottomMoves = drawLine(screen, bottom, nowMs, bottomWaitMs) || top.act != topBefore;
@@ -110,14 +139,14 @@ StandbyShow::Frame StandbyShow::draw(u8g2_t* screen, uint32_t nowMs) {
 }
 
 bool StandbyShow::drawLine(u8g2_t* screen, Line& line, uint32_t nowMs, uint32_t& waitMs) {
-  if (line.act == Act::QUIET && nowMs - line.startMs >= line.restMs && !eyesDue(nowMs)) {
+  if (line.act == Act::QUIET && nowMs - line.startMs >= line.restMs && !wholeDue(nowMs)) {
     begin(line, pickAct(line), nowMs);
   }
   // The last picture of an act is the quiet line, and it has to be sent as well
   bool moves = line.act != Act::QUIET;
   if (moves && !drawAct(screen, line.act, nowMs - line.startMs)) begin(line, Act::QUIET, nowMs);
   uint32_t restedMs = nowMs - line.startMs;
-  if (line.act == Act::QUIET) waitMs = restedMs < line.restMs ? line.restMs - restedMs : 100;  // 100: the eyes are due
+  if (line.act == Act::QUIET) waitMs = restedMs < line.restMs ? line.restMs - restedMs : 100;  // 100: the whole screen is due
   return moves;
 }
 
@@ -131,22 +160,28 @@ bool StandbyShow::drawAct(u8g2_t* screen, Act act, uint32_t ms) {
 
     // The title leaves, the animals follow, the title comes back to where it was
     case Act::PARADE: {
-      constexpr int LENGTH = Marquee::SCREEN_WIDTH + ANIMALS_IN_PARADE * ANIMAL_STEP;
-      int moved = Marquee::movedFromRestToRest(LENGTH, ms);
-      if (moved >= LENGTH) return false;
+      int length = Marquee::SCREEN_WIDTH;
+      for (uint8_t animal : PARADES[parade]) length += widthOf(animal) + PARADE_GAP;
+      int moved = Marquee::movedFromRestToRest(length, ms);
+      if (moved >= length) return false;
       int x = titleX(screen);
       u8g2_DrawStr(screen, x - moved, TITLE_Y, TITLE);
-      if (x + LENGTH - moved < Marquee::SCREEN_WIDTH) u8g2_DrawStr(screen, x + LENGTH - moved, TITLE_Y, TITLE);
+      if (x + length - moved < Marquee::SCREEN_WIDTH) u8g2_DrawStr(screen, x + length - moved, TITLE_Y, TITLE);
+      int animalX = Marquee::SCREEN_WIDTH + PARADE_GAP / 2 - moved;
       for (int i = 0; i < ANIMALS_IN_PARADE; i++) {
-        drawAnimal(screen, Marquee::SCREEN_WIDTH + 4 + i * ANIMAL_STEP - moved, TITLE_Y, PARADES[parade][i]);
+        uint8_t animal = PARADES[parade][i];
+        int step = onWheels(animal) ? 0 : (moved / STEP_PIXELS + i) % 2;  // Out of step with the one in front
+        drawAnimal(screen, animalX, PARADE_BOTTOM - step, animal);
+        animalX += widthOf(animal) + PARADE_GAP;
       }
       return true;
     }
 
     case Act::VISITOR: {
-      if (Marquee::hasPassed(ANIMAL_WIDTH, ms)) return false;
-      int hop = (int)(6 * fabsf(sinf(ms * 0.006f)));
-      drawAnimal(screen, Marquee::passX(ms), 60 - hop, VISITORS[visitor]);
+      uint8_t animal = VISITORS[visitor];
+      if (Marquee::hasPassed(widthOf(animal), ms)) return false;
+      int hop = onWheels(animal) ? 0 : (int)(3 * fabsf(sinf(ms * 0.006f)));
+      drawAnimal(screen, Marquee::passX(ms), Marquee::SCREEN_HEIGHT - hop, animal);
       return true;
     }
 
@@ -170,6 +205,14 @@ bool StandbyShow::drawAct(u8g2_t* screen, Act act, uint32_t ms) {
         EyesInTheDark::draw(screen, (EyesInTheDark::Kind)eyes, ms - EYES_OPEN_MS);
         if (EYES_GONE_MS - ms < FADE_MS) fade(screen, (EYES_GONE_MS - ms) / (float)FADE_MS);
       }
+      return true;
+    }
+
+    case Act::MELT: {
+      if (ms >= TitleMelt::SHOWN_MS) return false;
+      int x = titleX(screen);
+      u8g2_DrawStr(screen, x, TITLE_Y, TITLE);
+      TitleMelt::melt(screen, ms);
       return true;
     }
 

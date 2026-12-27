@@ -1,13 +1,11 @@
 // npm run web:notes [-- --json]. The notes from safari.jookoi.com/tracks/, by place on the card.
 import fs from 'node:fs';
 import path from 'node:path';
-import { filesPassword } from '../files-password.mjs';
 import { repoRoot } from './sdk.mjs';
 import { clipKey, manifestFiles } from './vote-store.mjs';
 
 const { api } = (await import('../../web/config.public.js')).default;
-const response = await fetch(`${api}notes`, { headers: { 'X-Notes-Password': filesPassword() } });
-if (response.status === 401) throw new Error('The server has another password. Run npm run notes:password in jookoi-pages-data');
+const response = await fetch(`${api}notes`);
 if (!response.ok) throw new Error(`The server answered ${response.status}`);
 const { notes } = await response.json();
 

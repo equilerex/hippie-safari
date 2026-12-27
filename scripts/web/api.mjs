@@ -119,10 +119,11 @@ export function createApi({ generated, votesFile, telemetryDir, notesPassword })
     });
   }
 
-  // Notes of tracks/, by sourceHash. Closed without the password
+  // Notes of tracks/, by sourceHash. Everybody reads, writing needs the password
   const notesFile = path.join(path.dirname(votesFile), 'notes.jsonl');
   function notes(req, res) {
-    if (!notesPassword || req.headers['x-notes-password'] !== notesPassword) return reply(res, 401, { error: 'wrong password' });
+    const given = req.headers['x-notes-password'];
+    if ((given || req.method === 'POST') && (!notesPassword || given !== notesPassword)) return reply(res, 401, { error: 'wrong password' });
     if (req.method === 'POST') {
       return readBody(req, res, MAX_NOTE_BODY, ({ hash, clip, text }) => {
         if (typeof hash !== 'string' || typeof clip !== 'string' || typeof text !== 'string' || text.length > 1500) return reply(res, 400, { error: 'bad note' });

@@ -75,7 +75,7 @@ async function deliverNote(hash) {
   keepUnsent()
 }
 
-// Shows the notes and the fields for them. Returns what went wrong, or nothing.
+// Turns the fields for the notes on. Returns what went wrong, or nothing.
 export async function openNotes(password) {
   try { state.notes = { ...await readNotes(password), ...readStored(STORED.unsent, {}) } } catch (error) {
     if (error.status !== 401) return 'The notes cannot be reached right now. Try again in a moment.'
@@ -124,5 +124,7 @@ export async function start() {
   state.loading = false
   refreshVotes()
   const password = readStored(STORED.password, '')
-  if (canVote && password) openNotes(password)
+  if (!canVote) return
+  if (password && !await openNotes(password)) return
+  try { state.notes = await readNotes() } catch { /* the votes tell that the server is away */ }
 }
